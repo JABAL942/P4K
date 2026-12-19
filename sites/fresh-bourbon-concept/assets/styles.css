@@ -48,6 +48,22 @@ em { font-style: italic; color: var(--gold); font-weight: 300; }
 #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; transition: opacity .2s linear; }
 main, .footer, .nav { position: relative; z-index: 2; }
 
+/* Hero bottle photo: positioned every frame by scene.js so it follows the scroll choreography */
+.hero-bottle { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; will-change: transform, opacity; perspective: 1400px; opacity: 0; }
+.hero-bottle__tilt { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.hero-bottle img, .hero-bottle__shine {
+  -webkit-mask-image: radial-gradient(ellipse 47% 49% at 50% 54%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 47% 49% at 50% 54%, #000 60%, transparent 100%);
+}
+.hero-bottle img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero-bottle__shine {
+  position: absolute; inset: 0; mix-blend-mode: screen; opacity: .55;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,214,150,.0) 42%, rgba(255,214,150,.28) 48%, rgba(255,214,150,0) 54%, transparent 60%);
+  background-size: 250% 100%; background-position: 130% 0; animation: shine 7s var(--ease) infinite 3s;
+}
+@keyframes shine { 0% { background-position: 130% 0; } 45%, 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-bottle__shine { animation: none; opacity: 0; } }
+
 .grain {
   position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .07;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -232,20 +248,21 @@ main, .footer, .nav { position: relative; z-index: 2; }
   background: radial-gradient(70% 55% at 50% 38%, rgba(200,129,58,.32), transparent 70%), linear-gradient(180deg, #2a1b10, #0f0a06);
   transition: border-color .6s var(--ease), box-shadow .6s var(--ease);
 }
-.product__media::after { content: ""; position: absolute; inset: auto 15% 6% 15%; height: 10%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
+.product__media:not(:has(img))::after { content: ""; position: absolute; inset: auto 15% 6% 15%; height: 10%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
 .product__art { width: 36%; margin-top: 12%; color: var(--gold); opacity: .85; transition: transform 1s var(--ease); position: relative; z-index: 1; }
-.product__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; transition: transform 1.2s var(--ease); }
-.product__badge { position: absolute; top: 11%; left: 50%; transform: translateX(-50%); z-index: 3; font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: rgba(12,9,6,.5); backdrop-filter: blur(6px); white-space: nowrap; }
+.product__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; z-index: 2; filter: saturate(1.05) contrast(1.04); transition: transform 1.2s var(--ease); }
+.product__media:has(img)::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, rgba(12,9,6,.0) 55%, rgba(12,9,6,.55)); box-shadow: inset 0 0 60px rgba(12,9,6,.6); border-radius: inherit; }
+.product__badge { position: absolute; top: auto; bottom: 6%; left: 50%; transform: translateX(-50%); z-index: 4; font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: rgba(12,9,6,.5); backdrop-filter: blur(6px); white-space: nowrap; }
 .product:hover .product__media { border-color: rgba(220,181,116,.55); box-shadow: 0 30px 80px -30px rgba(200,129,58,.5); }
 .product:hover .product__art { transform: translateY(-8px) scale(1.04); }
 .product:hover .product__media img { transform: scale(1.05); }
 .product--feature .product__media { border-color: rgba(220,181,116,.45); }
 .product__body { padding: 28px 4px 0; transform: translateZ(30px); }
 .product__body h3 { font-family: var(--serif); font-weight: 300; font-size: 36px; line-height: 1; margin: 0 0 18px; }
-.product__specs { display: flex; gap: 28px; margin: 0 0 16px; padding: 14px 0; border-block: 1px solid var(--line); }
+.product__specs { display: flex; gap: 22px; margin: 0 0 16px; padding: 14px 0; border-block: 1px solid var(--line); }
 .product__specs dt { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
 .product__specs dd { margin: 2px 0 0; font-family: var(--serif); font-size: 20px; }
-.product__notes { font-size: 14px; color: rgba(243,234,219,.66); margin: 0 0 20px; min-height: 4.8em; }
+.product__notes { font-size: 14px; color: rgba(243,234,219,.66); margin: 0 0 20px; min-height: 6.4em; }
 .product__notes span { font-size: 9px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin-right: 6px; }
 @media (max-width: 1100px) { .collection__grid { grid-template-columns: repeat(2, 1fr); gap: 40px 22px; } }
 @media (max-width: 860px) { .collection__head { grid-template-columns: 1fr; gap: 24px; } }

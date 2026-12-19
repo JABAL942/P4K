@@ -78,7 +78,7 @@
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => lenis.start() });
     tl.fromTo(bottle, { scale: 0.6, opacity: 0, y: -0.6 }, { scale: 1, opacity: 1, y: 0, duration: 2.2, ease: 'power3.out' }, 0)
       .fromTo(bottle, { fill: 0 }, { fill: 0.96, duration: 2.6, ease: 'power2.inOut' }, 0.2)
-      .fromTo(bottle, { rotY: -1.4 }, { rotY: 0, duration: 2.8, ease: 'power3.out' }, 0)
+      .fromTo(bottle, { rotY: -0.9 }, { rotY: 0, duration: 2.8, ease: 'power3.out' }, 0)
       .to('.nav', { y: 0, autoAlpha: 1, duration: 1.2 }, 0.4)
       .to(heroTitle.words, { yPercent: 0, duration: 1.6, stagger: 0.08 }, 0.5)
       .to('.reveal-up', { y: 0, autoAlpha: 1, duration: 1.4, stagger: 0.1 }, 0.9);
@@ -122,11 +122,11 @@
   const stage = (selector, from, to, start = 'top bottom', end = 'top top') =>
     gsap.fromTo(bottle, from, { ...to, ease: 'none', immediateRender: false, scrollTrigger: { trigger: selector, start, end, scrub: 1.2 } });
 
-  stage('.story', { x: 1.35, scale: 1, rotY: 0 }, { x: -2.9, scale: 0.85, rotY: Math.PI * 0.6 });
-  stage('.craft', { x: -2.9, scale: 0.85, rotY: Math.PI * 0.6 }, { x: 0, scale: 0.7, rotY: Math.PI * 1.2 });
+  stage('.story', { x: 1.35, scale: 1, rotY: 0 }, { x: -2.9, scale: 0.85, rotY: 0.35 });
+  stage('.craft', { x: -2.9, scale: 0.85, rotY: 0.35 }, { x: 0, scale: 0.7, rotY: -0.3 });
   stage('.craft', { opacity: 1 }, { opacity: 0.14 }, 'top bottom', 'top 55%');
   stage('.numbers', { opacity: 0.14 }, { opacity: 0 }, 'top bottom', 'top 40%');
-  stage('.reserve', { x: 0, y: 0, scale: 0.7, opacity: 0, rotY: Math.PI * 1.2 }, { x: 0, y: 1.5, scale: 0.5, opacity: 1, rotY: Math.PI * 2 }, 'top 70%', 'top top');
+  stage('.reserve', { x: 0, y: 0, scale: 0.7, opacity: 0, rotY: -0.3 }, { x: 0, y: 1.5, scale: 0.5, opacity: 1, rotY: 0 }, 'top 70%', 'top top');
   stage('.footer', { y: 1.5 }, { y: 5 }, 'top bottom', 'top top');
 
   // ---------- Counters ----------

@@ -1,7 +1,6 @@
 // 3D hero bottle: glass decanter, amber liquid, wood stopper, gold dust.
 // Bundled to assets/scene.js (IIFE) with esbuild so the site opens from file://.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const canvas = document.getElementById('gl');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,22 +31,36 @@ scene.background = backdrop();
 const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 0.2, 9.5);
 
-// Warm studio reflections
+// Studio reflections: a dark room with three warm softboxes, like a product photo shoot.
+// Gives the glass crisp vertical highlights instead of a grey sheen.
 const pmrem = new THREE.PMREMGenerator(renderer);
-const envScene = new RoomEnvironment();
-scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-scene.environmentIntensity = 0.55;
+function studioEnv() {
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x050302);
+  const box = (w, h, color, intensity, pos, rotY) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.rotation.y = rotY; m.lookAt(0, pos[1] * 0.5, 0);
+    env.add(m);
+  };
+  box(2.2, 9, 0xffe2b8, 6, [-6, 1, 3], 0);    // tall key strip, front-left
+  box(1.4, 9, 0xffb46a, 4, [6, 0.5, 1], 0);    // warm strip, right
+  box(6, 2.5, 0xfff0dc, 3, [0, 7, 2], 0);      // top softbox
+  box(5, 5, 0xff8a30, 2.2, [0, 1, -7], 0);     // back glow
+  return pmrem.fromScene(env, 0.02).texture;
+}
+scene.environment = studioEnv();
+scene.environmentIntensity = 1;
 
-const key = new THREE.DirectionalLight(0xffd7a0, 2.6);
-key.position.set(3, 4, 5);
+const key = new THREE.DirectionalLight(0xffe0b0, 2.2);
+key.position.set(-4, 4, 5);
 scene.add(key);
-const rim = new THREE.PointLight(0xff9a3c, 40, 20);
+const rim = new THREE.PointLight(0xff9a3c, 14, 20);
 rim.position.set(-3.5, 1.5, -2.5);
 scene.add(rim);
-const rim2 = new THREE.PointLight(0xffc27a, 24, 20);
+const rim2 = new THREE.PointLight(0xffc27a, 9, 20);
 rim2.position.set(3.5, -1, -2);
 scene.add(rim2);
-scene.add(new THREE.AmbientLight(0x3a2614, 0.6));
+scene.add(new THREE.AmbientLight(0x3a2614, 0.5));
 
 // ---------- Bottle ----------
 const bottle = new THREE.Group();
@@ -56,146 +69,165 @@ pivot.add(bottle);
 scene.add(pivot);
 bottle.position.y = -1.75;
 
-function lathe(points, segments = 128) {
+function lathe(points, segments = 160) {
   return new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), segments);
 }
+function radialTexture(stops, size = 512) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  stops.forEach(([o, col]) => r.addColorStop(o, col));
+  g.fillStyle = r; g.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 
-// Squat, heavy decanter profile (radius, height)
+// Heavy decanter profile (radius, height)
 const outer = [
   [0.0, 0.0], [0.70, 0.0], [0.80, 0.03], [0.84, 0.10], [0.85, 0.25],
   [0.85, 1.55], [0.83, 1.72], [0.76, 1.88], [0.62, 2.02], [0.44, 2.12],
   [0.31, 2.20], [0.27, 2.30], [0.26, 2.75], [0.30, 2.80], [0.30, 2.90], [0.0, 2.90],
 ];
-const glassMat = new THREE.MeshPhysicalMaterial({
-  color: 0xffffff,
-  metalness: 0,
-  roughness: 0.04,
-  transmission: 1,
-  thickness: 0.35,
-  ior: 1.5,
-  envMapIntensity: 1.4,
-  clearcoat: 1,
-  clearcoatRoughness: 0.03,
-  attenuationColor: new THREE.Color(0xfff4e0),
-  attenuationDistance: 3,
-  specularIntensity: 1,
+// Glass = reflections only, added on top of what is behind it (clear, never grey).
+// Inner back faces give the wall thickness / double reflections real glass has.
+const glassShell = new THREE.MeshPhysicalMaterial({
+  color: 0x000000, metalness: 0, roughness: 0.03,
+  clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.25, specularIntensity: 0.8,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
 });
-const glass = new THREE.Mesh(lathe(outer), glassMat);
-bottle.add(glass);
+const glassInner = glassShell.clone();
+glassInner.side = THREE.BackSide;
+glassInner.envMapIntensity = 0.45;
+const glassGeo = lathe(outer);
+const glass = new THREE.Mesh(glassGeo, glassShell);
+glass.renderOrder = 3;
+const glassBack = new THREE.Mesh(glassGeo, glassInner);
+glassBack.scale.set(0.965, 1, 0.965);
+glassBack.renderOrder = 2;
+bottle.add(glassBack, glass);
 
-// Thick glass base (slightly frosted punt)
+// Thick glass base: faint warm edge so it reads as solid glass
 const base = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.82, 0.8, 0.12, 96),
-  new THREE.MeshPhysicalMaterial({ color: 0xfff1dc, roughness: 0.08, transmission: 1, thickness: 0.6, ior: 1.5 })
+  new THREE.CylinderGeometry(0.83, 0.8, 0.13, 128),
+  new THREE.MeshPhysicalMaterial({ color: 0x2a1406, roughness: 0.05, clearcoat: 1, envMapIntensity: 2, transparent: true, opacity: 0.55, depthWrite: false })
 );
-base.position.y = 0.07;
+base.position.y = 0.075;
 bottle.add(base);
 
-// Amber liquid (scaled on Y to animate the pour)
+// Amber bourbon: real transmission + absorption, lit from behind by the backlight below
 const liquidProfile = [
-  [0.0, 0.0], [0.78, 0.0], [0.79, 0.05], [0.79, 1.42], [0.75, 1.56], [0.66, 1.66], [0.0, 1.66],
+  [0.0, 0.0], [0.80, 0.0], [0.81, 0.05], [0.81, 1.42], [0.77, 1.56], [0.68, 1.66], [0.0, 1.66],
 ];
-// Opaque (non-transmissive) so it is captured in the glass's transmission pass and glows through it
 const liquidMat = new THREE.MeshPhysicalMaterial({
-  color: 0x8a3c0c,
+  color: 0xffd2a0,
   metalness: 0,
-  roughness: 0.22,
-  emissive: new THREE.Color(0x6b2a06),
-  emissiveIntensity: 0.5,
-  clearcoat: 0.4,
+  roughness: 0.03,
+  transmission: 1,
+  thickness: 1.5,
+  ior: 1.34,
+  attenuationColor: new THREE.Color(0xb5500f),
+  attenuationDistance: 0.85,
+  specularIntensity: 0.7,
+  envMapIntensity: 1.2,
+  emissive: new THREE.Color(0x2a0b00),
+  emissiveIntensity: 0.6,
 });
 const liquid = new THREE.Mesh(lathe(liquidProfile), liquidMat);
-liquid.position.y = 0.13;
+liquid.position.y = 0.14;
 liquid.scale.y = 0.001;
 bottle.add(liquid);
-const glow = new THREE.PointLight(0xff9a40, 6, 3.5);
-glow.position.set(0, 0.9, 1.4);
-bottle.add(glow);
 
-// Label (canvas texture, wraps the front of the body)
+// Label: flat-reading front label, like a studio product shot
 function makeLabel() {
   const c = document.createElement('canvas');
-  c.width = 1400; c.height = 660;
+  c.width = 1400; c.height = 700;
   const g = c.getContext('2d');
-  const grad = g.createLinearGradient(0, 0, 0, c.height);
-  grad.addColorStop(0, '#f4ead7');
-  grad.addColorStop(1, '#e7d7b9');
+  const grad = g.createLinearGradient(0, 0, c.width, 0);
+  grad.addColorStop(0, '#e9dcc4');
+  grad.addColorStop(0.5, '#f6eee0');
+  grad.addColorStop(1, '#e9dcc4');
   g.fillStyle = grad;
   g.fillRect(0, 0, c.width, c.height);
   // paper grain
   const img = g.getImageData(0, 0, c.width, c.height);
   for (let i = 0; i < img.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 14;
+    const n = (Math.random() - 0.5) * 10;
     img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
   }
   g.putImageData(img, 0, 0);
-  const gold = '#9a6a24';
+  const gold = '#a8782f';
   g.strokeStyle = gold;
-  g.lineWidth = 6; g.strokeRect(40, 40, c.width - 80, c.height - 80);
-  g.lineWidth = 2; g.strokeRect(62, 62, c.width - 124, c.height - 124);
-  g.fillStyle = '#2a1a0c';
+  g.lineWidth = 3; g.strokeRect(56, 56, c.width - 112, c.height - 112);
+  g.lineWidth = 1.5; g.strokeRect(74, 74, c.width - 148, c.height - 148);
   g.textAlign = 'center';
-  g.font = '500 44px "Manrope", sans-serif';
-  g.letterSpacing = '18px';
-  g.fillText('LEXINGTON · KENTUCKY', c.width / 2, 140);
-  g.font = 'italic 300 210px "Cormorant Garamond", serif';
-  g.letterSpacing = '0px';
-  g.fillStyle = '#1c1108';
-  g.fillText('Fresh', c.width / 2, 350);
-  g.font = '500 70px "Cormorant Garamond", serif';
-  g.letterSpacing = '30px';
-  g.fillStyle = gold;
-  g.fillText('BOURBON', c.width / 2, 448);
-  g.beginPath(); g.moveTo(c.width / 2 - 160, 495); g.lineTo(c.width / 2 + 160, 495);
-  g.lineWidth = 2; g.stroke();
-  g.font = '500 36px "Manrope", sans-serif';
+  g.fillStyle = '#2b1d10';
+  g.font = '500 50px "Manrope", sans-serif';
   g.letterSpacing = '14px';
-  g.fillStyle = '#3b2814';
-  g.fillText('EST. 2017', c.width / 2, 565);
+  g.fillText('LEXINGTON, KY', c.width / 2, 210);
+  g.font = 'italic 400 230px "Cormorant Garamond", serif';
+  g.letterSpacing = '0px';
+  g.fillStyle = '#6e4a1c';
+  g.fillText('Fresh', c.width / 2, 430);
+  g.font = '500 82px "Cormorant Garamond", serif';
+  g.letterSpacing = '22px';
+  g.fillStyle = gold;
+  g.fillText('BOURBON', c.width / 2, 545);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 }
-const labelArc = Math.PI * 0.95;
+const labelArc = Math.PI * 0.62;
 const label = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.862, 0.862, 0.78, 96, 1, true, -labelArc / 2, labelArc),
-  new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, side: THREE.FrontSide })
+  new THREE.CylinderGeometry(0.858, 0.858, 0.86, 128, 1, true, -labelArc / 2, labelArc),
+  new THREE.MeshPhysicalMaterial({ roughness: 0.62, metalness: 0, sheen: 0.3, sheenColor: new THREE.Color(0xfff2dc), envMapIntensity: 0.6 })
 );
-label.position.y = 0.72;
+label.position.y = 0.76;
 bottle.add(label);
 
-// Wood stopper + gold collar
-const wood = new THREE.MeshStandardMaterial({ color: 0x5a341a, roughness: 0.55, metalness: 0.05 });
-const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4a04e, roughness: 0.22, metalness: 1 });
-const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.315, 0.315, 0.16, 64), goldMat);
-collar.position.y = 2.86;
+// Stopper: leather-brown top, polished gold rims
+const wood = new THREE.MeshPhysicalMaterial({ color: 0x6e3b1e, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4, envMapIntensity: 0.8 });
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xe0ad5a, roughness: 0.16, metalness: 1, envMapIntensity: 1.6 });
+const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 96), goldMat);
+collar.position.y = 2.88;
 bottle.add(collar);
-const stopper = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.40, 0.42, 64), wood);
-stopper.position.y = 3.14;
+const stopper = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.36, 0.44, 96), wood);
+stopper.position.y = 3.2;
 bottle.add(stopper);
-const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.05, 64), goldMat);
-cap.position.y = 3.37;
+const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.05, 96), goldMat);
+cap.position.y = 3.44;
 bottle.add(cap);
 
-// Halo behind the bottle
-function haloTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const g = c.getContext('2d');
-  const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
-  r.addColorStop(0, 'rgba(255,170,80,0.55)');
-  r.addColorStop(0.35, 'rgba(200,110,40,0.18)');
-  r.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = r; g.fillRect(0, 0, 512, 512);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTexture(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-halo.scale.set(7.5, 7.5, 1);
-halo.position.set(0, 0, -2.5);
-pivot.add(halo);
+// ---------- Light behind and below the bottle (follows position, not rotation) ----------
+const follow = new THREE.Group();
+scene.add(follow);
+// Backlight: additive but opaque-listed, so the bourbon's transmission pass "sees" it and glows amber
+const backlight = new THREE.Mesh(
+  new THREE.PlaneGeometry(6.5, 7.5),
+  new THREE.MeshBasicMaterial({
+    map: radialTexture([[0, 'rgba(255,170,90,0.85)'], [0.25, 'rgba(200,100,32,0.5)'], [0.6, 'rgba(70,30,8,0.15)'], [1, 'rgba(0,0,0,0)']]),
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  })
+);
+backlight.position.set(0.1, -0.5, -1.6);
+follow.add(backlight);
+// Warm pool of light on the surface + soft contact shadow
+const floorGlow = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.2, 4.2),
+  new THREE.MeshBasicMaterial({ map: radialTexture([[0, 'rgba(255,150,70,0.55)'], [0.5, 'rgba(140,60,15,0.18)'], [1, 'rgba(0,0,0,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })
+);
+floorGlow.rotation.x = -Math.PI / 2;
+floorGlow.position.set(0.2, -1.76, 0.2);
+follow.add(floorGlow);
+const shadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.6, 2.6),
+  new THREE.MeshBasicMaterial({ map: radialTexture([[0, 'rgba(0,0,0,0.85)'], [0.45, 'rgba(0,0,0,0.45)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false })
+);
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.set(0, -1.745, 0);
+follow.add(shadow);
 
 // ---------- Gold dust ----------
 const DUST = 900;
@@ -268,6 +300,35 @@ document.fonts.ready.then(() => {
   label.material.needsUpdate = true;
 });
 
+// ---------- Photo bottle ----------
+// The bottle is the studio photo (assets/bottle-hero.jpg). The 3D rig stays invisible and only
+// drives where the photo sits, so the scroll choreography keeps working.
+const photo = document.querySelector('.hero-bottle');
+const photoTilt = photo && photo.querySelector('.hero-bottle__tilt');
+if (photo) {
+  bottle.visible = false;
+  shadow.visible = false;
+  floorGlow.visible = false;
+}
+const BOTTLE_H = 3.45;           // world height of the bottle (base to cap)
+const PHOTO_BOTTLE_FRAC = 0.69;  // share of the photo's height the bottle fills
+const PHOTO_CENTER_Y = 0.535;    // bottle centre, from the photo's top
+const PHOTO_ASPECT = 1024 / 1536;
+const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+function placePhoto(rotY) {
+  if (!photo) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  vA.copy(pivot.position).add(new THREE.Vector3(0, -BOTTLE_H / 2 * pivot.scale.y, 0)).project(camera);
+  vB.copy(pivot.position).add(new THREE.Vector3(0, BOTTLE_H / 2 * pivot.scale.y, 0)).project(camera);
+  const yBottom = (1 - vA.y) / 2 * h, yTop = (1 - vB.y) / 2 * h;
+  const cx = (vA.x + 1) / 2 * w, cy = (yBottom + yTop) / 2;
+  const ph = (yBottom - yTop) / PHOTO_BOTTLE_FRAC, pw = ph * PHOTO_ASPECT;
+  photo.style.width = pw + 'px';
+  photo.style.height = ph + 'px';
+  photo.style.transform = `translate3d(${cx - pw / 2}px, ${cy - ph * PHOTO_CENTER_Y}px, 0)`;
+  photoTilt.style.transform = `rotateY(${rotY * 22}deg) rotateX(${-pointer.y * 4}deg)`;
+}
+
 const timer = new THREE.Timer();
 let spinAngle = 0;
 function tick() {
@@ -277,13 +338,15 @@ function tick() {
   pointer.x += (pointer.tx - pointer.x) * 0.05;
   pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-  if (!reduceMotion) spinAngle += dt * 0.18 * state.spin;
+  if (!reduceMotion) spinAngle += dt * 0.35 * state.spin;
   const narrow = window.innerWidth < 760;
-  pivot.position.set(narrow ? 0 : state.x, state.y + (reduceMotion ? 0 : Math.sin(t * 0.8) * 0.06) + (narrow ? 1.3 : 0), state.z);
-  pivot.rotation.y = spinAngle + state.rotY + pointer.x * 0.35;
+  pivot.position.set(narrow ? 0 : state.x, state.y + (reduceMotion ? 0 : Math.sin(t * 0.8) * 0.025) + (narrow ? 1.3 : 0), state.z);
+  pivot.rotation.y = Math.sin(spinAngle) * 0.32 + state.rotY + pointer.x * 0.3;
   pivot.rotation.x = pointer.y * 0.08;
-  pivot.rotation.z = Math.sin(t * 0.5) * 0.02;
+  pivot.rotation.z = 0;
   pivot.scale.setScalar(state.scale);
+  follow.position.copy(pivot.position);
+  follow.scale.setScalar(state.scale);
 
   liquid.scale.y = Math.max(0.001, state.fill);
   // liquid surface wobble
@@ -292,7 +355,8 @@ function tick() {
   dustMat.uniforms.uTime.value = t;
   // On phones the bottle sits behind the copy once you leave the hero, so keep it subtle there
   const dim = narrow && window.scrollY > window.innerHeight * 0.6 ? 0.22 : 1;
-  canvas.style.opacity = state.opacity * dim;
+  canvas.style.opacity = photo ? Math.max(state.opacity * dim, 0) : state.opacity * dim;
+  if (photo) { photo.style.opacity = state.opacity * dim; placePhoto(pivot.rotation.y); }
 
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
