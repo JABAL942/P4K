@@ -5,223 +5,194 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>Joe Rosenberg Jewelers · Lexington, Since 1896</title>
-  <meta name="description" content="Concept website for Joe Rosenberg Jewelers, Lexington, Kentucky. Fine jewelry, watches and master watch repair since 1896.">
-  <meta name="theme-color" content="#070b1e">
+  <meta name="description" content="Concept website for Joe Rosenberg Jewelers, Lexington, Kentucky. Fine jewelry, engagement rings, timepieces and master watch repair since 1896.">
+  <meta name="theme-color" content="#f4efe7">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
-  <div class="grain" aria-hidden="true"></div>
+<body class="loading">
+  <!-- preloader -->
+  <div class="loader" aria-hidden="true">
+    <img src="assets/logo-dark.png" alt="" class="loader-logo">
+    <span class="loader-line"><i></i></span>
+    <span class="loader-text">Lexington · Since 1896</span>
+  </div>
+  <div class="cursor" aria-hidden="true"><span></span></div>
 
   <header class="nav" id="nav">
-    <a class="brand" href="#top" aria-label="Joe Rosenberg Jewelers, home">
-      <span class="mono">JR</span>
-      <span class="brand-text"><b>Joe Rosenberg</b><i>Jewelers · Since 1896</i></span>
-    </a>
-    <nav class="links" aria-label="Main">
-      <a href="#heritage">Heritage</a>
-      <a href="#collections">Collections</a>
-      <a href="#atelier">Watch Atelier</a>
-      <a href="#services">Services</a>
-      <a href="#visit">Visit</a>
+    <nav class="nav-l" aria-label="Main">
+      <a href="#bridal">Bridal</a><a href="#collections">Collections</a><a href="#atelier">Watch Atelier</a>
     </nav>
-    <a class="btn btn-ghost nav-cta" href="#appointment">Book an Appointment</a>
+    <a class="nav-logo" href="#top" aria-label="Joe Rosenberg Jewelers, home">
+      <img src="assets/logo-dark.png" alt="Joe Rosenberg Jewelers">
+    </a>
+    <nav class="nav-r" aria-label="Secondary">
+      <a href="#heritage">Heritage</a><a href="#visit">Visit</a><a class="nav-book" href="#appointment">Book an Appointment</a>
+    </nav>
     <button class="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </header>
   <div class="drawer" id="drawer" aria-hidden="true">
-    <a href="#heritage">Heritage</a><a href="#collections">Collections</a><a href="#atelier">Watch Atelier</a><a href="#services">Services</a><a href="#sell">Sell to Us</a><a href="#visit">Visit</a>
-    <a class="btn btn-gold" href="#appointment">Book an Appointment</a>
+    <a href="#bridal">Bridal</a><a href="#collections">Collections</a><a href="#atelier">Watch Atelier</a><a href="#heritage">Heritage</a><a href="#services">Services</a><a href="#visit">Visit</a>
+    <a class="btn btn-dark" href="#appointment">Book an Appointment</a>
     <a class="drawer-tel" href="tel:+18592556877">(859) 255-6877</a>
   </div>
 
   <main id="top">
     <!-- HERO -->
-    <section class="hero" id="hero">
-      <canvas id="gl" aria-label="A diamond solitaire ring turning slowly"></canvas>
-      <div class="hero-glow" aria-hidden="true"></div>
+    <section class="hero">
+      <div class="hero-media"><img src="assets/photos/hero.jpg" alt="A diamond solitaire in yellow gold resting on travertine in soft afternoon light"></div>
       <div class="hero-copy">
-        <p class="eyebrow reveal">Main Street, Lexington · Est. 1896</p>
-        <h1 class="display reveal">Lexington’s jeweler<br><em>for 130 years.</em></h1>
-        <p class="lede reveal">Fine jewelry, engagement rings and timepieces, chosen and cared for by a Certified Master Horologist and GIA-trained gemologist in the heart of downtown.</p>
-        <div class="cta-row reveal">
-          <a class="btn btn-gold" href="#appointment">Book a Private Appointment</a>
-          <a class="btn btn-line" href="#collections">Explore the Collections</a>
+        <p class="kicker hero-in">Est. 1896 · Main Street, Lexington</p>
+        <h1 class="h-display hero-title"><span class="line">The jeweler</span><span class="line">Lexington has</span><span class="line"><em>trusted for</em></span><span class="line"><em>130 years.</em></span></h1>
+        <div class="hero-in hero-cta">
+          <a class="btn btn-dark" href="#appointment">Book a Private Appointment</a>
+          <a class="link-u" href="#collections">Discover the Collections</a>
         </div>
       </div>
-      <div class="hero-meta reveal" aria-hidden="true">
-        <span>Drag or tilt to turn</span>
-        <span class="scroll-cue"><i></i></span>
+      <div class="hero-bar hero-in">
+        <span>163 East Main Street</span><span>Certified Master Horologist</span><span>GIA-Trained Gemologist</span><span class="scroll-ind">Scroll<i></i></span>
       </div>
     </section>
 
-    <!-- MARQUEE -->
-    <div class="marquee" aria-hidden="true">
-      <div class="track">
-        <span>Est. 1896</span><b>✦</b><span>Certified Master Horologist</span><b>✦</b><span>GIA-Trained Gemologist</span><b>✦</b><span>Engagement &amp; Bridal</span><b>✦</b><span>Appraisals</span><b>✦</b><span>Custom Design</span><b>✦</b>
-        <span>Est. 1896</span><b>✦</b><span>Certified Master Horologist</span><b>✦</b><span>GIA-Trained Gemologist</span><b>✦</b><span>Engagement &amp; Bridal</span><b>✦</b><span>Appraisals</span><b>✦</b><span>Custom Design</span><b>✦</b>
+    <!-- STATEMENT -->
+    <section class="statement">
+      <p class="kicker center">Our Promise</p>
+      <p class="statement-text split">For one hundred and thirty years, the people of Lexington have trusted a single counter on Main Street with the moments that matter most: the proposal, the anniversary, the heirloom handed down.</p>
+      <img class="statement-sign" src="assets/logo-dark.png" alt="">
+    </section>
+
+    <!-- BRIDAL -->
+    <section class="split-sec" id="bridal">
+      <figure class="split-img tall"><div class="par"><img src="assets/photos/bridal.jpg" alt="A hand wearing a diamond engagement ring and gold wedding band on cream linen" loading="lazy"></div></figure>
+      <div class="split-copy">
+        <p class="kicker">The Bridal Salon</p>
+        <h2 class="h-display">A ring chosen <em>with a gemologist</em> at your side.</h2>
+        <p>Sit down with our GIA-trained gemologist and see diamonds side by side, in natural light, explained simply. From classic six-claw solitaires to halos and custom settings, every ring is sized and finished in house.</p>
+        <ul class="facts">
+          <li><b>01</b><span>Private, unhurried consultations</span></li>
+          <li><b>02</b><span>Diamonds compared in person</span></li>
+          <li><b>03</b><span>Custom design and engraving</span></li>
+        </ul>
+        <a class="btn btn-dark" href="#appointment">Reserve a Ring Consultation</a>
       </div>
-    </div>
+    </section>
+
+    <!-- COLLECTIONS: horizontal -->
+    <section class="collections" id="collections">
+      <div class="col-head">
+        <p class="kicker">The Collections</p>
+        <h2 class="h-display">Chosen by hand. <em>Best seen in person.</em></h2>
+      </div>
+      <div class="hscroll">
+        <div class="htrack">
+          <article class="pcard"><div class="pimg"><img src="assets/photos/ring.jpg" alt="Round brilliant solitaire ring on travertine" loading="lazy"></div><div class="pmeta"><span>No. 01</span><h3>Engagement</h3><p>Solitaires, halos and timeless settings in gold and platinum.</p></div></article>
+          <article class="pcard"><div class="pimg"><img src="assets/photos/necklace.jpg" alt="Diamond tennis necklace and stud earrings on ivory silk" loading="lazy"></div><div class="pmeta"><span>No. 02</span><h3>Fine Jewelry</h3><p>Necklaces, earrings and bracelets from Venetti, Nicole Barr and the JYE Luxury Collection.</p></div></article>
+          <article class="pcard"><div class="pimg"><img src="assets/photos/watch.jpg" alt="Gold dress watch with ivory dial and leather strap on travertine" loading="lazy"></div><div class="pmeta"><span>No. 03</span><h3>Timepieces</h3><p>Citizen and classic dress watches, sold and serviced by a master horologist.</p></div></article>
+          <article class="pcard"><div class="pimg"><img src="assets/photos/bridal.jpg" alt="" loading="lazy"></div><div class="pmeta"><span>No. 04</span><h3>Wedding Bands</h3><p>Eternity, anniversary and classic bands, fitted to wear for a lifetime.</p></div></article>
+          <article class="pcard pcard-cta"><div><p class="kicker">In store</p><h3 class="h-display">Hold it <em>before</em> you choose it.</h3><a class="btn btn-dark" href="#appointment">Book a Visit</a></div></article>
+        </div>
+      </div>
+      <p class="brands"><span>Citizen</span><i>·</i><span>Venetti</span><i>·</i><span>Nicole Barr</span><i>·</i><span>JYE Luxury Collection</span></p>
+    </section>
 
     <!-- HERITAGE -->
     <section class="heritage" id="heritage">
-      <div class="year-big" aria-hidden="true">1896</div>
-      <div class="heritage-grid">
-        <div class="heritage-copy">
-          <p class="eyebrow reveal">Our Heritage</p>
-          <h2 class="display reveal">Generations of Lexington <em>said yes here.</em></h2>
-          <p class="reveal">Founded by the Rosenberg family in 1896, Joe Rosenberg Jewelers is Lexington’s oldest continuously operating family jewelry store. For more than a century, the people of this city have come to Main Street for the ring, the watch, the repair that matters.</p>
-          <p class="reveal">Today the store is led by <strong>Jim Triantafilou</strong>, who managed it for over twenty years before becoming its owner. Same counter, same care, same promise.</p>
+      <div class="her-year" aria-hidden="true"><span>18</span><span>96</span></div>
+      <div class="her-grid">
+        <div class="her-copy">
+          <p class="kicker">Heritage</p>
+          <h2 class="h-display">Lexington’s oldest family jeweler, <em>still on Main Street.</em></h2>
+          <p>Founded by the Rosenberg family in 1896, Joe Rosenberg Jewelers is Lexington’s oldest continuously operating family jewelry store. Generations of Kentucky engagements, anniversaries and heirlooms have passed across our counter.</p>
+          <p>Today the store is led by <b>Jim Triantafilou</b>, who managed it for more than twenty years before becoming its owner. The same counter, the same care, the same promise.</p>
         </div>
-        <ol class="timeline">
-          <li class="reveal"><span class="t-year">1896</span><span class="t-text">The Rosenberg family opens its doors in Lexington.</span></li>
-          <li class="reveal"><span class="t-year">1900s</span><span class="t-text">Generations of Kentucky engagements, anniversaries and heirlooms pass across the counter.</span></li>
-          <li class="reveal"><span class="t-year">Today</span><span class="t-text">Owner Jim Triantafilou, Certified Master Horologist and GIA-trained gemologist, carries the legacy forward.</span></li>
-          <li class="reveal"><span class="t-year">2026</span><span class="t-text">130 years on Main Street.</span></li>
-        </ol>
+        <figure class="her-photo"><img src="assets/photos/storefront.jpg" alt="The Joe Rosenberg Jewelers storefront in Barrister Hall on East Main Street" loading="lazy"><figcaption>Barrister Hall, 163 East Main Street</figcaption></figure>
       </div>
-      <div class="stats">
-        <div class="stat reveal"><b data-count="130">130</b><span>Years in Lexington</span></div>
-        <div class="stat reveal"><b data-count="20">20+</b><span>Years of Jim at the bench</span></div>
-        <div class="stat reveal"><b>GIA</b><span>Trained gemologist</span></div>
-        <div class="stat reveal"><b>CMH</b><span>Certified Master Horologist</span></div>
-      </div>
+      <ol class="her-line">
+        <li><b>1896</b><span>The Rosenberg family opens its doors in Lexington.</span></li>
+        <li><b>20+ yrs</b><span>Jim Triantafilou manages the store, then becomes its owner.</span></li>
+        <li><b>2026</b><span>One hundred and thirty years of service.</span></li>
+      </ol>
     </section>
 
-    <!-- COLLECTIONS -->
-    <section class="collections" id="collections">
-      <div class="section-head">
-        <p class="eyebrow reveal">The Collections</p>
-        <h2 class="display reveal">Chosen by hand. <em>Seen in person.</em></h2>
-        <p class="reveal">Every piece in our case is selected for how it is made and how it will wear. Browse a few favourites, then come and hold them.</p>
-      </div>
-      <div class="cards">
-        <article class="card reveal">
-          <div class="card-img"><img src="assets/img/ring.jpg" alt="Diamond solitaire engagement ring in yellow gold" loading="lazy"></div>
-          <div class="card-body"><span class="card-num">01</span><h3>Engagement &amp; Bridal</h3><p>Solitaires, halos and classic six-claw settings. Diamonds chosen with a gemologist at your side.</p><a href="#appointment" class="link">Book a ring consultation</a></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-img"><img src="assets/img/band.jpg" alt="Diamond eternity band in platinum" loading="lazy"></div>
-          <div class="card-body"><span class="card-num">02</span><h3>Wedding Bands</h3><p>Eternity and anniversary bands in platinum and gold, sized and finished in house.</p><a href="#appointment" class="link">See bands in store</a></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-img"><img src="assets/img/pendant.jpg" alt="Sapphire and diamond halo pendant on a gold chain" loading="lazy"></div>
-          <div class="card-body"><span class="card-num">03</span><h3>Fine Jewelry</h3><p>Pendants, earrings and bracelets from Venetti, Nicole Barr and the JYE Luxury Collection.</p><a href="#appointment" class="link">Ask about a piece</a></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-img"><img src="assets/img/watch.jpg" alt="Two-tone dress watch with a navy dial" loading="lazy"></div>
-          <div class="card-body"><span class="card-num">04</span><h3>Timepieces</h3><p>Citizen and fine dress watches, sold and serviced by a master horologist.</p><a href="#atelier" class="link">Visit the atelier</a></div>
-        </article>
-      </div>
-      <div class="brands reveal" aria-label="Designers we carry">
-        <span>Citizen</span><span class="dot">·</span><span>Venetti</span><span class="dot">·</span><span>Nicole Barr</span><span class="dot">·</span><span>JYE Luxury Collection</span>
-      </div>
-    </section>
-
-    <!-- WATCH ATELIER -->
+    <!-- ATELIER (dark) -->
     <section class="atelier" id="atelier">
-      <div class="atelier-img reveal"><img src="assets/img/watch.jpg" alt="" loading="lazy"><div class="dial-ring" aria-hidden="true"></div></div>
-      <div class="atelier-copy">
-        <p class="eyebrow reveal">The Watch Atelier</p>
-        <h2 class="display reveal">Time, <em>restored by a master.</em></h2>
-        <p class="reveal">Our owner, Jim Triantafilou, is a Certified Master Horologist and Accredited Quartz Watch Technician. From a new battery and bracelet sizing to a full mechanical overhaul, every service is led personally by Jim.</p>
-        <ul class="ticks reveal">
-          <li>Complete mechanical overhauls</li>
-          <li>Quartz movement service</li>
-          <li>Crystals, crowns and gaskets</li>
-          <li>Bracelet sizing and repair</li>
-          <li>Heirloom and vintage pieces</li>
-        </ul>
-        <a class="btn btn-gold reveal" href="#appointment">Bring in your watch</a>
+      <div class="atelier-media"><img src="assets/photos/atelier.jpg" alt="A watchmaker's hands servicing an open mechanical movement at the bench" loading="lazy"></div>
+      <div class="atelier-inner">
+        <p class="kicker light">The Watch Atelier</p>
+        <h2 class="h-display">Time, restored <em>by a master.</em></h2>
+        <p>Our owner, Jim Triantafilou, is a Certified Master Horologist and Accredited Quartz Watch Technician. From a battery or bracelet sizing to a complete overhaul, every service is led personally by Jim.</p>
+        <div class="atelier-list">
+          <span>Mechanical overhauls</span><span>Quartz service</span><span>Crystals &amp; gaskets</span><span>Bracelet sizing</span><span>Vintage &amp; heirloom</span>
+        </div>
+        <a class="btn btn-light" href="#appointment">Bring In Your Watch</a>
       </div>
     </section>
 
-    <!-- SERVICES -->
+    <!-- SERVICES rows -->
     <section class="services" id="services">
-      <div class="section-head">
-        <p class="eyebrow reveal">Services</p>
-        <h2 class="display reveal">Everything your jewelry <em>will ever need.</em></h2>
-      </div>
-      <div class="svc-grid">
-        <div class="svc reveal"><span class="svc-ic" aria-hidden="true">◇</span><h3>Jewelry Repair</h3><p>Resetting, resizing, pearl stringing and cleaning, restored to their original brilliance.</p></div>
-        <div class="svc reveal"><span class="svc-ic" aria-hidden="true">◷</span><h3>Watch Repair</h3><p>Minor fixes to complete overhauls, by a Certified Master Horologist.</p></div>
-        <div class="svc reveal"><span class="svc-ic" aria-hidden="true">✦</span><h3>Appraisals</h3><p>Accurate, documented valuations of jewelry, watches and gemstones for insurance and estates.</p></div>
-        <div class="svc reveal"><span class="svc-ic" aria-hidden="true">✎</span><h3>Custom Design</h3><p>One-of-a-kind pieces and personal engraving, made with the finest materials.</p></div>
-        <div class="svc reveal"><span class="svc-ic" aria-hidden="true">◎</span><h3>Sell to Us</h3><p>Fair, confidential offers on gold, silver, diamonds and watches.</p></div>
-        <div class="svc reveal"><span class="svc-ic" aria-hidden="true">❖</span><h3>Care &amp; Cleaning</h3><p>Professional cleaning and inspection, plus expert tips to keep every piece secure and sparkling.</p></div>
-      </div>
-    </section>
-
-    <!-- SELL -->
-    <section class="sell" id="sell">
-      <div class="sell-inner reveal">
-        <p class="eyebrow">Sell to Us</p>
-        <h2 class="display">Your gold is worth <em>an honest answer.</em></h2>
-        <p>We buy gold, silver, diamonds and watches, from a single piece to an entire collection. Every item is evaluated in front of you and priced on today’s market. Easy, confidential and without pressure.</p>
-        <a class="btn btn-line" href="#appointment">Request an evaluation</a>
+      <div class="svc-head"><p class="kicker">Services</p><h2 class="h-display">Everything your jewelry <em>will ever need.</em></h2></div>
+      <div class="rows">
+        <div class="row"><b>01</b><h3>Jewelry Repair</h3><p>Resetting, resizing, pearl stringing and cleaning, restored to original brilliance.</p></div>
+        <div class="row"><b>02</b><h3>Watch Repair</h3><p>Minor repairs to complete overhauls by a Certified Master Horologist.</p></div>
+        <div class="row"><b>03</b><h3>Appraisals</h3><p>Accurate, documented valuations of jewelry, watches and gemstones.</p></div>
+        <div class="row"><b>04</b><h3>Custom Design</h3><p>One-of-a-kind pieces and personal engraving, made with the finest materials.</p></div>
+        <div class="row"><b>05</b><h3>Sell to Us</h3><p>Fair, confidential offers on gold, silver, diamonds and watches, priced on today’s market.</p></div>
+        <div class="row"><b>06</b><h3>Care &amp; Cleaning</h3><p>Professional cleaning, inspection and expert care advice for every piece.</p></div>
       </div>
     </section>
 
     <!-- APPOINTMENT -->
     <section class="appointment" id="appointment">
-      <div class="appt-copy">
-        <p class="eyebrow reveal">Private Appointments</p>
-        <h2 class="display reveal">Reserve an hour <em>just for you.</em></h2>
-        <p class="reveal">Choosing a ring, valuing an heirloom, or reviving a watch. Tell us what you have in mind and we will prepare for your visit.</p>
-        <p class="reveal small">Prefer to talk? Call <a href="tel:+18592556877">(859) 255-6877</a></p>
+      <div class="appt-left">
+        <p class="kicker">Private Appointments</p>
+        <h2 class="h-display">Reserve an hour, <em>just for you.</em></h2>
+        <p>Tell us what you have in mind and we will prepare for your visit. Prefer to talk? Call <a href="tel:+18592556877">(859) 255-6877</a>.</p>
       </div>
-      <form class="appt-form reveal" id="apptForm" novalidate>
-        <label>Name<input name="name" autocomplete="name" required></label>
-        <label>Phone or email<input name="contact" required></label>
-        <label>I’m interested in
-          <select name="topic">
-            <option>Engagement ring consultation</option>
-            <option>Watch repair or service</option>
-            <option>Jewelry repair</option>
-            <option>Appraisal</option>
-            <option>Custom design</option>
-            <option>Selling gold, diamonds or watches</option>
-          </select>
-        </label>
-        <label>Preferred day<input name="day" type="date"></label>
-        <button class="btn btn-gold" type="submit">Request Appointment</button>
+      <form class="appt-form" id="apptForm" novalidate>
+        <fieldset class="chips"><legend>I’m coming in for</legend>
+          <label><input type="radio" name="topic" value="Engagement ring" checked><span>Engagement Ring</span></label>
+          <label><input type="radio" name="topic" value="Watch service"><span>Watch Service</span></label>
+          <label><input type="radio" name="topic" value="Jewelry repair"><span>Jewelry Repair</span></label>
+          <label><input type="radio" name="topic" value="Appraisal"><span>Appraisal</span></label>
+          <label><input type="radio" name="topic" value="Custom design"><span>Custom Design</span></label>
+          <label><input type="radio" name="topic" value="Selling"><span>Selling</span></label>
+        </fieldset>
+        <div class="fields">
+          <label><span>Name</span><input name="name" autocomplete="name"></label>
+          <label><span>Phone or email</span><input name="contact"></label>
+          <label><span>Preferred day</span><input name="day" type="date"></label>
+        </div>
+        <button class="btn btn-dark" type="submit">Request Appointment</button>
         <p class="form-note" role="status" aria-live="polite"></p>
       </form>
     </section>
 
     <!-- VISIT -->
     <section class="visit" id="visit">
-      <div class="visit-card reveal">
-        <p class="eyebrow">Visit the Store</p>
-        <h2 class="display">Barrister Hall, <em>Main Street.</em></h2>
-        <address>163 East Main Street, Suite 100<br>Lexington, Kentucky 40507</address>
-        <dl class="hours">
-          <div><dt>Monday to Friday</dt><dd>10:00 am to 5:00 pm</dd></div>
-          <div><dt>Saturday &amp; Sunday</dt><dd>Closed</dd></div>
-        </dl>
-        <div class="cta-row">
-          <a class="btn btn-gold" href="https://maps.google.com/?q=163+E+Main+St+Lexington+KY" target="_blank" rel="noopener">Get Directions</a>
-          <a class="btn btn-line" href="tel:+18592556877">(859) 255-6877</a>
-        </div>
+      <div class="visit-copy">
+        <p class="kicker">Visit</p>
+        <h2 class="h-display">Barrister Hall, <em>East Main Street.</em></h2>
+        <address>163 East Main Street, Suite 100<br>Lexington, Kentucky</address>
+        <dl class="hours"><div><dt>Monday to Friday</dt><dd>10 am to 5 pm</dd></div><div><dt>Saturday &amp; Sunday</dt><dd>Closed</dd></div></dl>
+        <div class="visit-cta"><a class="btn btn-dark" href="https://maps.google.com/?q=163+E+Main+St+Lexington+KY" target="_blank" rel="noopener">Get Directions</a><a class="link-u" href="tel:+18592556877">(859) 255-6877</a></div>
       </div>
-      <div class="visit-art reveal" aria-hidden="true">
-        <svg viewBox="0 0 400 400"><defs><linearGradient id="gl1" x1="0" x2="1"><stop offset="0" stop-color="#e8c89a" stop-opacity=".1"/><stop offset=".5" stop-color="#e8c89a" stop-opacity=".7"/><stop offset="1" stop-color="#e8c89a" stop-opacity=".1"/></linearGradient></defs>
-          <g fill="none" stroke="url(#gl1)" stroke-width="1"><path d="M0 120H400M0 250H400M0 330H400M90 0V400M210 0V400M320 0V400M30 0L380 400"/></g>
-          <circle cx="210" cy="250" r="9" fill="#e8c89a"/><circle cx="210" cy="250" r="26" fill="none" stroke="#e8c89a" stroke-opacity=".5"/><circle cx="210" cy="250" r="48" fill="none" stroke="#e8c89a" stroke-opacity=".2"/>
-          <text x="226" y="236" fill="#f5f1ea" font-family="Georgia" font-size="13" letter-spacing="2">JOE ROSENBERG</text>
-          <text x="98" y="112" fill="#8e97b8" font-family="Georgia" font-size="10" letter-spacing="3">E MAIN ST</text>
-        </svg>
-      </div>
+      <figure class="visit-img"><img src="assets/photos/ring.jpg" alt="" loading="lazy"></figure>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="foot-brand"><span class="mono">JR</span><div><b>Joe Rosenberg Jewelers</b><i>Lexington, Kentucky · Since 1896</i></div></div>
-    <nav class="foot-links"><a href="#heritage">Heritage</a><a href="#collections">Collections</a><a href="#atelier">Watch Atelier</a><a href="#services">Services</a><a href="#visit">Visit</a></nav>
-    <p class="foot-small">Member of the Better Business Bureau of Central &amp; Eastern Kentucky and Commerce Lexington.<br>© 2026 Joe Rosenberg Jewelers. Concept design by Vito Design Studio.</p>
+    <div class="foot-word" aria-hidden="true">Joe Rosenberg</div>
+    <div class="foot-row">
+      <img src="assets/logo-light.png" alt="Joe Rosenberg Jewelers" class="foot-logo">
+      <nav><a href="#bridal">Bridal</a><a href="#collections">Collections</a><a href="#atelier">Watch Atelier</a><a href="#heritage">Heritage</a><a href="#visit">Visit</a></nav>
+      <a class="link-u" href="tel:+18592556877">(859) 255-6877</a>
+    </div>
+    <p class="foot-small">Member of the Better Business Bureau of Central &amp; Eastern Kentucky and Commerce Lexington. © 2026 Joe Rosenberg Jewelers. Concept design by Vito Design Studio.</p>
   </footer>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="assets/scene.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
   <script src="assets/main.js"></script>
 </body>
 </html>
