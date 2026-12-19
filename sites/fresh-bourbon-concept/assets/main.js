@@ -60,7 +60,7 @@
 
   function openGate() {
     body.classList.add('is-gated');
-    gsap.set(bottle, { fill: 0.96, scale: 0.7, opacity: 0.35 });
+    gsap.set(bottle, { fill: 0, scale: 0.7, opacity: 0.35 });
     gsap.to('.gate', { autoAlpha: 1, duration: 0.8 });
     gsap.from('.gate__inner > *', { y: 30, autoAlpha: 0, stagger: 0.08, duration: 1, ease: 'expo.out', delay: 0.1 });
   }
@@ -77,7 +77,7 @@
   function intro() {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => lenis.start() });
     tl.fromTo(bottle, { scale: 0.6, opacity: 0, y: -0.6 }, { scale: 1, opacity: 1, y: 0, duration: 2.2, ease: 'power3.out' }, 0)
-      .fromTo(bottle, { fill: 0 }, { fill: 0.96, duration: 2.6, ease: 'power2.inOut' }, 0.2)
+      .fromTo(bottle, { fill: 0 }, { fill: 0.96, duration: 3.4, ease: 'power1.inOut' }, 0.5)
       .fromTo(bottle, { rotY: -0.9 }, { rotY: 0, duration: 2.8, ease: 'power3.out' }, 0)
       .to('.nav', { y: 0, autoAlpha: 1, duration: 1.2 }, 0.4)
       .to(heroTitle.words, { yPercent: 0, duration: 1.6, stagger: 0.08 }, 0.5)

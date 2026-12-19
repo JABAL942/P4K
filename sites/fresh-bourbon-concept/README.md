@@ -7,7 +7,7 @@ A luxury 3D concept site for Fresh Bourbon Distilling Co. (Lexington, KY), made 
 Double-click `index.html`. It works offline: every library and font is in the folder.
 
 ## What's in it
-- Hero bottle: the studio photo `assets/bottle-hero.jpg`, moved between sections by the Three.js rig (which also draws the gold dust and backlight). Replace that file to change the bottle.
+- Hero bottle: the studio photo `assets/bottle-hero.jpg`, moved between sections by the Three.js rig (which also draws the gold dust and backlight). Replace that file to change the bottle. `assets/bottle-hero-empty.jpg` is the same photo with the bourbon removed; the intro reveals the full photo from the bottom up so the bottle fills.
 - The full 3D bottle is still in `src/scene.js`; delete the `.hero-bottle` element in index.html to bring it back
 - The bottle moves between sections as you scroll (GSAP ScrollTrigger)
 - Loader, age gate (21+), smooth scrolling (Lenis), custom cursor, magnetic buttons, 3D tilt cards

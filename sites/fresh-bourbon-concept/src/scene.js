@@ -314,6 +314,7 @@ const BOTTLE_H = 3.45;           // world height of the bottle (base to cap)
 const PHOTO_BOTTLE_FRAC = 0.69;  // share of the photo's height the bottle fills
 const PHOTO_CENTER_Y = 0.535;    // bottle centre, from the photo's top
 const PHOTO_ASPECT = 1024 / 1536;
+const LIQUID_EMPTY = 84.6, LIQUID_FULL = 51.2; // liquid surface, % from the photo's top
 const vA = new THREE.Vector3(), vB = new THREE.Vector3();
 function placePhoto(rotY) {
   if (!photo) return;
@@ -327,6 +328,11 @@ function placePhoto(rotY) {
   photo.style.height = ph + 'px';
   photo.style.transform = `translate3d(${cx - pw / 2}px, ${cy - ph * PHOTO_CENTER_Y}px, 0)`;
   photoTilt.style.transform = `rotateY(${rotY * 22}deg) rotateX(${-pointer.y * 4}deg)`;
+  // pour: surface rises with state.fill, with a little slosh while it is still filling
+  const f = Math.min(1, Math.max(0, state.fill / 0.96));
+  const slosh = f < 1 ? Math.sin(timer.getElapsed() * 11) * 0.35 * (1 - f) : 0;
+  photoTilt.style.setProperty('--top', (LIQUID_EMPTY - (LIQUID_EMPTY - LIQUID_FULL) * f + slosh) + '%');
+  photoTilt.style.setProperty('--surface', f > 0.02 && f < 0.995 ? 1 : 0);
 }
 
 const timer = new THREE.Timer();
