@@ -85,6 +85,8 @@ Vito Design Studio
 
 ## SMS (first touch, sent before the email): attach before-after.mp4
 
+Phone (from their Google Maps listing): +1 (859) 327-2127. It may be a landline, so check that the SMS actually delivers. Google: 4.8★ (190 reviews), opens 12 PM, tour booking from $30.
+
 Hi Sean and Tia, this is Vito, a web designer here in Kentucky.
 
 I've long admired what you've built at Fresh, so I took the liberty of designing a new website concept for Fresh Bourbon, made entirely by me at Vito Design Studio. I've attached a short before & after video.
