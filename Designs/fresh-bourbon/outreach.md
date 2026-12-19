@@ -100,3 +100,5 @@ Vito
 Vito Design Studio · vitodesignky@gmail.com
 
 > Live preview (Netlify, public, noindex): https://fresh-bourbon-concept.netlify.app
+> Video (Google Drive, anyone with link, 6.4 MB compressed copy): https://drive.google.com/file/d/1__K4cFrnqpWhS3REy5MrdW4GQbBTIRe_/view?usp=drivesdk
+> Gmail draft "SMS: Fresh Bourbon" holds the final text with both links.
