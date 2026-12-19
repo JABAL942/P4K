@@ -42,6 +42,7 @@
     <nav class="nav__links" aria-label="Primary">
       <a href="#story" data-magnetic>Story</a>
       <a href="#craft" data-magnetic>Craft</a>
+      <a href="#collection" data-magnetic>Collection</a>
       <a href="#experiences" data-magnetic>Experiences</a>
       <a href="#visit" data-magnetic>Visit</a>
     </nav>
@@ -171,10 +172,80 @@
       </div>
     </section>
 
+    <!-- COLLECTION -->
+    <section class="collection" id="collection" data-bottle="collection">
+      <div class="collection__head">
+        <div>
+          <p class="eyebrow">Chapter III <span class="dash"></span> The collection</p>
+          <h2 class="section-title split-lines">The Fresh<br><em>collection.</em></h2>
+        </div>
+        <p class="collection__intro">From the signature bourbon to a single barrel selection, plus a gin and a vodka, all crafted in Lexington.</p>
+      </div>
+
+      <div class="collection__grid">
+        <!-- To add a real product photo, save it as assets/products/<name>.jpg (transparent PNG works too, see README) -->
+        <article class="product product--feature" data-tilt>
+          <div class="product__media">
+            <svg class="product__art" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1"><path d="M48 8h24v10H48z"/><path d="M50 18h20v44c0 8 6 12 14 18 10 8 16 18 16 34v126c0 4-3 6-6 6H26c-3 0-6-2-6-6V114c0-16 6-26 16-34 8-6 14-10 14-18z"/><rect x="28" y="140" width="64" height="62" rx="2"/><path d="M40 160h40M44 186h32"/></svg>
+            <img src="assets/products/bourbon.jpg" alt="Fresh Bourbon bottle" loading="lazy" onerror="this.remove()">
+            <span class="product__badge">Signature</span>
+          </div>
+          <div class="product__body">
+            <h3>Fresh <em>Bourbon</em></h3>
+            <dl class="product__specs"><div><dt>Proof</dt><dd>95</dd></div><div><dt>Size</dt><dd>750 ml</dd></div></dl>
+            <p class="product__notes"><span>Nose</span> honeysuckle, malted grain, fire-grilled sweet corn<br><span>Palate</span> vanilla, brown sugar, oak smoke, nuttiness</p>
+            <a href="#reserve" class="link-arrow">Taste it <span>→</span></a>
+          </div>
+        </article>
+
+        <article class="product" data-tilt>
+          <div class="product__media">
+            <svg class="product__art" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1"><path d="M46 6h28v14H46z"/><path d="M50 20h20v40c0 6 4 10 12 14 12 6 18 14 18 28v136c0 4-3 6-6 6H26c-3 0-6-2-6-6V102c0-14 6-22 18-28 8-4 12-8 12-14z"/><circle cx="60" cy="168" r="26"/><path d="M60 150v36M42 168h36"/></svg>
+            <img src="assets/products/single-barrel.jpg" alt="Fresh Bourbon Single Barrel bottle" loading="lazy" onerror="this.remove()">
+            <span class="product__badge">Single barrel</span>
+          </div>
+          <div class="product__body">
+            <h3>Single <em>Barrel</em></h3>
+            <dl class="product__specs"><div><dt>Style</dt><dd>Bourbon</dd></div><div><dt>Selection</dt><dd>One barrel</dd></div></dl>
+            <p class="product__notes">Each bottle drawn from a single barrel, with its own distinct character.</p>
+            <a href="#reserve" class="link-arrow">Taste it <span>→</span></a>
+          </div>
+        </article>
+
+        <article class="product" data-tilt>
+          <div class="product__media">
+            <svg class="product__art" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1"><path d="M50 6h20v12H50z"/><path d="M52 18h16v30c0 8 22 16 22 34v148c0 4-3 6-6 6H36c-3 0-6-2-6-6V82c0-18 22-26 22-34z"/><path d="M46 130c8-12 20-12 28 0M46 150c8-12 20-12 28 0"/><rect x="38" y="170" width="44" height="40" rx="2"/></svg>
+            <img src="assets/products/gin.jpg" alt="Fresh Gin bottle" loading="lazy" onerror="this.remove()">
+            <span class="product__badge">Gin</span>
+          </div>
+          <div class="product__body">
+            <h3>Fresh <em>Gin</em></h3>
+            <dl class="product__specs"><div><dt>Spirit</dt><dd>Gin</dd></div><div><dt>Made in</dt><dd>Lexington</dd></div></dl>
+            <p class="product__notes">A bright, clear companion to the bourbon, made for the cocktail hour.</p>
+            <a href="#reserve" class="link-arrow">Discover <span>→</span></a>
+          </div>
+        </article>
+
+        <article class="product" data-tilt>
+          <div class="product__media">
+            <svg class="product__art" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1"><path d="M50 6h20v16H50z"/><path d="M52 22h16v24c0 6 18 10 18 24v160c0 4-3 6-6 6H40c-3 0-6-2-6-6V70c0-14 18-18 18-24z"/><path d="M42 120h36M42 210h36"/><path d="M60 140l8 14-8 14-8-14z"/></svg>
+            <img src="assets/products/vodka.jpg" alt="Fresh Vodka bottle" loading="lazy" onerror="this.remove()">
+            <span class="product__badge">Vodka</span>
+          </div>
+          <div class="product__body">
+            <h3>Fresh <em>Vodka</em></h3>
+            <dl class="product__specs"><div><dt>Spirit</dt><dd>Vodka</dd></div><div><dt>Made in</dt><dd>Lexington</dd></div></dl>
+            <p class="product__notes">Clean and crisp: the quiet foundation of a well-made drink.</p>
+            <a href="#reserve" class="link-arrow">Discover <span>→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- EXPERIENCES -->
     <section class="experiences" id="experiences" data-bottle="experiences">
       <div class="exp__head">
-        <p class="eyebrow">Chapter III <span class="dash"></span> Experiences</p>
+        <p class="eyebrow">Chapter IV <span class="dash"></span> Experiences</p>
         <h2 class="section-title split-lines">Come for a pour.<br><em>Stay for the story.</em></h2>
       </div>
       <div class="exp__grid">
@@ -217,7 +288,7 @@
     <!-- VISIT -->
     <section class="visit" id="visit" data-bottle="visit">
       <div class="visit__copy">
-        <p class="eyebrow">Chapter IV <span class="dash"></span> Visit</p>
+        <p class="eyebrow">Chapter V <span class="dash"></span> Visit</p>
         <h2 class="section-title">Downtown,<br><em>on East Main.</em></h2>
         <dl class="visit__list">
           <div><dt>Address</dt><dd>377 E Main St<br>Lexington, KY 40507</dd></div>

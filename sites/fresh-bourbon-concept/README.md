@@ -12,6 +12,15 @@ Double-click `index.html`. It works offline: every library and font is in the fo
 - Loader, age gate (21+), smooth scrolling (Lenis), custom cursor, magnetic buttons, 3D tilt cards
 - Horizontal "Craft" section with line drawings that draw themselves, counters, a booking form (front end only)
 
+## Adding product photos (The Collection section)
+Save the photos in `assets/products/` with these exact names. They show up on their own, with no code changes:
+- `bourbon.jpg`: Fresh Bourbon
+- `single-barrel.jpg`: Single Barrel
+- `gin.jpg`: Fresh Gin
+- `vodka.jpg`: Fresh Vodka
+
+Best size is 3:4.4 portrait (for example 1200×1760) on a dark background. Until a photo is added, a gold line drawing shows in its place.
+
 ## Files
 - `index.html`, `assets/styles.css`, `assets/main.js`: page, styling, animations
 - `src/scene.js`: the 3D scene source. After editing it, rebuild with:

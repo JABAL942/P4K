@@ -228,6 +228,40 @@ main, .footer, .nav { position: relative; z-index: 2; }
 .stat__label { display: block; margin-top: 14px; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); }
 @media (max-width: 860px) { .numbers__grid { grid-template-columns: 1fr 1fr; } .stat:nth-child(2) { border-right: 0; } .stat:nth-child(3) { padding-left: 0; } .stat { padding-bottom: 40px; } }
 
+/* ---------- Collection ---------- */
+.collection { padding: 140px var(--pad) 120px; }
+.collection__head { display: grid; grid-template-columns: 1fr minmax(0, 380px); gap: 60px; align-items: end; margin-bottom: 70px; }
+.collection__intro { color: rgba(243,234,219,.68); margin: 0 0 10px; }
+.collection__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; perspective: 1400px; }
+.product { display: flex; flex-direction: column; transform-style: preserve-3d; will-change: transform; }
+.product__media {
+  position: relative; aspect-ratio: 3 / 4.4; border-radius: 999px 999px 4px 4px; overflow: hidden;
+  border: 1px solid var(--line); display: grid; place-items: center;
+  background: radial-gradient(70% 55% at 50% 38%, rgba(200,129,58,.32), transparent 70%), linear-gradient(180deg, #2a1b10, #0f0a06);
+  transition: border-color .6s var(--ease), box-shadow .6s var(--ease);
+}
+.product__media::after { content: ""; position: absolute; inset: auto 15% 6% 15%; height: 10%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
+.product__art { width: 36%; margin-top: 12%; color: var(--gold); opacity: .85; transition: transform 1s var(--ease); position: relative; z-index: 1; }
+.product__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; transition: transform 1.2s var(--ease); }
+.product__badge { position: absolute; top: 11%; left: 50%; transform: translateX(-50%); z-index: 3; font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: rgba(12,9,6,.5); backdrop-filter: blur(6px); white-space: nowrap; }
+.product:hover .product__media { border-color: rgba(220,181,116,.55); box-shadow: 0 30px 80px -30px rgba(200,129,58,.5); }
+.product:hover .product__art { transform: translateY(-8px) scale(1.04); }
+.product:hover .product__media img { transform: scale(1.05); }
+.product--feature .product__media { border-color: rgba(220,181,116,.45); }
+.product__body { padding: 28px 4px 0; transform: translateZ(30px); }
+.product__body h3 { font-family: var(--serif); font-weight: 300; font-size: 36px; line-height: 1; margin: 0 0 18px; }
+.product__specs { display: flex; gap: 28px; margin: 0 0 16px; padding: 14px 0; border-block: 1px solid var(--line); }
+.product__specs dt { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+.product__specs dd { margin: 2px 0 0; font-family: var(--serif); font-size: 20px; }
+.product__notes { font-size: 14px; color: rgba(243,234,219,.66); margin: 0 0 20px; min-height: 4.8em; }
+.product__notes span { font-size: 9px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin-right: 6px; }
+@media (max-width: 1100px) { .collection__grid { grid-template-columns: repeat(2, 1fr); gap: 40px 22px; } }
+@media (max-width: 860px) { .collection__head { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 620px) {
+  .collection__grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 18px; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 10px; }
+  .product { flex: 0 0 78%; scroll-snap-align: center; }
+}
+
 /* ---------- Experiences ---------- */
 .experiences { padding: 120px var(--pad) 160px; }
 .exp__head { margin-bottom: 70px; max-width: 900px; }
@@ -340,6 +374,7 @@ main, .footer, .nav { position: relative; z-index: 2; }
     <nav class="nav__links" aria-label="Primary">
       <a href="#story" data-magnetic>Story</a>
       <a href="#craft" data-magnetic>Craft</a>
+      <a href="#collection" data-magnetic>Collection</a>
       <a href="#experiences" data-magnetic>Experiences</a>
       <a href="#visit" data-magnetic>Visit</a>
     </nav>
@@ -469,10 +504,80 @@ main, .footer, .nav { position: relative; z-index: 2; }
       </div>
     </section>
 
+    <!-- COLLECTION -->
+    <section class="collection" id="collection" data-bottle="collection">
+      <div class="collection__head">
+        <div>
+          <p class="eyebrow">Chapter III <span class="dash"></span> The collection</p>
+          <h2 class="section-title split-lines">The Fresh<br><em>collection.</em></h2>
+        </div>
+        <p class="collection__intro">From the signature bourbon to a single barrel selection, plus a gin and a vodka, all crafted in Lexington.</p>
+      </div>
+
+      <div class="collection__grid">
+        <!-- To add a real product photo, save it as assets/products/<name>.jpg (transparent PNG works too, see README) -->
+        <article class="product product--feature" data-tilt>
+          <div class="product__media">
+            <svg class="product__art" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1"><path d="M48 8h24v10H48z"/><path d="M50 18h20v44c0 8 6 12 14 18 10 8 16 18 16 34v126c0 4-3 6-6 6H26c-3 0-6-2-6-6V114c0-16 6-26 16-34 8-6 14-10 14-18z"/><rect x="28" y="140" width="64" height="62" rx="2"/><path d="M40 160h40M44 186h32"/></svg>
+            <img src="assets/products/bourbon.jpg" alt="Fresh Bourbon bottle" loading="lazy" onerror="this.remove()">
+            <span class="product__badge">Signature</span>
+          </div>
+          <div class="product__body">
+            <h3>Fresh <em>Bourbon</em></h3>
+            <dl class="product__specs"><div><dt>Proof</dt><dd>95</dd></div><div><dt>Size</dt><dd>750 ml</dd></div></dl>
+            <p class="product__notes"><span>Nose</span> honeysuckle, malted grain, fire-grilled sweet corn<br><span>Palate</span> vanilla, brown sugar, oak smoke, nuttiness</p>
+            <a href="#reserve" class="link-arrow">Taste it <span>→</span></a>
+          </div>
+        </article>
+
+        <article class="product" data-tilt>
+          <div class="product__media">
+            <svg class="product__art" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1"><path d="M46 6h28v14H46z"/><path d="M50 20h20v40c0 6 4 10 12 14 12 6 18 14 18 28v136c0 4-3 6-6 6H26c-3 0-6-2-6-6V102c0-14 6-22 18-28 8-4 12-8 12-14z"/><circle cx="60" cy="168" r="26"/><path d="M60 150v36M42 168h36"/></svg>
+            <img src="assets/products/single-barrel.jpg" alt="Fresh Bourbon Single Barrel bottle" loading="lazy" onerror="this.remove()">
+            <span class="product__badge">Single barrel</span>
+          </div>
+          <div class="product__body">
+            <h3>Single <em>Barrel</em></h3>
+            <dl class="product__specs"><div><dt>Style</dt><dd>Bourbon</dd></div><div><dt>Selection</dt><dd>One barrel</dd></div></dl>
+            <p class="product__notes">Each bottle drawn from a single barrel, with its own distinct character.</p>
+            <a href="#reserve" class="link-arrow">Taste it <span>→</span></a>
+          </div>
+        </article>
+
+        <article class="product" data-tilt>
+          <div class="product__media">
+            <svg class="product__art" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1"><path d="M50 6h20v12H50z"/><path d="M52 18h16v30c0 8 22 16 22 34v148c0 4-3 6-6 6H36c-3 0-6-2-6-6V82c0-18 22-26 22-34z"/><path d="M46 130c8-12 20-12 28 0M46 150c8-12 20-12 28 0"/><rect x="38" y="170" width="44" height="40" rx="2"/></svg>
+            <img src="assets/products/gin.jpg" alt="Fresh Gin bottle" loading="lazy" onerror="this.remove()">
+            <span class="product__badge">Gin</span>
+          </div>
+          <div class="product__body">
+            <h3>Fresh <em>Gin</em></h3>
+            <dl class="product__specs"><div><dt>Spirit</dt><dd>Gin</dd></div><div><dt>Made in</dt><dd>Lexington</dd></div></dl>
+            <p class="product__notes">A bright, clear companion to the bourbon, made for the cocktail hour.</p>
+            <a href="#reserve" class="link-arrow">Discover <span>→</span></a>
+          </div>
+        </article>
+
+        <article class="product" data-tilt>
+          <div class="product__media">
+            <svg class="product__art" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1"><path d="M50 6h20v16H50z"/><path d="M52 22h16v24c0 6 18 10 18 24v160c0 4-3 6-6 6H40c-3 0-6-2-6-6V70c0-14 18-18 18-24z"/><path d="M42 120h36M42 210h36"/><path d="M60 140l8 14-8 14-8-14z"/></svg>
+            <img src="assets/products/vodka.jpg" alt="Fresh Vodka bottle" loading="lazy" onerror="this.remove()">
+            <span class="product__badge">Vodka</span>
+          </div>
+          <div class="product__body">
+            <h3>Fresh <em>Vodka</em></h3>
+            <dl class="product__specs"><div><dt>Spirit</dt><dd>Vodka</dd></div><div><dt>Made in</dt><dd>Lexington</dd></div></dl>
+            <p class="product__notes">Clean and crisp: the quiet foundation of a well-made drink.</p>
+            <a href="#reserve" class="link-arrow">Discover <span>→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- EXPERIENCES -->
     <section class="experiences" id="experiences" data-bottle="experiences">
       <div class="exp__head">
-        <p class="eyebrow">Chapter III <span class="dash"></span> Experiences</p>
+        <p class="eyebrow">Chapter IV <span class="dash"></span> Experiences</p>
         <h2 class="section-title split-lines">Come for a pour.<br><em>Stay for the story.</em></h2>
       </div>
       <div class="exp__grid">
@@ -515,7 +620,7 @@ main, .footer, .nav { position: relative; z-index: 2; }
     <!-- VISIT -->
     <section class="visit" id="visit" data-bottle="visit">
       <div class="visit__copy">
-        <p class="eyebrow">Chapter IV <span class="dash"></span> Visit</p>
+        <p class="eyebrow">Chapter V <span class="dash"></span> Visit</p>
         <h2 class="section-title">Downtown,<br><em>on East Main.</em></h2>
         <dl class="visit__list">
           <div><dt>Address</dt><dd>377 E Main St<br>Lexington, KY 40507</dd></div>
@@ -5015,6 +5120,8 @@ three/build/three.module.js:
     gsap.from(s.lines, { yPercent: 105, duration: 1.4, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: s.lines[0].parentNode, start: 'top 85%' } });
   });
   gsap.from(reserveTitle.words, { yPercent: 110, duration: 1.6, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.reserve__title', start: 'top 88%' } });
+  gsap.from('.product', { y: 90, autoAlpha: 0, duration: 1.5, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.collection__grid', start: 'top 85%' } });
+  gsap.from('.collection__intro', { y: 30, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.collection__intro', start: 'top 90%' } });
   gsap.utils.toArray('.experiences .card').forEach((c, i) => {
     gsap.from(c, { y: 80, autoAlpha: 0, duration: 1.4, delay: i * 0.1, ease: 'expo.out', scrollTrigger: { trigger: '.exp__grid', start: 'top 85%' } });
   });
