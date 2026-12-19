@@ -270,7 +270,7 @@ main, .footer, .nav { position: relative; z-index: 2; }
 }
 .product__media:not(:has(img))::after { content: ""; position: absolute; inset: auto 15% 6% 15%; height: 10%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
 .product__art { width: 36%; margin-top: 12%; color: var(--gold); opacity: .85; transition: transform 1s var(--ease); position: relative; z-index: 1; }
-.product__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; z-index: 2; filter: saturate(1.05) contrast(1.04); transition: transform 1.2s var(--ease); }
+.product__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 2; transition: transform 1.2s var(--ease); }
 .product__media:has(img)::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, rgba(12,9,6,.0) 55%, rgba(12,9,6,.55)); box-shadow: inset 0 0 60px rgba(12,9,6,.6); border-radius: inherit; }
 .product__badge { position: absolute; top: auto; bottom: 6%; left: 50%; transform: translateX(-50%); z-index: 4; font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: rgba(12,9,6,.5); backdrop-filter: blur(6px); white-space: nowrap; }
 .product:hover .product__media { border-color: rgba(220,181,116,.55); box-shadow: 0 30px 80px -30px rgba(200,129,58,.5); }
@@ -367,3 +367,24 @@ main, .footer, .nav { position: relative; z-index: 2; }
 @media (prefers-reduced-motion: reduce) {
   .grain, .marquee__track, .accolade__ring svg, .pulse, .scroll-cue span { animation: none; }
 }
+
+/* COCKTAILS */
+.cocktails { padding: 40px var(--pad) 140px; }
+.cocktails__head { display: grid; grid-template-columns: 1fr minmax(0, 400px); gap: 60px; align-items: end; margin-bottom: 70px; }
+.cocktails__intro { color: rgba(243,234,219,.68); margin: 0 0 10px; }
+.cocktails__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; perspective: 1400px; }
+.cocktail { transform-style: preserve-3d; will-change: transform; }
+.cocktail__media { position: relative; aspect-ratio: 3 / 3.6; overflow: hidden; border-radius: 6px; border: 1px solid var(--line); background: #0a0705; }
+.cocktail__media::after { content: ""; position: absolute; inset: 12px; border: 1px solid rgba(220,181,116,.22); border-radius: 3px; pointer-events: none; }
+.cocktail__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; transition: transform 1.4s var(--ease); }
+.cocktail:hover .cocktail__media img { transform: scale(1.06); }
+.cocktail:hover .cocktail__media { border-color: rgba(220,181,116,.55); box-shadow: 0 30px 80px -30px rgba(200,129,58,.5); }
+.cocktail__no { position: absolute; top: 26px; left: 28px; font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--gold); opacity: .8; }
+.cocktail__body { padding: 28px 4px 0; transform: translateZ(30px); }
+.cocktail__spirit { font-size: 10px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; }
+.cocktail__body h3 { font-family: var(--serif); font-weight: 300; font-size: 38px; line-height: 1; margin: 0 0 20px; }
+.cocktail__body h3 em { color: var(--gold-2); }
+.cocktail__recipe { list-style: none; margin: 0 0 16px; padding: 14px 0; border-block: 1px solid var(--line); display: grid; gap: 8px; font-size: 14px; color: rgba(243,234,219,.82); }
+.cocktail__recipe b { display: inline-block; min-width: 54px; font-family: var(--serif); font-weight: 400; font-size: 18px; color: var(--cream, #f3eadb); }
+.cocktail__method { font-size: 14px; color: rgba(243,234,219,.6); margin: 0; }
+@media (max-width: 960px) { .cocktails__grid { grid-template-columns: 1fr; gap: 56px; max-width: 520px; } .cocktails__head { grid-template-columns: 1fr; gap: 24px; } }

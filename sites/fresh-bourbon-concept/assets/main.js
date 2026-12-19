@@ -149,6 +149,8 @@
   gsap.from(reserveTitle.words, { yPercent: 110, duration: 1.6, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.reserve__title', start: 'top 88%' } });
   gsap.from('.product', { y: 90, autoAlpha: 0, duration: 1.5, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.collection__grid', start: 'top 85%' } });
   gsap.from('.collection__intro', { y: 30, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.collection__intro', start: 'top 90%' } });
+  gsap.from('.cocktail', { y: 90, autoAlpha: 0, duration: 1.5, stagger: 0.14, ease: 'expo.out', scrollTrigger: { trigger: '.cocktails__grid', start: 'top 85%' } });
+  gsap.from('.cocktail__media img', { scale: 1.25, duration: 2.2, stagger: 0.14, ease: 'expo.out', scrollTrigger: { trigger: '.cocktails__grid', start: 'top 85%' } });
   gsap.utils.toArray('.experiences .card').forEach((c, i) => {
     gsap.from(c, { y: 80, autoAlpha: 0, duration: 1.4, delay: i * 0.1, ease: 'expo.out', scrollTrigger: { trigger: '.exp__grid', start: 'top 85%' } });
   });
