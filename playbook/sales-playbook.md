@@ -20,7 +20,7 @@
 > Hi Sean and Tia,
 > I'm a web designer and I love what you've built at Fresh. I put together a concept for how your website could feel: a 50-second before/after is attached.
 > No strings attached. If you like the direction, I'd be happy to walk you through it.
-> — Vito, Vito Design Studio · vitostudioky@gmail.com
+> — Vito, Vito Design Studio · vitodesignky@gmail.com
 
 ## الرد على الاعتراضات
 | الزبون بيقول | إنت بترد |

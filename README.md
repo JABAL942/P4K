@@ -3,7 +3,7 @@
 <img src="brand/vito-logo-web.webp" width="180" alt="Vito Design Studio">
 
 - **الستوديو:** Vito Design Studio
-- **الإيميل:** vitostudioky@gmail.com
+- **الإيميل:** vitodesignky@gmail.com
 
 هون أرشيف الستوديو كله: كل بزنس اشتغلنا عليه، وطريقة شغلنا، وأسعارنا.
 **القاعدة رقم 1:** أي شغل لأي بزنس بيتحفظ هون وبينرفع على GitHub، فما بيضيع ولا اشي.
