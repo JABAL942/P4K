@@ -1,0 +1,105 @@
+<!--{"title":"Engagement Rings & Bridal · Joe Rosenberg Jewelers, Lexington","desc":"Choose an engagement ring with a GIA-trained gemologist at your side. Diamond shapes, the 4Cs explained, ring sizing and private consultations in Lexington.","nav":"engagement","body":"nav-light","og":"bride"}-->
+<section class="phero" aria-label="Engagement">
+  <div class="phero-media">{{img bride 900,1600 | A bride with a diamond engagement ring, hands folded over her gown | | 100vw | eager}}</div>
+  <div class="phero-inner">
+    <div>
+      <nav class="crumbs hero-in" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Engagement</span></nav>
+      <p class="kicker hero-in">The Bridal Salon</p>
+      <h1 class="h-display lines"><span class="ln">The ring she</span><span class="ln"><em>will wear forever.</em></span></h1>
+    </div>
+    <div class="hero-in"><p>Take your time. See diamonds side by side, learn what matters and what doesn’t, and leave with a ring chosen with a GIA-trained gemologist at your side.</p><div class="btns" style="margin-top:28px"><a class="btn btn-light" href="appointment.html?topic=engagement">Reserve a Consultation</a></div></div>
+  </div>
+</section>
+
+<section class="sec paper" aria-labelledby="shapeTitle">
+  <div class="sec-head">
+    <div><p class="kicker">Step one</p><h2 class="h-display" id="shapeTitle">Begin with <em>a shape.</em></h2></div>
+    <p class="lead">Each cut handles light in its own way. Choose one to read about it, then ask us to show you three side by side.</p>
+  </div>
+  <div class="shapes" id="shapes" role="group" aria-label="Diamond shapes"></div>
+  <div class="shape-detail" id="shapeDetail" aria-live="polite">
+    <div class="shape-big"></div>
+    <h3 class="h-serif"></h3>
+    <p class="shape-desc"></p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="styleTitle">
+  <div class="sec-head"><div><p class="kicker">Step two</p><h2 class="h-display" id="styleTitle">Then, <em>a setting.</em></h2></div><p class="lead">The setting decides how the stone sits, how it catches light and how the ring wears every day.</p></div>
+  <div class="styles">
+    <article class="style rv"><svg viewBox="0 0 200 120" aria-hidden="true"><ellipse cx="100" cy="96" rx="70" ry="16"/><path d="M84 82 L92 46 M116 82 L108 46 M92 46 L108 46"/><polygon points="80,46 120,46 112,30 88,30"/><path d="M88 30 L100 18 L112 30"/></svg><span class="num">i.</span><h3>Solitaire</h3><p>One diamond, nothing to distract from it. Four or six claws, timeless in any metal.</p></article>
+    <article class="style rv"><svg viewBox="0 0 200 120" aria-hidden="true"><ellipse cx="100" cy="96" rx="70" ry="16"/><circle cx="100" cy="46" r="24"/><circle cx="100" cy="46" r="15"/><path d="M78 72 L90 64 M122 72 L110 64"/></svg><span class="num">ii.</span><h3>Halo</h3><p>A frame of small diamonds that adds sparkle and makes the centre stone look larger.</p></article>
+    <article class="style rv"><svg viewBox="0 0 200 120" aria-hidden="true"><ellipse cx="100" cy="96" rx="70" ry="16"/><polygon points="86,48 114,48 108,34 92,34"/><polygon points="56,58 76,58 72,48 60,48"/><polygon points="124,58 144,58 140,48 128,48"/><path d="M92 34 L100 24 L108 34"/></svg><span class="num">iii.</span><h3>Three Stone</h3><p>Past, present and future. A centre diamond flanked by two smaller stones.</p></article>
+    <article class="style rv"><svg viewBox="0 0 200 120" aria-hidden="true"><ellipse cx="100" cy="96" rx="70" ry="16"/><ellipse cx="100" cy="96" rx="58" ry="11" stroke-dasharray="2 4"/><polygon points="86,62 114,62 108,46 92,46"/><path d="M92 46 L100 36 L108 46"/></svg><span class="num">iv.</span><h3>Pavé &amp; Vintage</h3><p>Bands set with tiny diamonds, milgrain and engraving for a romantic, detailed look.</p></article>
+  </div>
+</section>
+
+<section class="sec dark" id="four-cs" aria-labelledby="csTitle">
+  <div class="sec-head"><div><p class="kicker light">Step three</p><h2 class="h-display" id="csTitle">The 4Cs, <em>made simple.</em></h2></div><p>Cut, colour, clarity and carat describe every diamond. Move the sliders to see how each one changes the stone, then let us show you the real thing.</p></div>
+  <div class="cs" id="cs">
+    <div class="cs-tabs" role="tablist" aria-label="The four Cs">
+      <button class="cs-tab" role="tab" id="t-carat" aria-controls="p-carat"><b>Carat</b><span>Size</span></button>
+      <button class="cs-tab" role="tab" id="t-colour" aria-controls="p-colour"><b>Colour</b><span>Whiteness</span></button>
+      <button class="cs-tab" role="tab" id="t-clarity" aria-controls="p-clarity"><b>Clarity</b><span>Purity</span></button>
+      <button class="cs-tab" role="tab" id="t-cut" aria-controls="p-cut"><b>Cut</b><span>Sparkle</span></button>
+    </div>
+    <div>
+      <div class="cs-panel" role="tabpanel" id="p-carat" aria-labelledby="t-carat">
+        <div class="cs-vis"><div class="stone" id="caratStone"></div><div class="band"></div></div>
+        <div><h3>Carat is weight, <em>not size.</em></h3><p>One carat is 0.2 grams. Two diamonds of the same weight can look different sizes depending on their cut and shape.</p>
+          <label class="range-out" for="caratRange"><span>0.25 ct</span><span>3 ct</span></label>
+          <input class="range" id="caratRange" type="range" min="0" max="8" value="3" step="1">
+          <div class="range-val" id="caratVal">1.00 ct</div><p id="caratMm"></p></div>
+      </div>
+      <div class="cs-panel" role="tabpanel" id="p-colour" aria-labelledby="t-colour" hidden>
+        <div class="cs-vis"><div class="stone" id="colStone" style="width:46%;height:46%"></div></div>
+        <div><h3>Colour is the <em>absence</em> of colour.</h3><p>Diamonds are graded from D, completely colourless, toward Z, light yellow. Most people cannot tell neighbouring grades apart once a stone is set.</p>
+          <div class="scale" id="colScale" aria-hidden="true"></div><div class="scale-lbl"><span>D</span><span>H</span><span>N</span></div>
+          <input class="range" id="colRange" type="range" min="0" max="10" value="3" aria-label="Colour grade">
+          <div class="range-val" id="colVal"></div></div>
+      </div>
+      <div class="cs-panel" role="tabpanel" id="p-clarity" aria-labelledby="t-clarity" hidden>
+        <div class="cs-vis"><div class="stone" style="width:46%;height:46%;position:relative"></div><div id="clDots" aria-hidden="true" style="position:absolute;inset:0"><i style="position:absolute;left:46%;top:44%;width:4px;height:4px;border-radius:50%;background:#555"></i><i style="position:absolute;left:55%;top:52%;width:3px;height:6px;background:#666;transform:rotate(30deg)"></i><i style="position:absolute;left:41%;top:56%;width:5px;height:2px;background:#777"></i><i style="position:absolute;left:52%;top:40%;width:3px;height:3px;border-radius:50%;background:#555"></i><i style="position:absolute;left:49%;top:58%;width:6px;height:3px;border-radius:50%;background:#4a4a4a"></i><i style="position:absolute;left:58%;top:46%;width:4px;height:4px;background:#5a5a5a"></i><i style="position:absolute;left:43%;top:49%;width:7px;height:2px;background:#444;transform:rotate(-20deg)"></i><i style="position:absolute;left:51%;top:49%;width:6px;height:6px;border-radius:50%;background:#333"></i></div></div>
+        <div><h3>Clarity is <em>character.</em></h3><p>Tiny natural marks inside a diamond are called inclusions. Many are invisible without magnification, which is where real value hides.</p>
+          <label class="range-out" for="clRange"><span>Flawless</span><span>Included</span></label>
+          <input class="range" id="clRange" type="range" min="0" max="4" value="2">
+          <div class="range-val" id="clVal"></div><p id="clDesc"></p></div>
+      </div>
+      <div class="cs-panel" role="tabpanel" id="p-cut" aria-labelledby="t-cut" hidden>
+        <div class="cs-vis">{{img diamond-macro 700 | Close view of a well cut round brilliant diamond}}</div>
+        <div><h3>Cut is the one <em>made by hand.</em></h3><p>Nature decides colour and clarity. A cutter decides how well the stone returns light. A well cut diamond can look brighter, and larger, than a heavier one cut poorly.</p><p>It is the C we always look at first, and the easiest to see in person.</p><div class="btns" style="margin-top:28px"><a class="btn btn-light" href="appointment.html?topic=engagement">See it in person</a></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sizing" aria-labelledby="sizeTitle">
+  <div class="sizer" id="sizer">
+    <div>
+      <p class="kicker">Ring size</p>
+      <h2 class="h-display" id="sizeTitle">Find the size, <em>keep the surprise.</em></h2>
+      <p class="rv" style="margin:28px 0 34px;max-width:480px">Wrap a strip of paper around the finger, mark where it meets, and measure the length in millimetres. Or borrow a ring she wears and bring it in: we can size it in a moment, and resize after the proposal.</p>
+      <div class="sizer-tool rv">
+        <label for="circ">Circumference</label>
+        <div class="sizer-row"><input id="circ" type="number" inputmode="decimal" min="40" max="75" step="0.1" value="51.9"><span>mm</span></div>
+        <div class="sizer-out"><div class="ring-vis" id="ringVis" aria-hidden="true"></div><div><small>US ring size</small><b id="sizeOut" aria-live="polite">6</b><small>Approximate. Confirm in store.</small></div></div>
+      </div>
+    </div>
+    <div class="rv"><table class="size-table" id="sizeTable"><thead><tr><th>US size</th><th>Circumference</th><th>Diameter</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="sec sand" aria-labelledby="howTitle">
+  <div class="sec-head"><div><p class="kicker">Your consultation</p><h2 class="h-display" id="howTitle">How it <em>works.</em></h2></div><p class="lead">An hour, a quiet table and no pressure. Most couples visit once to look and once to decide.</p></div>
+  <ol class="steps">
+    <li class="rv"><span class="num">01</span><h3>Reserve</h3><p>Book online or call. Tell us your shape, style and budget if you know them.</p></li>
+    <li class="rv"><span class="num">02</span><h3>Compare</h3><p>See diamonds side by side, under a loupe and in natural light.</p></li>
+    <li class="rv"><span class="num">03</span><h3>Design</h3><p>Choose a setting from our cases, or sketch something entirely your own.</p></li>
+    <li class="rv"><span class="num">04</span><h3>Collect</h3><p>Sized, finished and engraved in house, then ready for the moment.</p></li>
+  </ol>
+</section>
+
+<section class="sec" aria-labelledby="bridalPieces" style="padding-bottom:clamp(60px,8vw,100px)">
+  <div class="sec-head"><div><p class="kicker">From the salon</p><h2 class="h-display" id="bridalPieces">Engagement <em>&amp; bands.</em></h2></div><div class="btns" style="justify-self:end"><a class="btn btn-line" href="collections.html?cat=engagement">View all engagement <i class="arr"></i></a></div></div>
+  <div class="grid" data-ids="jr-101,jr-102,jr-103,jr-104,jr-105,jr-201" style="padding:0"></div>
+</section>

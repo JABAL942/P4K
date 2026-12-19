@@ -42,7 +42,7 @@ Designs/<اسم-البزنس>/
 | البزنس | المدينة | الحالة | الباقة المقترحة | الملف |
 |---|---|---|---|---|
 | Fresh Bourbon Distilling Co. | Lexington, KY | الكونسبت جاهز، ناطر الإرسال | Signature، $2,500 | [Designs/fresh-bourbon](Designs/fresh-bourbon/README.md) |
-| Joe Rosenberg Jewelers | Lexington, KY | بحث وتصميم | Prestige، $3,500+ | [Designs/joe-rosenberg](Designs/joe-rosenberg/README.md) |
+| Joe Rosenberg Jewelers | Lexington, KY | موقع كامل 9 صفحات | مستوى $15,000 | [Designs/joe-rosenberg](Designs/joe-rosenberg/README.md) |
 
 ## لما تبلش بزنس جديد
 1. انسخ القالب: `cp -r Designs/_template Designs/<اسم-البزنس>` (حروف صغيرة مع شرطات، مثلاً `blue-door-bakery`).
