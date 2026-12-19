@@ -22,7 +22,7 @@ h = re.sub(r'<script src="([^"]+)"></script>', script, h)
 def img(m):
     p = m.group(1)
     im = Image.open(d + p).convert('RGB')
-    w = 700 if 'bottle-hero' in p else 520
+    w = 860 if 'bottle-hero' in p else 520
     if im.width > w:
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     buf = io.BytesIO()

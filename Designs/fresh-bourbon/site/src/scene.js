@@ -283,6 +283,13 @@ window.addEventListener('pointermove', (e) => {
   pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
 });
 
+// phones: tilt follows the device (iOS asks permission from the age-gate click, see main.js)
+window.addEventListener('deviceorientation', (e) => {
+  if (e.gamma == null) return;
+  pointer.tx = Math.max(-1, Math.min(1, e.gamma / 25));
+  pointer.ty = Math.max(-1, Math.min(1, (e.beta - 50) / 30));
+});
+
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h);
@@ -314,7 +321,22 @@ const BOTTLE_H = 3.45;           // world height of the bottle (base to cap)
 const PHOTO_BOTTLE_FRAC = 0.69;  // share of the photo's height the bottle fills
 const PHOTO_CENTER_Y = 0.535;    // bottle centre, from the photo's top
 const PHOTO_ASPECT = 1024 / 1536;
-const LIQUID_EMPTY = 84.6, LIQUID_FULL = 51.2; // liquid surface, % from the photo's top
+
+// Pour geometry for the Single Barrel photo (% of the photo): the surface is narrow in the neck
+// and widens to the body below the shoulder.
+const LIQUID_EMPTY = 73.5, LIQUID_FULL = 32.5, SHOULDER = 35.9;
+const NECK = [46.4, 55.1], BODY = [33.6, 66.3];
+function pourVars(el, f, slosh, rot) {
+  const top = LIQUID_EMPTY - (LIQUID_EMPTY - LIQUID_FULL) * f + slosh;
+  const k = Math.min(1, Math.max(0, (top - SHOULDER) / 2.5));
+  const l = NECK[0] + (BODY[0] - NECK[0]) * k, r = NECK[1] + (BODY[1] - NECK[1]) * k;
+  el.style.setProperty('--top', top + '%');
+  el.style.setProperty('--sl', l + '%');
+  el.style.setProperty('--sw', (r - l) + '%');
+  el.style.setProperty('--surface', f > 0.02 && f < 0.995 ? 1 : 0);
+  el.style.setProperty('--gx', (50 - rot * 160) + '%');
+  el.style.setProperty('--ga', (0.35 + Math.min(0.5, Math.abs(rot) * 0.9)).toFixed(3));
+}
 const vA = new THREE.Vector3(), vB = new THREE.Vector3();
 function placePhoto(rotY) {
   if (!photo) return;
@@ -327,12 +349,11 @@ function placePhoto(rotY) {
   photo.style.width = pw + 'px';
   photo.style.height = ph + 'px';
   photo.style.transform = `translate3d(${cx - pw / 2}px, ${cy - ph * PHOTO_CENTER_Y}px, 0)`;
-  photoTilt.style.transform = `rotateY(${rotY * 22}deg) rotateX(${-pointer.y * 4}deg)`;
+  photoTilt.style.transform = `rotateY(${rotY * 24}deg) rotateX(${-pointer.y * 5}deg)`;
   // pour: surface rises with state.fill, with a little slosh while it is still filling
   const f = Math.min(1, Math.max(0, state.fill / 0.96));
   const slosh = f < 1 ? Math.sin(timer.getElapsed() * 11) * 0.35 * (1 - f) : 0;
-  photoTilt.style.setProperty('--top', (LIQUID_EMPTY - (LIQUID_EMPTY - LIQUID_FULL) * f + slosh) + '%');
-  photoTilt.style.setProperty('--surface', f > 0.02 && f < 0.995 ? 1 : 0);
+  pourVars(photoTilt, f, slosh, rotY);
 }
 
 const timer = new THREE.Timer();

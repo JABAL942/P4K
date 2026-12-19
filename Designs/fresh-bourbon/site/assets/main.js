@@ -65,6 +65,7 @@
     gsap.from('.gate__inner > *', { y: 30, autoAlpha: 0, stagger: 0.08, duration: 1, ease: 'expo.out', delay: 0.1 });
   }
   document.querySelector('[data-gate="yes"]').addEventListener('click', () => {
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {});
     sessionStorage.setItem('fb-age', 'ok');
     gsap.to('.gate', { autoAlpha: 0, duration: 0.7, onComplete: () => { document.querySelector('.gate').remove(); body.classList.remove('is-gated'); } });
     intro();

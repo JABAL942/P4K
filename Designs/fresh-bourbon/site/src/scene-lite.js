@@ -10,7 +10,22 @@
   const state = window.__bottle = { x: 1.35, y: 0, z: 0, rotY: 0, scale: 1, fill: 0, opacity: 1, spin: 1 };
 
   const BOTTLE_H = 3.45, PHOTO_FRAC = 0.69, PHOTO_CY = 0.535, ASPECT = 1024 / 1536;
-  const LIQUID_EMPTY = 84.6, LIQUID_FULL = 51.2;
+
+  // Pour geometry for the Single Barrel photo (% of the photo): the surface is narrow in the neck
+  // and widens to the body below the shoulder.
+  const LIQUID_EMPTY = 73.5, LIQUID_FULL = 32.5, SHOULDER = 35.9;
+  const NECK = [46.4, 55.1], BODY = [33.6, 66.3];
+  function pourVars(el, f, slosh, rot) {
+    const top = LIQUID_EMPTY - (LIQUID_EMPTY - LIQUID_FULL) * f + slosh;
+    const k = Math.min(1, Math.max(0, (top - SHOULDER) / 2.5));
+    const l = NECK[0] + (BODY[0] - NECK[0]) * k, r = NECK[1] + (BODY[1] - NECK[1]) * k;
+    el.style.setProperty('--top', top + '%');
+    el.style.setProperty('--sl', l + '%');
+    el.style.setProperty('--sw', (r - l) + '%');
+    el.style.setProperty('--surface', f > 0.02 && f < 0.995 ? 1 : 0);
+    el.style.setProperty('--gx', (50 - rot * 160) + '%');
+    el.style.setProperty('--ga', (0.35 + Math.min(0.5, Math.abs(rot) * 0.9)).toFixed(3));
+  }
   const TAN = Math.tan((32 / 2) * Math.PI / 180); // same camera as the 3D version
 
   let W = 0, H = 0, dpr = 1;
@@ -29,6 +44,13 @@
     pointer.ty = (e.clientY / H) * 2 - 1;
   });
 
+
+  // phones: tilt follows the device (iOS asks permission from the age-gate click, see main.js)
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.gamma == null) return;
+    pointer.tx = Math.max(-1, Math.min(1, e.gamma / 25));
+    pointer.ty = Math.max(-1, Math.min(1, (e.beta - 50) / 30));
+  });
   const dust = Array.from({ length: 140 }, () => ({
     x: Math.random(), y: Math.random(), s: Math.random(), r: 0.6 + Math.random() * 1.8,
   }));
@@ -58,11 +80,10 @@
     photo.style.transform = `translate3d(${cx - pw / 2}px, ${cy - ph * PHOTO_CY}px, 0)`;
     photo.style.opacity = op;
     const rot = Math.sin(sway) * 0.32 + state.rotY + pointer.x * 0.3;
-    tilt.style.transform = `rotateY(${rot * 22}deg) rotateX(${-pointer.y * 4}deg)`;
+    tilt.style.transform = `rotateY(${rot * 24}deg) rotateX(${-pointer.y * 5}deg)`;
     const f = Math.min(1, Math.max(0, state.fill / 0.96));
     const slosh = f < 1 ? Math.sin(t * 11) * 0.35 * (1 - f) : 0;
-    tilt.style.setProperty('--top', (LIQUID_EMPTY - (LIQUID_EMPTY - LIQUID_FULL) * f + slosh) + '%');
-    tilt.style.setProperty('--surface', f > 0.02 && f < 0.995 ? 1 : 0);
+    pourVars(tilt, f, slosh, rot);
 
     // canvas: warm backlight + gold dust
     ctx.clearRect(0, 0, W, H);
