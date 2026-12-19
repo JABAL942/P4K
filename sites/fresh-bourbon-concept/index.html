@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fresh Bourbon — Lexington, Kentucky (Concept)</title>
+  <meta name="description" content="Concept website for Fresh Bourbon Distilling Co., Lexington, Kentucky.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="is-loading">
+
+  <!-- Loader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__glass"><span class="loader__fill"></span></div>
+    <div class="loader__count"><span class="loader__num">0</span><sup>%</sup></div>
+    <p class="loader__line">Pouring</p>
+  </div>
+
+  <!-- Age gate -->
+  <div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate__inner">
+      <p class="eyebrow">Fresh Bourbon · Lexington</p>
+      <h2 id="gate-title" class="gate__title">Are you of <em>legal drinking age?</em></h2>
+      <div class="gate__actions">
+        <button class="btn btn--gold" data-gate="yes">Yes, I am 21+</button>
+        <button class="btn btn--ghost" data-gate="no">Not yet</button>
+      </div>
+      <p class="gate__note">Please enjoy responsibly.</p>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em>Explore</em></span></div>
+
+  <header class="nav">
+    <a href="#top" class="brand" aria-label="Fresh Bourbon home">
+      <span class="brand__mark">F</span>
+      <span class="brand__text">Fresh<small>Bourbon · Lexington</small></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#story" data-magnetic>Story</a>
+      <a href="#craft" data-magnetic>Craft</a>
+      <a href="#experiences" data-magnetic>Experiences</a>
+      <a href="#visit" data-magnetic>Visit</a>
+    </nav>
+    <a href="#reserve" class="btn btn--line nav__cta" data-magnetic>Reserve</a>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" data-bottle="hero">
+      <div class="hero__copy">
+        <p class="eyebrow reveal-up">Lexington, Kentucky <span class="dash"></span> Est. 2017</p>
+        <h1 class="hero__title split">History,<br><em>freshly poured.</em></h1>
+        <p class="hero__lede reveal-up">A husband-and-wife distilling company writing a new chapter in Kentucky’s oldest craft, one barrel at a time.</p>
+        <div class="hero__actions reveal-up">
+          <a href="#reserve" class="btn btn--gold" data-magnetic>Reserve a tasting</a>
+          <a href="#story" class="link-arrow">Our story <span>→</span></a>
+        </div>
+      </div>
+      <div class="hero__meta reveal-up">
+        <div><span>Tasting room</span>377 East Main St.</div>
+        <div><span>Recipe</span>Four grains · Honey</div>
+        <div><span>Still</span>Copper pot</div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span>Scroll</div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Four grains</span><i>✦</i><span>A touch of honey</span><i>✦</i><span>Copper pot still</span><i>✦</i><span>Nano to 53-gallon barrels</span><i>✦</i><span>Lexington, Kentucky</span><i>✦</i>
+        <span>Four grains</span><i>✦</i><span>A touch of honey</span><i>✦</i><span>Copper pot still</span><i>✦</i><span>Nano to 53-gallon barrels</span><i>✦</i><span>Lexington, Kentucky</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- STORY -->
+    <section class="story" id="story" data-bottle="story">
+      <div class="story__inner">
+        <p class="eyebrow">Chapter I <span class="dash"></span> The story</p>
+        <p class="story__text scrub-words">In 2017, Sean and Tia Edwards set out to make history in a glass. Fresh Bourbon is recognized as the first African American–owned and produced bourbon since slavery — a legacy distilled with intention, and shared in the heart of downtown Lexington.</p>
+        <div class="story__sign">
+          <span class="story__mono">S <em>&amp;</em> T</span>
+          <span class="story__names">Sean &amp; Tia Edwards<small>Founders</small></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CRAFT (horizontal) -->
+    <section class="craft" id="craft" data-bottle="craft">
+      <div class="craft__pin">
+        <div class="craft__head">
+          <p class="eyebrow">Chapter II <span class="dash"></span> The craft</p>
+          <h2 class="section-title">Four steps <em>to the glass</em></h2>
+          <div class="craft__progress"><span></span></div>
+        </div>
+        <div class="craft__track">
+
+          <article class="panel">
+            <span class="panel__num">01</span>
+            <svg class="panel__art draw" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M100 185 V40"/>
+              <path d="M100 60 C 85 55 78 45 80 32 C 94 36 100 46 100 60Z"/>
+              <path d="M100 60 C 115 55 122 45 120 32 C 106 36 100 46 100 60Z"/>
+              <path d="M100 85 C 82 80 74 68 76 54 C 92 58 100 70 100 85Z"/>
+              <path d="M100 85 C 118 80 126 68 124 54 C 108 58 100 70 100 85Z"/>
+              <path d="M100 110 C 82 105 74 93 76 79 C 92 83 100 95 100 110Z"/>
+              <path d="M100 110 C 118 105 126 93 124 79 C 108 83 100 95 100 110Z"/>
+              <path d="M100 40 L100 18"/>
+              <circle cx="152" cy="150" r="16"/><path d="M144 150 h16 M152 142 v16"/>
+              <path d="M40 150 c 8 -10 22 -10 30 0 c -8 10 -22 10 -30 0z"/>
+            </svg>
+            <h3>Four grains &amp; <em>honey</em></h3>
+            <p>A distinctive four-grain recipe that incorporates honey — the signature at the heart of every Fresh pour.</p>
+          </article>
+
+          <article class="panel">
+            <span class="panel__num">02</span>
+            <svg class="panel__art draw" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M60 170 C 40 170 34 140 40 120 C 46 96 70 86 100 86 C 130 86 154 96 160 120 C 166 140 160 170 140 170 Z"/>
+              <path d="M84 86 C 84 70 88 60 100 54 C 112 60 116 70 116 86"/>
+              <path d="M100 54 V36 C 100 28 108 24 120 24 H170 V60"/>
+              <path d="M162 60 h16 v40 h-16z"/>
+              <path d="M50 130 H150 M46 148 H154"/>
+              <path d="M70 170 v14 M130 170 v14 M60 184 h80"/>
+            </svg>
+            <h3>The copper <em>pot still</em></h3>
+            <p>Distilled in copper. The first Fresh bourbon was produced in partnership with Hartfield &amp; Co. in Paris, Kentucky.</p>
+          </article>
+
+          <article class="panel">
+            <span class="panel__num">03</span>
+            <svg class="panel__art draw" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M60 40 C 48 70 48 130 60 160 H140 C 152 130 152 70 140 40 Z"/>
+              <ellipse cx="100" cy="40" rx="40" ry="8"/>
+              <path d="M54 62 H146 M51 138 H149"/>
+              <path d="M80 40 C 74 80 74 120 80 160 M120 40 C 126 80 126 120 120 160"/>
+              <path d="M22 128 C 18 140 18 156 22 168 H44 C 48 156 48 140 44 128 Z"/>
+              <ellipse cx="33" cy="128" rx="11" ry="3"/>
+            </svg>
+            <h3>Nano to <em>full barrel</em></h3>
+            <p>Matured across barrel sizes — from 6-gallon “nano” casks to traditional 53-gallon barrels.</p>
+          </article>
+
+          <article class="panel">
+            <span class="panel__num">04</span>
+            <svg class="panel__art draw" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+              <circle cx="100" cy="92" r="48"/>
+              <circle cx="100" cy="92" r="38"/>
+              <path d="M100 66 l7 16 17 1 -13 11 4 17 -15 -9 -15 9 4 -17 -13 -11 17 -1z"/>
+              <path d="M72 132 L60 182 L80 172 L90 190 L98 140"/>
+              <path d="M128 132 L140 182 L120 172 L110 190 L102 140"/>
+            </svg>
+            <h3>Released <em>2020</em></h3>
+            <p>The first release arrived in 2020 and took gold at the MicroLiquor Spirit Awards that same year.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- NUMBERS -->
+    <section class="numbers" data-bottle="numbers">
+      <div class="numbers__grid">
+        <div class="stat"><span class="stat__num" data-count="2017">0</span><span class="stat__label">Founded in Lexington</span></div>
+        <div class="stat"><span class="stat__num" data-count="2020">0</span><span class="stat__label">First bourbon released</span></div>
+        <div class="stat"><span class="stat__num" data-count="4">0</span><span class="stat__label">Grains in the recipe</span></div>
+        <div class="stat"><span class="stat__num" data-count="53">0</span><span class="stat__label">Gallons in a full barrel</span></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCES -->
+    <section class="experiences" id="experiences" data-bottle="experiences">
+      <div class="exp__head">
+        <p class="eyebrow">Chapter III <span class="dash"></span> Experiences</p>
+        <h2 class="section-title split-lines">Come for a pour.<br><em>Stay for the story.</em></h2>
+      </div>
+      <div class="exp__grid">
+        <article class="card" data-tilt>
+          <div class="card__glow"></div>
+          <span class="card__tag">About 45 min</span>
+          <h3>The Tour</h3>
+          <p>A guided walk through the Fresh story and process, finished with a guided tasting.</p>
+          <a href="#reserve" class="link-arrow">Book online <span>→</span></a>
+        </article>
+        <article class="card card--feature" data-tilt>
+          <div class="card__glow"></div>
+          <span class="card__tag">By request</span>
+          <h3>Private Tasting</h3>
+          <p>An intimate, hosted tasting for your circle — celebrations, clients and occasions worth remembering.</p>
+          <a href="#reserve" class="link-arrow">Enquire <span>→</span></a>
+        </article>
+        <article class="card" data-tilt>
+          <div class="card__glow"></div>
+          <span class="card__tag">For groups</span>
+          <h3>Community Tours</h3>
+          <p>Tours for community groups and organizations who want to share the story together.</p>
+          <a href="#reserve" class="link-arrow">Plan a visit <span>→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- QUOTE / RECOGNITION -->
+    <section class="accolade" data-bottle="accolade">
+      <div class="accolade__ring" aria-hidden="true">
+        <svg viewBox="0 0 300 300">
+          <defs><path id="circ" d="M150,150 m-120,0 a120,120 0 1,1 240,0 a120,120 0 1,1 -240,0"/></defs>
+          <text><textPath href="#circ">GOLD MEDAL · MICROLIQUOR SPIRIT AWARDS · 2020 · GOLD MEDAL · MICROLIQUOR SPIRIT AWARDS · 2020 · </textPath></text>
+        </svg>
+        <span>Gold</span>
+      </div>
+      <p class="accolade__text split-lines">Kentucky made bourbon a legacy.<br><em>Fresh is making it a future.</em></p>
+    </section>
+
+    <!-- VISIT -->
+    <section class="visit" id="visit" data-bottle="visit">
+      <div class="visit__copy">
+        <p class="eyebrow">Chapter IV <span class="dash"></span> Visit</p>
+        <h2 class="section-title">Downtown,<br><em>on East Main.</em></h2>
+        <dl class="visit__list">
+          <div><dt>Address</dt><dd>377 E Main St<br>Lexington, KY 40507</dd></div>
+          <div><dt>Tastings</dt><dd>By reservation — spots fill quickly, so book ahead.</dd></div>
+          <div><dt>Private events</dt><dd>Private bookings and tastings available on request.</dd></div>
+        </dl>
+        <a class="link-arrow" href="https://maps.google.com/?q=377+E+Main+St+Lexington+KY+40507" target="_blank" rel="noopener">Get directions <span>→</span></a>
+      </div>
+      <div class="visit__map" aria-hidden="true">
+        <svg viewBox="0 0 500 500" fill="none">
+          <g class="map-streets" stroke="currentColor" stroke-width="1">
+            <path d="M0 250 H500"/><path d="M0 160 L500 120"/><path d="M0 350 L500 380"/>
+            <path d="M120 0 L90 500"/><path d="M260 0 L250 500"/><path d="M400 0 L430 500"/>
+            <path d="M0 60 L500 20" opacity=".4"/><path d="M0 450 L500 470" opacity=".4"/>
+            <path d="M40 0 L0 500" opacity=".4"/><path d="M480 0 L500 500" opacity=".4"/>
+          </g>
+          <text x="20" y="242" class="map-label">EAST MAIN STREET</text>
+          <g class="map-pin">
+            <circle cx="255" cy="250" r="60" class="pulse"/>
+            <circle cx="255" cy="250" r="30" class="pulse pulse--2"/>
+            <circle cx="255" cy="250" r="7" fill="currentColor"/>
+          </g>
+          <text x="272" y="228" class="map-label map-label--gold">FRESH · 377</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- RESERVE -->
+    <section class="reserve" id="reserve" data-bottle="reserve">
+      <p class="eyebrow">Reservations</p>
+      <h2 class="reserve__title split">Reserve <em>your pour.</em></h2>
+      <form class="reserve__form" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
+        <label><span>Experience</span>
+          <select required>
+            <option>The Tour</option><option>Private Tasting</option><option>Community Tour</option>
+          </select>
+        </label>
+        <label><span>Date</span><input type="date" required></label>
+        <label><span>Guests</span><input type="number" min="1" max="20" value="2" required></label>
+        <button class="btn btn--gold" type="submit" data-magnetic>Request booking</button>
+        <p class="reserve__sent">Thank you — we’ll be in touch to confirm.</p>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer__brand">Fresh<em>.</em></div>
+    <div class="footer__cols">
+      <div><span>Visit</span>377 E Main St<br>Lexington, KY 40507</div>
+      <div><span>Explore</span><a href="#story">Story</a><a href="#craft">Craft</a><a href="#experiences">Experiences</a></div>
+      <div><span>Responsibly</span>Must be 21+ to enjoy.<br>Please drink responsibly.</div>
+    </div>
+    <p class="footer__note">Concept design for presentation purposes — not the official Fresh Bourbon website.</p>
+  </footer>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
+  <script src="assets/scene.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>

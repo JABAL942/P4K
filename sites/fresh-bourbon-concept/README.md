@@ -1,0 +1,24 @@
+# Fresh Bourbon: concept website
+
+A luxury 3D concept site for Fresh Bourbon Distilling Co. (Lexington, KY), made as a pitch/portfolio piece.
+**This is not the official website.** Get the client's approval before you show it publicly.
+
+## How to open it
+Double-click `index.html`. It works offline: every library and font is in the folder.
+
+## What's in it
+- Real-time 3D bottle (Three.js): glass, amber bourbon that fills during the intro, wood stopper, gold dust
+- The bottle moves between sections as you scroll (GSAP ScrollTrigger)
+- Loader, age gate (21+), smooth scrolling (Lenis), custom cursor, magnetic buttons, 3D tilt cards
+- Horizontal "Craft" section with line drawings that draw themselves, counters, a booking form (front end only)
+
+## Files
+- `index.html`, `assets/styles.css`, `assets/main.js`: page, styling, animations
+- `src/scene.js`: the 3D scene source. After editing it, rebuild with:
+  `npx esbuild src/scene.js --bundle --format=iife --minify --outfile=assets/scene.js` (needs `npm i three`)
+- `preview/`: screenshots
+
+## Before you deliver it
+- Replace the 3D bottle and label with the client's real bottle and logo, and add professional photos
+- Confirm opening hours, prices and booking link with the client (the form is not connected yet)
+- Facts come from public sources (2020–2022) and may be out of date. Example: the planned 34,000 sq ft distillery is not mentioned on the site
