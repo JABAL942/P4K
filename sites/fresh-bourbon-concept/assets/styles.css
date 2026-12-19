@@ -115,13 +115,25 @@ main, .footer, .nav { position: relative; z-index: 2; }
 .link-arrow span { transition: transform .5s var(--ease); }
 .link-arrow:hover span { transform: translateX(6px); }
 
+/* ---------- Logo ---------- */
+.logo { display: block; width: auto; }
+.brand__logo { height: 64px; transition: height .5s var(--ease); }
+.nav.is-scrolled .brand__logo { height: 48px; }
+.gate__logo { height: 120px; margin: 0 auto 30px; }
+.footer__top { display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); flex-wrap: wrap; }
+.footer__logo { height: clamp(120px, 16vw, 220px); }
+@media (max-width: 760px) { .brand__logo { height: 52px; } }
+
 /* ---------- Loader ---------- */
 .loader {
   position: fixed; inset: 0; z-index: 100; background: var(--bg);
   display: grid; place-items: center; align-content: center; gap: 22px;
 }
 .loader__glass { width: 54px; height: 86px; border: 1px solid var(--line); border-radius: 6px 6px 18px 18px; position: relative; overflow: hidden; }
-.loader__fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(180deg, var(--gold-2), var(--amber) 40%, #7a3a0e); }
+.loader__logo { position: relative; width: 142px; height: 130px; }
+.loader__logo img { position: absolute; left: 0; bottom: 0; width: 142px; height: 130px; }
+.loader__logo > img { opacity: .16; }
+.loader__fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; overflow: hidden; }
 .loader__count { font-family: var(--serif); font-size: 64px; font-weight: 300; line-height: 1; }
 .loader__count sup { font-size: 20px; color: var(--gold); margin-left: 4px; }
 .loader__line { margin: 0; font-size: 11px; letter-spacing: .4em; text-transform: uppercase; color: var(--muted); }
