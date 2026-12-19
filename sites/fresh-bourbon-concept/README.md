@@ -32,3 +32,7 @@ Best size is 3:4.4 portrait (for example 1200×1760) on a dark background. Until
 - Replace the 3D bottle and label with the client's real bottle and logo, and add professional photos
 - Confirm opening hours, prices and booking link with the client (the form is not connected yet)
 - Facts come from public sources (2020–2022) and may be out of date. Example: the planned 34,000 sq ft distillery is not mentioned on the site
+
+## Product and cocktail images
+`assets/products/*.jpg` and `assets/cocktails/*.jpg` are the brand's own photos. Each bottle and glass was cut out with rembg (isnet-general-use) and placed on a generated studio background: fluted wall, coloured back glow, polished floor with reflection, gold rim light and dust. The script is `compose.py` in the session scratchpad; it is not committed.
+Cocktail 01 (Fresh Five) is the brand's own published recipe from freshbourbon.com/cocktails. Cocktails 02 (gin) and 03 (vodka) are suggested serves written for this concept.
