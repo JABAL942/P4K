@@ -82,3 +82,19 @@ Most brands of your stature choose Signature. It is everything you see in the pr
 Warm regards,
 Vito
 Vito Design Studio
+
+## SMS (first touch, sent before the email): attach before-after.mp4
+
+Hi Sean and Tia, this is Vito, a web designer here in Kentucky.
+
+I've long admired what you've built at Fresh, so I took the liberty of designing a new website concept for Fresh Bourbon, made entirely by me at Vito Design Studio. I've attached a short before & after video.
+
+You can also explore the live preview here:
+https://fresh-bourbon-concept.netlify.app
+
+No obligation at all. I'd simply love to hear what you think.
+
+Vito
+Vito Design Studio · vitodesignky@gmail.com
+
+> Live preview (Netlify, public, noindex): https://fresh-bourbon-concept.netlify.app
