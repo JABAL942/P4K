@@ -1,6 +1,6 @@
 import json, subprocess
 m = json.load(open('rec/meta.json'))
-order = ['intro','before','site_before','after','site_after','split','end']
+order = ['intro','before','site_before','after','site_after','split','end','studio']
 durs = []
 for i, n in enumerate(order):
     s = m[n]['start']; d = m[n]['end'] - s - 0.15

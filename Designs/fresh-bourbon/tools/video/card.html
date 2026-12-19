@@ -16,6 +16,11 @@ h1 i{color:#dcb574}
 .dust{position:absolute;inset:0;pointer-events:none}
 .dust span{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffbe6e;box-shadow:0 0 8px #ffa040;opacity:.6;animation:fl linear infinite}
 @keyframes fl{from{transform:translateY(40px)}to{transform:translateY(-760px)}}
+.by{position:absolute;bottom:46px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:14px;font:500 12px M;letter-spacing:.38em;text-transform:uppercase;color:#bfae94;opacity:0;animation:up 1.2s 1.5s cubic-bezier(.2,.7,.1,1) forwards}
+.by img{height:30px}
+.vl{width:300px;opacity:0;animation:vin 1.8s .1s cubic-bezier(.2,.7,.1,1) forwards}
+@keyframes vin{from{opacity:0;transform:translateY(24px) scale(.94);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.mail{font:500 15px M;letter-spacing:.2em;color:#dcb574;margin-top:30px;opacity:0;animation:up 1.2s 1.2s cubic-bezier(.2,.7,.1,1) forwards}
 /* split */
 .split{flex-direction:row;gap:36px;padding:0 50px}
 .pane{flex:1;opacity:0}
@@ -27,11 +32,12 @@ h1 i{color:#dcb574}
 @keyframes inR{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
 </style></head><body>
 <div class="dust" id="d"></div>
-<div class="c" id="intro"><img class="lg" src="logo.png"><div class="eb">Lexington, Kentucky</div><h1>Fresh <i>Bourbon</i></h1><div class="ln"></div><div class="sub">Website redesign concept</div></div>
+<div class="c" id="intro"><img class="lg" src="logo.png"><div class="eb">Lexington, Kentucky</div><h1>Fresh <i>Bourbon</i></h1><div class="ln"></div><div class="sub">Website redesign concept</div><div class="by"><img src="vito-mark-web.webp">A concept by Vito Design Studio</div></div>
 <div class="c" id="before"><div class="eb">Chapter one</div><h1>Before</h1><div class="ln"></div><div class="sub">The current website</div></div>
 <div class="c" id="after"><div class="eb">Chapter two</div><h1><i>After</i></h1><div class="ln"></div><div class="sub">A website that feels like the bourbon tastes</div></div>
 <div class="c split" id="split"><div class="pane"><div class="t">Before</div><img src="before-hero.png"></div><div class="pane"><div class="t">After</div><img src="after-hero.jpg"></div></div>
 <div class="c" id="end"><img class="lg" src="logo.png" style="height:110px"><div class="eb">Concept design</div><h1>From a website<br>to an <i>experience.</i></h1><div class="ln"></div><div class="sub">Mobile-first · 3D motion · Built to turn visitors into reservations</div></div>
+<div class="c" id="studio"><img class="vl" src="vito-logo-web.webp"><div class="mail">vitodesignky@gmail.com</div></div>
 <script>
 const id=location.hash.slice(1)||'intro';document.getElementById(id).classList.add('show');
 const d=document.getElementById('d');for(let i=0;i<70;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.top=(80+Math.random()*40)+'%';s.style.animationDuration=(9+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*15)+'s';const k=.5+Math.random()*1.4;s.style.transform=`scale(${k})`;d.appendChild(s)}
