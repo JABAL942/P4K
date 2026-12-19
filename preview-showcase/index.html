@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معاينة تصميم Fresh Bourbon</title>
+<meta name="claude:search" content="Design preview of a concept website for a Kentucky bourbon distillery, presented as a portfolio case study. Shows a demo video of the intro where the bottle fills with bourbon, plus screenshots of the hero, story, product collection and mobile view on a dark oak and gold page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Kufi+Arabic:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0906;--panel:#17110b;--ink:#f3eadb;--muted:#a8977f;--gold:#dcb574;--line:rgba(220,181,116,.22)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 70% at 30% 0%,#26180c,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.7 "Noto Kufi Arabic",system-ui,sans-serif;font-weight:300;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:32px 20px 80px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:22px}
+h1{font:400 clamp(34px,5vw,52px)/1.05 "Cormorant Garamond",serif;margin:0;direction:ltr}
+h1 i{color:var(--gold)}
+header p{margin:0;color:var(--muted);max-width:520px}
+.video{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000;box-shadow:0 30px 90px -40px rgba(200,129,58,.6)}
+video{display:block;width:100%;height:auto}
+.note{color:var(--muted);font-size:13px;margin:10px 2px 46px}
+h2{font-weight:500;font-size:20px;margin:0 0 14px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin-bottom:46px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:12px 16px;font-size:14px;color:var(--muted)}
+.wide{grid-column:1/-1}
+.phone{display:flex;justify-content:center;background:var(--panel)}
+.phone img{width:min(100%,320px)}
+footer{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Fresh Bourbon <i>concept</i></h1>
+    <p>معاينة لتصميم موقع فخم: قنينة بتتعبى بوربون، حركة مع السكرول، وصور المنتجات الحقيقية.</p>
+  </header>
+
+  <div class="video">
+    <video src="demo.mp4" controls autoplay muted loop playsinline poster="hero.jpg"></video>
+  </div>
+  <p class="note">الفيديو مسجّل بمتصفح بدون كرت شاشة، فالحركة على الجهاز الحقيقي أنعم.</p>
+
+  <h2>القنينة وهي تتعبى</h2>
+  <div class="grid">
+    <figure class="wide"><img src="pour.jpg" alt="مراحل تعبئة القنينة بالبوربون"><figcaption>من فاضية لمليانة بحوالي ٣ ثواني ونص، مع خط ضو على سطح البوربون</figcaption></figure>
+  </div>
+
+  <h2>أقسام الموقع</h2>
+  <div class="grid">
+    <figure class="wide"><img src="hero.jpg" alt="الصفحة الرئيسية"><figcaption>الصفحة الرئيسية</figcaption></figure>
+    <figure><img src="story.jpg" alt="قسم القصة"><figcaption>القصة: القنينة بتتحرك لليسار والنص بيضوي كلمة كلمة</figcaption></figure>
+    <figure><img src="collection.jpg" alt="قسم المنتجات"><figcaption>المنتجات الأربعة بصورهم الحقيقية ومواصفاتهم</figcaption></figure>
+    <figure class="wide"><img src="overview.jpg" alt="كل الأقسام"><figcaption>كل الأقسام بنظرة وحدة</figcaption></figure>
+    <figure class="phone"><img src="mobile.jpg" alt="نسخة الموبايل"></figure>
+  </div>
+
+  <footer>تصميم مقترح للعرض فقط، وليس الموقع الرسمي للشركة.</footer>
+</main>
+</body>
+</html>
