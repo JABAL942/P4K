@@ -1,4 +1,4 @@
-"""Build the single-file preview (preview-standalone/fresh-bourbon-preview.html).
+"""Build the single-file preview (Designs/fresh-bourbon/deliverables/fresh-bourbon-preview.html).
 Uses the light scene (no Three.js) and smaller images so it stays under ~1 MB,
 which the Claude mobile app opens as a page instead of showing the code."""
 import base64, io, re, sys
