@@ -16,25 +16,22 @@
 ---
 
 ## 1) الإيميل / فورم التواصل
-**Subject:** Made something for Fresh
+**Subject:** A concept for Fresh Bourbon
 
-Hi Sean and Tia,
+Dear Sean and Tia,
 
-My name's Vito, I'm a web designer here in Kentucky. I came across Fresh recently and honestly, your story is one of the best in bourbon right now. The two of you, the Single Barrel with your silhouettes on the glass, the tasting room on Main.
+My name is Vito, and I design websites for brands that deserve to be experienced, not just visited.
 
-The website just doesn't show that yet. So I went ahead and built a concept of what it could look like. No catch, I just wanted to make it.
+Fresh caught my attention for all the right reasons. The story of the two of you, the Single Barrel with your silhouettes on the glass, the tasting room on East Main. It is a rare kind of brand, and I felt your website could carry it with the same care you put into every bottle.
 
-Here's a one-minute before and after: [VIDEO LINK]
+So I took the liberty of designing a concept. Here is a one-minute look at the before and after:
+[VIDEO LINK]
 
-A few things I focused on:
-- Your Single Barrel fills with bourbon the moment the site opens
-- All four bottles on the same dark studio backdrop, with prices and tasting notes
-- A cocktail section led by the Fresh Five
-- Booking a tasting in one tap from a phone
+Your Single Barrel fills with bourbon the moment the site opens. All four spirits sit on a single studio backdrop, with their tasting notes and prices. A cocktail section opens with the Fresh Five, and reserving a tasting takes a single tap.
 
-If you like where it's going, just reply here and I'll send the full preview and what it would take to make it real. If not, no hard feelings at all.
+If it speaks to you, simply reply and I will share the full preview, along with what it would take to bring it to life. And if the timing isn't right, I hope you enjoy seeing your brand in a new light.
 
-Cheers,
+With warm regards,
 Vito
 Vito Design Studio
 vitodesignky@gmail.com
@@ -42,29 +39,46 @@ vitodesignky@gmail.com
 ---
 
 ## 2) رسالة إنستغرام (مع الفيديو)
-Hey Sean & Tia 👋 Vito here, web designer in KY. Your Single Barrel is honestly one of the best looking bottles I've seen, so I made a concept of what your website could feel like. One minute before/after above. If you like it I'll send the full preview. Either way, love what you're building 🥃
+Sean, Tia, good evening. My name is Vito, a web designer here in Kentucky. Your Single Barrel is one of the most beautiful bottles in bourbon, so I designed a concept of what your website could feel like. A one-minute look is above. If it resonates, I would be glad to share the full preview.
 
 ---
 
 ## 3) المتابعة الأولى (بعد 3 أو 4 أيام)
-Hi Sean and Tia, just bumping this up in case it got buried. The video's only a minute: [VIDEO LINK]
-Happy to send the full interactive preview if you're curious.
+Dear Sean and Tia,
+
+I wanted to make sure my note didn't get lost in a busy week. The concept is a one-minute watch:
+[VIDEO LINK]
+
+I would be glad to share the full interactive preview whenever you have a moment.
+
+Warm regards,
 Vito
 
 ---
 
 ## 4) المتابعة التانية (بعد أسبوع)
-Hi both, last note from me, I promise. If the timing isn't right, I totally get it. If you ever want to pick this up, I'm one email away.
+Dear Sean and Tia,
+
+This will be my last note. If now isn't the right moment, I completely understand. Should you ever wish to revisit the idea, I would be delighted to hear from you.
+
+Wishing you and the Fresh family continued success,
 Vito
 
 ---
 
-## 5) إذا ردّوا وقالوا "ابعت"
-Thanks so much, really glad you like it!
+## 5) إذا ردّوا وطلبوا المعاينة
+Dear Sean and Tia,
 
-Here's the full preview, best opened on your phone: [PREVIEW LINK]
-And here's what each option includes and costs: [PROPOSAL LINK]
+Thank you, I'm truly glad it resonated.
 
-Most brands your size go with Signature. It's everything you see in the preview, live in about four weeks. Any questions, just reply here.
+Here is the full preview, best enjoyed on your phone:
+[PREVIEW LINK]
 
+And here is a short proposal outlining each option:
+[PROPOSAL LINK]
+
+Most brands of your stature choose Signature. It is everything you see in the preview, ready in about four weeks. I'm here for any questions you may have.
+
+Warm regards,
 Vito
+Vito Design Studio
