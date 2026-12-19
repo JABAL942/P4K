@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresh Bourbon website proposal</title>
+<meta name="claude:search" content="A website design proposal for a Kentucky bourbon distillery, offering three packages with prices, timelines and what each includes. It shows screenshots of the new concept site, add-ons, a monthly care plan, a four-week schedule and payment terms. Dark bourbon-brown pages with gold accents and an elegant serif, like a luxury studio pitch deck or quote.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140e09;--bg2:#1c140d;--card:#22180f;--ink:#f3eadb;--mute:#bfae94;--line:rgba(220,181,116,.22);--gold:#dcb574;--gold2:#f0d39c;--serif:"Cormorant Garamond",Georgia,serif;--sans:Manrope,system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,6vw,72px)}
+h2{font-size:clamp(32px,4vw,48px);margin-bottom:14px}
+h3{font-size:30px}
+p{margin:0 0 14px}
+a{color:var(--gold2)}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);max-width:62ch}
+.label{font-size:13px;color:var(--gold);font-weight:600;margin-bottom:10px}
+nav{position:sticky;top:0;z-index:5;background:rgba(20,14,9,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:22px;align-items:center;padding:14px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav b{font-family:var(--serif);font-size:22px;font-weight:500;margin-right:auto;color:var(--gold2)}
+nav a{text-decoration:none;color:var(--mute);font-size:14px}
+nav a:hover{color:var(--ink)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,4vw,64px);align-items:center}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin:26px 0 30px;color:var(--mute);font-size:14px}
+.meta span b{color:var(--ink);font-weight:600}
+.rec{border:1px solid var(--gold);background:linear-gradient(135deg,rgba(220,181,116,.14),rgba(220,181,116,.03));border-radius:14px;padding:22px 24px}
+.rec .big{font-family:var(--serif);font-size:clamp(30px,3.4vw,40px);line-height:1.1;color:var(--gold2)}
+.rec p{color:var(--mute);margin:8px 0 0;font-size:15px}
+.shot{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px -40px rgba(200,129,58,.55)}
+.shot figcaption,.cap{font-size:13px;color:var(--mute);padding:10px 2px 0}
+/* compare */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+.panel ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.panel li{padding-left:26px;position:relative}
+.panel li::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:1px;background:var(--mute)}
+.panel.now li::before{background:#8a7b66}
+.panel.next{border-color:var(--gold)}
+.panel.next li::before{background:var(--gold);height:2px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.shots .shot img{aspect-ratio:4/3;object-fit:cover;object-position:top;width:100%}
+/* packages */
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;margin-top:34px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 26px;display:flex;flex-direction:column}
+.p.star{border:1.5px solid var(--gold);background:linear-gradient(180deg,#2c1f12,var(--card));box-shadow:0 30px 80px -40px rgba(220,181,116,.6);position:relative}
+.tag{position:absolute;top:-13px;left:26px;background:var(--gold);color:#1a120a;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px}
+.price{font-family:var(--serif);font-size:52px;line-height:1;margin:16px 0 4px;color:var(--gold2)}
+.price small{font-size:20px;color:var(--mute)}
+.for{color:var(--mute);font-size:15px;min-height:3.2em}
+.time{font-size:14px;color:var(--ink);border-block:1px solid var(--line);padding:10px 0;margin:14px 0 16px}
+.p ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px}
+.p li{padding-left:24px;position:relative}
+.p li::before{content:"";position:absolute;left:2px;top:.45em;width:9px;height:5px;border-left:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg)}
+.p li.plus{color:var(--gold2);font-weight:600}
+.p li.plus::before{display:none}
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--gold);font-weight:600;font-size:13px}
+td:last-child{white-space:nowrap;font-family:var(--serif);font-size:20px;color:var(--gold2)}
+.care{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:26px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:30px;border-top:1px solid var(--line)}
+.step{padding:22px 18px 0 0;position:relative}
+.step::before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.step .wk{font-size:13px;color:var(--gold);font-weight:600}
+.step h3{font-size:24px;margin:6px 0 8px}
+.step p{font-size:15px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--gold),#c8813a);margin-top:4px}
+/* terms */
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:26px}
+.terms .panel h3{font-size:24px;margin-bottom:10px}
+.terms .panel p{color:var(--mute);font-size:15px;margin:0}
+.split{display:flex;height:44px;border-radius:10px;overflow:hidden;margin:4px 0 12px;font-size:14px;font-weight:600}
+.split div{display:grid;place-items:center;color:#1a120a}
+/* close */
+.close{text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(220,181,116,.16),transparent 60%),var(--bg2);border-top:1px solid var(--line)}
+.close h2{font-size:clamp(36px,5vw,60px)}
+.sign{display:inline-grid;grid-template-columns:auto auto;gap:10px 30px;text-align:left;margin-top:28px;font-size:15px}
+.sign span{color:var(--mute)}
+.blank{display:inline-block;min-width:200px;border-bottom:1px dashed var(--mute);color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--gold);color:#1a120a;font-weight:600;text-decoration:none;margin-top:26px}
+@media(max-width:900px){.hero,.two,.care{grid-template-columns:minmax(0,1fr)}.pk,.terms{grid-template-columns:minmax(0,1fr)}.p.star{order:-1}.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}.shots{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Proposal</b><a href="#concept">Concept</a><a href="#packages">Packages</a><a href="#addons">Add-ons</a><a href="#timeline">Timeline</a><a href="#terms">Terms</a></div></nav>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <div class="label">Website proposal for Fresh Bourbon Distilling Co.</div>
+    <h1>A website as rich as the bourbon.</h1>
+    <div class="meta"><span>Prepared for <b>Sean &amp; Tia Edwards</b></span><span>Date <b id="today">December 2026</b></span><span>Valid for <b>14 days</b></span></div>
+    <div class="rec">
+      <div class="big">Recommended: Signature, $2,500</div>
+      <p>A cinematic new site with your bottle pouring on screen, studio product shots and a cocktail section. Live in about four weeks.</p>
+    </div>
+  </div>
+  <figure class="shot" style="margin:0"><img src="%%HERO%%" alt="Concept homepage for Fresh Bourbon with the bottle filling with bourbon"><figcaption>The concept homepage. On load, the bottle fills with bourbon.</figcaption></figure>
+</div></header>
+
+<section class="band" id="concept" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="label">Why a new site</div>
+  <h2>Your story is premium. Your website should say so.</h2>
+  <p class="lead">Fresh Bourbon has a story few brands can match: a husband-and-wife team, Lexington’s first African American-owned distillery, award-winning spirits on East Main. The concept below shows how the site can carry that story from the first second.</p>
+  <div class="two" style="margin-top:28px">
+    <div class="panel now"><h3 style="margin-bottom:16px">Today</h3><ul>
+      <li>A standard store template that looks like many others</li>
+      <li>Products shown against busy, mixed bar backgrounds</li>
+      <li>The founders’ story and tasting room sit off to the side</li>
+      <li>Cocktail recipes live on a separate, older website</li>
+    </ul></div>
+    <div class="panel next"><h3 style="margin-bottom:16px">With the new site</h3><ul>
+      <li>A cinematic opening: your bottle fills with bourbon on screen</li>
+      <li>All four spirits on matching studio backgrounds, with prices and tasting notes</li>
+      <li>Sean and Tia’s story told in chapters as visitors scroll</li>
+      <li>A signature cocktail section built around your own recipes</li>
+      <li>Tours and tastings one tap away, on every phone</li>
+    </ul></div>
+  </div>
+  <div class="shots">
+    <figure class="shot" style="margin:0"><img src="%%COLL%%" alt="Concept collection section with four bottles on studio backgrounds"><figcaption>The collection, redesigned on studio backgrounds.</figcaption></figure>
+    <figure class="shot" style="margin:0"><img src="%%COCK%%" alt="Concept cocktail section with three signature serves"><figcaption>Signature cocktails, led by the Fresh Five.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="packages"><div class="wrap">
+  <div class="label">Packages</div>
+  <h2>Three ways to work together</h2>
+  <p class="lead">Every package is designed from scratch for Fresh Bourbon. No templates. Prices are one-time and in US dollars.</p>
+  <div class="pk" id="pk"></div>
+</div></section>
+
+<section class="band" id="addons" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="label">Add-ons</div>
+  <h2>Add exactly what you need</h2>
+  <div class="scroll" style="margin-top:22px"><table><thead><tr><th>Add-on</th><th>What you get</th><th>Price</th></tr></thead><tbody id="ad"></tbody></table></div>
+  <div class="care">
+    <div class="panel next">
+      <div class="label">Monthly care plan</div>
+      <div class="price" style="margin-top:0">$100–250<small> / month</small></div>
+      <p style="color:var(--mute);margin-top:10px">Keeps the site fast, safe and current after launch, so you never have to think about it.</p>
+    </div>
+    <div class="panel"><ul>
+      <li>Hosting, security updates and daily backups</li>
+      <li>Monthly content updates: prices, new releases, events</li>
+      <li>Small design changes, up to two hours a month</li>
+      <li>Priority support by email or text</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="timeline"><div class="wrap">
+  <div class="label">Timeline</div>
+  <h2>Live in about four weeks</h2>
+  <p class="lead">For the Signature package. Essential takes one to two weeks; Prestige takes five to six.</p>
+  <div class="steps" id="st"></div>
+</div></section>
+
+<section class="band" id="terms" style="background:var(--bg2);border-top:1px solid var(--line)"><div class="wrap">
+  <div class="label">Terms</div>
+  <h2>Simple and clear</h2>
+  <div class="terms">
+    <div class="panel"><h3>Payment</h3>
+      <div class="split"><div style="width:50%;background:var(--gold)">50% to start</div><div style="width:50%;background:#c8813a">50% at launch</div></div>
+      <p>Prestige is paid in three parts: 40% to start, 30% at design approval, 30% at launch.</p></div>
+    <div class="panel"><h3>Revisions</h3><p>Each package includes the rounds of changes listed. Anything beyond that is billed at $60 an hour, always agreed with you first.</p></div>
+    <div class="panel"><h3>Ownership</h3><p>Once the final payment is made, the design, code and domain are fully yours. Photos and text you supply stay yours.</p></div>
+  </div>
+  <div class="panel" style="margin-top:20px"><h3 style="font-size:24px;margin-bottom:10px">What we’ll need from you</h3><p style="color:var(--mute);margin:0">Your logo files, product photos at full size, any recipes and tour details you want featured, and access to your domain and Shopify store. A 30-minute kickoff call covers the rest.</p></div>
+</div></section>
+
+<section class="band close"><div class="wrap">
+  <h2>Ready to pour?</h2>
+  <p class="lead" style="margin:14px auto 0">Reply to this proposal with the package you’d like, and we’ll book the kickoff call this week.</p>
+  <div class="sign">
+    <span>Designer</span><b class="blank" id="nm">Your name</b>
+    <span>Email</span><b class="blank" id="em">your@email.com</b>
+    <span>Phone</span><b class="blank" id="ph">Your phone</b>
+  </div>
+  <p class="small" style="margin-top:34px">The concept shown is an unsolicited design study prepared for Fresh Bourbon Distilling Co. It isn’t affiliated with or endorsed by the company.</p>
+</div></section>
+
+<script>
+{
+const PK=[
+ {n:'Essential',pr:'$1,500',f:'A clean, elegant site to launch fast.',t:'1–2 weeks · 2 rounds of changes',i:['One long page with 5–6 sections','Premium custom design','Built for phones first','Contact form, map and click-to-call','Basic search setup on Google']},
+ {n:'Signature',pr:'$2,500',star:1,f:'A cinematic brand experience that sets you apart.',t:'3–4 weeks · 3 rounds of changes',i:['Everything in Essential, plus:','The pouring-bottle opening and scroll animations','Studio redesign of all four product photos','Founders’ story, tasting room and tours sections','Signature cocktail section','Copywriting in a premium voice','Search setup for your brand and Lexington']},
+ {n:'Prestige',pr:'$3,500',plus:'+',f:'The full package: site, store and bookings.',t:'5–6 weeks · 4 rounds of changes',i:['Everything in Signature, plus:','Online store with age check, connected to Shopify','Tour and tasting bookings with time slots','Events page and a page for every product','Before-and-after video and three social reels','Editor so you can change text and photos yourself','One month of care included']}
+];
+document.getElementById('pk').innerHTML=PK.map(p=>`<article class="p${p.star?' star':''}">${p.star?'<span class="tag">Most chosen</span>':''}<h3>${p.n}</h3><div class="price">${p.pr}${p.plus?'<small> and up</small>':''}</div><div class="for">${p.f}</div><div class="time">${p.t}</div><ul>${p.i.map((x,k)=>`<li${x.endsWith('plus:')?' class="plus"':''}>${x}</li>`).join('')}</ul></article>`).join('');
+const AD=[
+ ['Extra page','A new designed page, such as events, press or a private barrel program','$150–300'],
+ ['Product photo redesign','Cut out and placed on a matching studio background, per product','$50–100'],
+ ['Social reel','A 15–30 second vertical video made from the site, for Instagram or TikTok','$150–250'],
+ ['Second language','The full site in Spanish or another language','$400–700'],
+ ['Logo refresh','A cleaner, sharper version of your logo for web and print','$300–600']
+];
+document.getElementById('ad').innerHTML=AD.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const ST=[
+ ['Week 1','Kickoff','A 30-minute call, then we gather your photos, story and recipes.',25],
+ ['Week 2','Design','You see the full homepage design and give feedback.',50],
+ ['Week 3','Build','Animations, pages and your products, tested on every phone.',75],
+ ['Week 4','Launch','Final review, then the site goes live on your domain.',100]
+];
+document.getElementById('st').innerHTML=ST.map(s=>`<div class="step"><div class="wk">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p><div class="bar" style="width:${s[3]}%"></div></div>`).join('');
+const d=new Date();document.getElementById('today').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+}
+</script>
+</body>
+</html>
