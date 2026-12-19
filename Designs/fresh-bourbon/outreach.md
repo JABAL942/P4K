@@ -39,7 +39,7 @@ vitodesignky@gmail.com
 ---
 
 ## 2) رسالة إنستغرام (مع الفيديو)
-Sean, Tia, good evening. My name is Vito, a web designer here in Kentucky. Your Single Barrel is one of the most beautiful bottles in bourbon, so I designed a concept of what your website could feel like. A one-minute look is above. If it resonates, I would be glad to share the full preview.
+Sean, Tia, my name is Vito, a web designer here in Kentucky. Your Single Barrel is one of the most beautiful bottles in bourbon, so I designed a concept of what your website could feel like. A one-minute look is above. If it resonates, I would be glad to share the full preview.
 
 ---
 
