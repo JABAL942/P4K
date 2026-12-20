@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Filmed screen before and after scene</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000;font-family:Inter,system-ui,sans-serif}
+#view{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:50% 42%}
+#world{position:absolute;left:-360px;top:-135px;width:2640px;height:1560px}
+/* room */
+#wall{position:absolute;inset:0;background:radial-gradient(ellipse 55% 50% at 50% 40%,#3a3229 0%,#221d18 45%,#100d0b 100%)}
+#lamp{position:absolute;right:180px;top:120px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,120,.32),rgba(255,170,90,0) 70%);filter:blur(10px)}
+#shelf{position:absolute;left:150px;top:360px;width:380px;height:16px;background:#2a221b;border-radius:3px;filter:blur(5px);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+#books{position:absolute;left:190px;top:250px;width:300px;height:112px;filter:blur(6px);background:linear-gradient(90deg,#5b3a2a 0 14%,transparent 14% 17%,#2f4a52 17% 30%,transparent 30% 33%,#7a6a4a 33% 44%,transparent 44% 70%,#3d3530 70% 82%,transparent 82%)}
+#plant{position:absolute;right:240px;top:620px;width:220px;height:420px;filter:blur(8px)}
+#desk{position:absolute;left:0;right:0;top:1060px;bottom:0;background:linear-gradient(180deg,#4a3526 0%,#3a2a1f 30%,#24190f 100%)}
+#desk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(178deg,rgba(255,255,255,.025) 0 3px,transparent 3px 22px)}
+#deskglow{position:absolute;left:520px;top:1040px;width:1600px;height:260px;background:radial-gradient(ellipse at 50% 0%,rgba(230,235,255,.22),transparent 70%)}
+/* monitor */
+#mon{position:absolute;left:545px;top:180px;width:1550px;height:902px;border-radius:14px;background:#0b0b0c;padding:16px 16px 38px;box-shadow:0 60px 120px rgba(0,0,0,.6),0 0 0 2px #1a1a1c inset}
+#mon::after{content:"";position:absolute;left:50%;bottom:13px;width:60px;height:6px;margin-left:-30px;border-radius:3px;background:#1d1d20}
+#neck{position:absolute;left:1240px;top:1078px;width:160px;height:90px;background:linear-gradient(90deg,#1b1b1d,#2c2c30,#1b1b1d)}
+#base{position:absolute;left:1120px;top:1160px;width:400px;height:26px;border-radius:50%/100%;background:linear-gradient(180deg,#2c2c30,#141416)}
+#screen{position:relative;width:1518px;height:848px;overflow:hidden;background:#fff;border-radius:3px}
+#vs{position:absolute;left:0;top:0;width:1600px;height:894px;transform-origin:0 0;transform:scale(.94875)}
+#glare{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.07) 42%,rgba(255,255,255,0) 55%),radial-gradient(ellipse at 80% 10%,rgba(255,220,180,.06),transparent 50%)}
+#moire{position:absolute;inset:0;pointer-events:none;opacity:.05;background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px)}
+/* browser */
+#tabs{height:40px;background:#dfe1e5;display:flex;align-items:flex-end;padding-left:80px;position:relative}
+#tabs .dots{position:absolute;left:16px;top:14px;display:flex;gap:8px}
+#tabs .dots i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+#tabs .dots i+i{background:#febc2e}#tabs .dots i+i+i{background:#28c840}
+.tab{height:32px;width:240px;background:#fff;border-radius:9px 9px 0 0;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:#202124;white-space:nowrap;overflow:hidden}
+.fav{width:16px;height:16px;border-radius:4px;background:#c7c7c7;flex:none}
+#bar{height:44px;background:#fff;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #dadce0}
+#bar .nav{color:#5f6368;font-size:18px;width:20px;text-align:center}
+#url{flex:1;height:32px;border-radius:16px;background:#f1f3f4;display:flex;align-items:center;padding:0 14px;font-size:14px;color:#202124;gap:8px}
+#url.focus{background:#fff;box-shadow:0 0 0 2px #1a73e8 inset}
+#utext{white-space:pre}
+#utext.sel{background:#c6dafc}
+#caret{width:1.5px;height:17px;background:#202124;margin-left:-6px}
+#prog{position:absolute;left:0;top:83px;height:3px;background:#1a73e8;width:0}
+#content{position:absolute;left:0;top:84px;width:1600px;height:810px;overflow:hidden;background:#fff}
+#newtab{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#newtab .s{width:560px;height:46px;border-radius:23px;border:1px solid #dfe1e5;box-shadow:0 1px 6px rgba(32,33,36,.18)}
+#newtab .tiles{display:flex;gap:26px}#newtab .tiles i{width:56px;height:56px;border-radius:50%;background:#f1f3f4}
+.page{position:absolute;left:0;top:0;width:1600px;opacity:0}
+#cursor{position:absolute;left:800px;top:450px;width:22px;height:32px;z-index:9}
+/* overlays */
+#ov{position:absolute;inset:0;pointer-events:none}
+#grain{position:absolute;inset:0;width:100%;height:100%;opacity:.13;mix-blend-mode:overlay}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#cap{position:absolute;left:72px;bottom:70px;font:600 46px Inter,sans-serif;color:#fff;padding:12px 30px;border-radius:999px;background:rgba(0,0,0,.55);opacity:0;backdrop-filter:blur(6px)}
+#spd{position:absolute;right:72px;top:64px;font:600 34px Inter,sans-serif;color:#fff;padding:10px 24px;border-radius:999px;background:rgba(0,0,0,.5);opacity:0;display:flex;gap:10px;align-items:center}
+#fade{position:absolute;inset:0;background:#000;opacity:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="mb" x="0" y="-5%" width="100%" height="110%"><feGaussianBlur id="mbs" stdDeviation="0 0"/></filter>
+</svg>
+<div id="view">
+  <div id="cam">
+    <div id="world">
+      <div id="wall"></div><div id="lamp"></div><div id="books"></div><div id="shelf"></div>
+      <svg id="plant" viewBox="0 0 220 420"><path d="M70 300h80l-10 120H80z" fill="#3b2c22"/><g fill="#2f4a2c"><ellipse cx="110" cy="180" rx="30" ry="120"/><ellipse cx="60" cy="210" rx="22" ry="95" transform="rotate(-25 60 210)"/><ellipse cx="160" cy="210" rx="22" ry="95" transform="rotate(25 160 210)"/></g></svg>
+      <div id="desk"></div><div id="deskglow"></div>
+      <div id="neck"></div><div id="base"></div>
+      <div id="mon"><div id="screen">
+        <div id="vs">
+          <div id="tabs"><div class="dots"><i></i><i></i><i></i></div><div class="tab"><span class="fav" id="fav"></span><span id="ttl">New Tab</span></div></div>
+          <div id="bar"><span class="nav">‹</span><span class="nav">›</span><span class="nav">↻</span>
+            <div id="url"><span id="lock" style="opacity:0">🔒︎</span><span id="utext"></span><span id="caret" style="opacity:0"></span></div>
+          </div>
+          <div id="prog"></div>
+          <div id="content">
+            <div id="newtab"><div class="s"></div><div class="tiles"><i></i><i></i><i></i><i></i><i></i></div></div>
+            <img class="page" id="pold" src="img/old-full.jpg" alt="">
+            <img class="page" id="pnew" src="img/new-full.jpg" alt="">
+          </div>
+          <svg id="cursor" viewBox="0 0 22 32"><path d="M2 2v24l6-6 4 10 4-2-4-9h8z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div id="moire"></div><div id="glare"></div>
+      </div></div>
+    </div>
+  </div>
+  <div id="ov">
+    <canvas id="grain" width="480" height="270"></canvas>
+    <div id="vig"></div>
+    <div id="cap"></div>
+    <div id="spd"><span>▶▶</span><span>4×</span></div>
+    <div id="fade"></div>
+  </div>
+</div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+  const eio = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  window.DURATION = 36;
+
+  const OLD_URL = 'joerosenberg.com';
+  const NEW_URL = 'joe-rosenberg-concept.netlify.app';
+  const VIEW_H = 810;
+  const pageMax = img => img.naturalHeight * (1600 / img.naturalWidth) - VIEW_H;
+
+  // a scroll path: list of [time, share]; moves eased between points
+  const path = (pts, t) => {
+    if (t <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      const [t1, s1] = pts[i], [t0, s0] = pts[i - 1];
+      if (t <= t1) return lerp(s0, s1, eio((t - t0) / (t1 - t0)));
+    }
+    return pts[pts.length - 1][1];
+  };
+  const oldPts = [[5.6, 0], [6.5, .45], [7.2, .45], [8.1, 1], [9.4, 1]];
+  const newPts = (() => {
+    const p = [[15, 0]]; const n = 12; let t = 15;
+    for (let i = 1; i <= n; i++) { t += .72; p.push([t, i / n]); t += .55; p.push([t, i / n]); }
+    p.push([t + 1.3, 0]); // swoosh back to top
+    return p;
+  })();
+  const NEW_END = newPts[newPts.length - 1][0];
+
+  // cursor keyframes [t, x, y]
+  const cur = [[0, 820, 470], [1.2, 820, 470], [2.0, 420, 62], [3.6, 420, 62], [4.4, 900, 520], [9.6, 900, 520], [10.6, 380, 62], [12.6, 380, 62], [13.4, 1000, 560], [36, 1000, 560]];
+  const curAt = t => {
+    for (let i = 1; i < cur.length; i++) if (t <= cur[i][0]) {
+      const k = eio(prog(t, cur[i - 1][0], cur[i][0]));
+      return [lerp(cur[i - 1][1], cur[i][1], k), lerp(cur[i - 1][2], cur[i][2], k)];
+    }
+    return [cur.at(-1)[1], cur.at(-1)[2]];
+  };
+
+  // handheld noise
+  const n = (t, f, p) => Math.sin(t * f + p);
+  const shake = t => ({
+    x: 7 * n(t, 1.3, 0) + 4 * n(t, 2.9, 1.7) + 1.5 * n(t, 7.1, .4),
+    y: 6 * n(t, 1.1, 2.1) + 3.5 * n(t, 3.3, .9) + 1.5 * n(t, 8.3, 2.6),
+    r: .35 * n(t, .9, .5) + .15 * n(t, 2.3, 1.1),
+    ry: .5 * n(t, .5, 1.3), rx: .35 * n(t, .7, 2.2)
+  });
+
+  // grain
+  const g = $('grain').getContext('2d');
+  const img = g.createImageData(480, 270);
+  let seed = 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  const scrollY = (el, share) => -pageMax(el) * share;
+  let last = { o: 0, n: 0 };
+
+  window.render = t => {
+    // camera pose: slight angle from the left, slow drift, push-in at the end
+    const s = shake(t);
+    const push = 1 + .05 * eio(prog(t, 0, 36)) + .1 * eio(prog(t, 32.2, 35.5));
+    const ry = -5 + 2.5 * eio(prog(t, 0, 36)) + s.ry;
+    $('cam').style.transform = `perspective(2400px) translate(${s.x}px,${s.y}px) rotateX(${3 + s.rx}deg) rotateY(${ry}deg) rotateZ(${s.r}deg) scale(${push})`;
+    // autofocus: blur in at start, small hunt when the new site loads
+    const blur = 7 * (1 - eio(prog(t, 0, .9))) + 2.2 * Math.max(0, 1 - Math.abs(t - 13.5) / .35);
+    $('cam').style.filter = blur > .05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+
+    // address bar + typing
+    const url = $('url'), ut = $('utext'), car = $('caret');
+    let text = '', focus = false, sel = false, lock = false;
+    if (t >= 2.0 && t < 3.6) { focus = true; text = OLD_URL.slice(0, Math.floor(prog(t, 2.15, 3.3) * OLD_URL.length)); }
+    else if (t >= 3.6 && t < 10.6) { text = 'joerosenberg.com'; lock = true; }
+    else if (t >= 10.6 && t < 10.95) { focus = true; sel = true; text = 'https://www.joerosenberg.com'; }
+    else if (t >= 10.95 && t < 12.6) { focus = true; text = NEW_URL.slice(0, Math.floor(prog(t, 11.0, 12.3) * NEW_URL.length)); }
+    else if (t >= 12.6) { text = NEW_URL; lock = true; }
+    ut.textContent = text; ut.className = sel ? 'sel' : '';
+    url.className = focus ? 'focus' : '';
+    car.style.opacity = focus && !sel && Math.floor(t * 2.4) % 2 === 0 ? 1 : 0;
+    $('lock').style.opacity = lock ? .6 : 0;
+
+    // loading bars
+    const lp = t >= 3.6 && t < 4.6 ? prog(t, 3.6, 4.5) : t >= 12.6 && t < 13.6 ? prog(t, 12.6, 13.5) : 0;
+    $('prog').style.width = lp > 0 && lp < 1 ? (1 - (1 - lp) ** 2) * 100 + '%' : '0';
+    $('prog').style.opacity = lp > 0 && lp < 1 ? 1 : 0;
+
+    // pages
+    const showOld = t >= 4.15 && t < 13.15, showNew = t >= 13.15;
+    $('newtab').style.opacity = t < 4.15 ? 1 : 0;
+    $('pold').style.opacity = showOld ? 1 : 0;
+    $('pnew').style.opacity = showNew ? 1 : 0;
+    $('ttl').textContent = t < 4.15 ? 'New Tab' : t < 13.15 ? 'Joe Rosenberg Jewelers' : 'Joe Rosenberg Jewelers · Lexington’s Jeweler';
+    $('fav').style.background = t < 4.15 ? '#c7c7c7' : t < 13.15 ? '#161a4a' : '#1a1714';
+    const oy = scrollY($('pold'), path(oldPts, t));
+    const ny = scrollY($('pnew'), path(newPts, t));
+    $('pold').style.transform = `translateY(${oy}px)`;
+    $('pnew').style.transform = `translateY(${ny}px)`;
+    // motion blur from scroll speed (px per frame)
+    const v = Math.abs(showNew ? ny - last.n : oy - last.o);
+    last = { o: oy, n: ny };
+    const mb = Math.min(14, v * .09);
+    $('mbs').setAttribute('stdDeviation', `0 ${mb.toFixed(2)}`);
+    $('content').style.filter = mb > .4 ? 'url(#mb)' : 'none';
+
+    // cursor
+    const [cx, cy] = curAt(t);
+    $('cursor').style.left = cx + 'px'; $('cursor').style.top = cy + 'px';
+    $('cursor').style.opacity = (t > 14 && t < NEW_END) || (t > 5.4 && t < 9.4) ? 0 : 1;
+
+    // captions and speed badge
+    const capB = clamp(prog(t, 4.5, 4.9)) * clamp(1 - prog(t, 10.2, 10.6));
+    const capA = clamp(prog(t, 13.7, 14.1)) * clamp(1 - prog(t, 35, 35.6));
+    $('cap').textContent = t < 12 ? 'Before' : 'After';
+    $('cap').style.opacity = t < 12 ? capB : capA;
+    const fast = (t > 5.6 && t < 9.4) || (t > 15 && t < NEW_END);
+    $('spd').style.opacity = fast ? 1 : 0;
+
+    // grain, new every frame
+    seed = 1 + Math.floor(t * 30) * 7919;
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const c = 128 + (rnd() - .5) * 200; d[i] = d[i + 1] = d[i + 2] = c; d[i + 3] = 255; }
+    g.putImageData(img, 0, 0);
+
+    $('fade').style.opacity = prog(t, 35.4, 36);
+  };
+  window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]);
+}
+</script>
+</body>
+</html>
