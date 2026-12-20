@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joe Rosenberg before and after</title>
+<meta name="claude:search" content="A before-and-after comparison of a jewelry store's website redesign. Drag a slider across the first screen of the old and new homepage on desktop or phone, compare page length, sections, booking prompts and featured pieces as bars, and scroll both full homepages side by side. Dark espresso pages with ivory serif type and champagne accents, like a design studio's redesign case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14110d;--bg2:#1d1813;--card:#241e17;--ink:#f4efe7;--mute:#b9ad9c;--line:rgba(201,166,107,.25);--gold:#c9a66b;--old:#7f86b8;--serif:"Cormorant Garamond",Georgia,serif;--sans:Jost,system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5vw,56px)}
+h1 i,h2 i{color:var(--gold)}
+h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:12px}
+p{margin:0 0 14px}
+a{color:var(--gold)}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);max-width:60ch}
+nav{position:sticky;top:0;z-index:5;background:rgba(20,17,13,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:20px;align-items:center;padding:12px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav b{font-family:var(--serif);font-size:22px;font-weight:500;margin-right:auto;flex:none}
+nav a{text-decoration:none;color:var(--mute);font-size:15px;flex:none}
+nav a:hover{color:var(--ink)}
+.top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between;margin-bottom:26px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{font:500 15px var(--sans);color:var(--mute);background:none;border:0;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a140c}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* slider */
+.cmp{position:relative;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px -40px rgba(201,166,107,.45);touch-action:pan-y;user-select:none;--p:50%}
+.cmp.desktop{max-width:1240px}
+.cmp.mobile{max-width:390px}
+.cmp img{width:100%;pointer-events:none}
+.cmp .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}
+.cmp .after img{height:100%;object-fit:cover;object-position:top}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:var(--ink);pointer-events:none}
+.cmp .knob{position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--ink);color:#1a140c;display:grid;place-items:center;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.cmp .tag{position:absolute;top:14px;font-size:13px;font-weight:500;padding:5px 12px;border-radius:999px;background:rgba(20,17,13,.82);color:var(--ink)}
+.cmp .tl{left:14px}.cmp .tr{right:14px}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.hint{color:var(--mute);font-size:14px;text-align:center;margin-top:12px}
+/* numbers */
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:30px}
+.stat h3{font:500 17px var(--sans);margin:0 0 10px}
+.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) 5em;gap:12px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:8px}
+.row .t{height:12px;border-radius:6px;background:rgba(244,239,231,.06)}
+.row .f{height:100%;border-radius:6px;background:var(--old)}
+.row.n .f{background:var(--gold)}
+.row b{font-weight:500;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;background:var(--old)}
+.key span+span::before{background:var(--gold)}
+/* changes */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:30px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+.panel h3{font:500 26px/1.1 var(--serif);margin:0 0 14px}
+.panel.n{border-color:var(--gold)}
+.panel ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.panel li{padding-left:24px;position:relative}
+.panel li::before{content:"";position:absolute;left:0;top:.7em;width:12px;height:2px;background:var(--old)}
+.panel.n li::before{background:var(--gold)}
+/* full pages */
+.full{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+.full figure{margin:0}
+.full figcaption{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.full figcaption b{color:var(--ink);font-weight:500}
+.scr{height:min(78vh,820px);overflow-y:auto;border-radius:10px;border:1px solid var(--line);background:#fff;overscroll-behavior:contain}
+.full.mobile .scr{max-width:390px}
+.full.mobile figure:first-child .scr{margin-left:auto}
+.sync{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute);min-height:44px;cursor:pointer}
+.sync input{width:20px;height:20px;accent-color:var(--gold)}
+footer{padding:36px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media(max-width:760px){.stats,.two{grid-template-columns:minmax(0,1fr)}.full{gap:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Joe Rosenberg Jewelers</b><a href="#compare">Compare</a><a href="#numbers">By the numbers</a><a href="#changes">What changed</a><a href="#pages">Full pages</a></div></nav>
+
+<section class="band" id="compare"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>The same jeweler since 1896, <i>a new front door.</i></h1>
+      <p class="lead" style="margin-top:14px">Drag across the homepage to see the current site (before) turn into the redesign (after).</p>
+    </div>
+    <div class="seg" role="group" aria-label="Device">
+      <button type="button" id="d-desk" aria-pressed="true">Desktop</button>
+      <button type="button" id="d-mob" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+  <div class="cmp desktop" id="cmp">
+    <img id="b-img" src="img/old-desktop-hero.jpg" alt="Current homepage: navy header and a pale box reading Welcome to Joe Rosenberg Jewelers over an old storefront photo">
+    <div class="after"><img id="a-img" src="img/new-desktop-hero.jpg" alt="Redesigned homepage: full-width diamond ring photo with the headline Lexington's jeweler since 1896 and a Book a private appointment button"></div>
+    <div class="bar"><div class="knob" aria-hidden="true">⇆</div></div>
+    <span class="tag tl">Before</span><span class="tag tr">After</span>
+    <input type="range" id="pos" min="0" max="100" value="50" aria-label="Before and after divider">
+  </div>
+  <p class="hint">Drag the handle, or focus it and use the arrow keys.</p>
+</div></section>
+
+<section class="band alt" id="numbers"><div class="wrap">
+  <h2>Six times the homepage, <i>built to book visits.</i></h2>
+  <p class="lead">Counted on each homepage as it stands today.</p>
+  <div class="key"><span>Before</span><span>After</span></div>
+  <div class="stats" id="stats"></div>
+</div></section>
+
+<section class="band" id="changes"><div class="wrap">
+  <h2>What changed</h2>
+  <p class="lead">The old homepage introduces the store and points elsewhere. The new one sells the visit: what to come in for, who will help, and how to book.</p>
+  <div class="two">
+    <div class="panel"><h3>Before</h3><ul id="before-list"></ul></div>
+    <div class="panel n"><h3>After</h3><ul id="after-list"></ul></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="pages"><div class="wrap">
+  <div class="top">
+    <div>
+      <h2>Both homepages, top to bottom</h2>
+      <p class="lead" style="margin:0">Scroll inside each frame. With sync on, they move together by the same share of the page.</p>
+    </div>
+    <label class="sync"><input type="checkbox" id="sync" checked> Scroll together</label>
+  </div>
+  <div class="full desktop" id="full">
+    <figure><figcaption><b>Before</b><span>joerosenberg.com</span></figcaption><div class="scr" id="s-old"><img id="f-old" src="img/old-desktop-full.jpg" alt="Full current homepage" loading="lazy"></div></figure>
+    <figure><figcaption><b>After</b><span>Redesign concept</span></figcaption><div class="scr" id="s-new"><img id="f-new" src="img/new-desktop-full.jpg" alt="Full redesigned homepage" loading="lazy"></div></figure>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Screenshots taken December 20, 2026.</span>
+  <span><a href="https://www.joerosenberg.com">Current site</a> · <a href="https://joe-rosenberg-concept.netlify.app">Redesign concept</a></span>
+</div></footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const stats = [
+    { name: 'Homepage length', unit: 'px', b: 1920, a: 12851 },
+    { name: 'Content sections', unit: '', b: 3, a: 10 },
+    { name: 'Book-a-visit buttons', unit: '', b: 0, a: 4 },
+    { name: 'Pieces shown', unit: '', b: 0, a: 8 }
+  ];
+  const fmt = n => n.toLocaleString('en-US');
+  $('stats').innerHTML = stats.map(s => {
+    const max = Math.max(s.a, s.b) || 1;
+    const r = (cls, lab, v) => `<div class="row ${cls}"><span>${lab}</span><div class="t"><div class="f" style="width:${v / max * 100}%"></div></div><b>${fmt(v)}${s.unit && ' ' + s.unit}</b></div>`;
+    return `<div class="stat"><h3>${s.name}</h3>${r('', 'Before', s.b)}${r('n', 'After', s.a)}</div>`;
+  }).join('');
+
+  const before = [
+    'One short screen: welcome box, three service icons, two cards',
+    'Generic headline: “Welcome to Joe Rosenberg Jewelers”',
+    'No way to book; visitors must find the Contact page',
+    'No jewelry shown on the homepage',
+    'Bright navy and stock sans-serif, closer to a bank than a jeweler',
+    'Heritage reduced to one sentence'
+  ];
+  const after = [
+    'Ten sections that walk from first look to booked visit',
+    'Headline that says why: “Lexington’s jeweler since 1896”',
+    'Book an appointment in the menu, the hero and the closing band',
+    'Eight featured pieces with quick view and a viewing list to bring in store',
+    'Bridal Salon, Fine Jewelry and Watch Atelier each get their own story',
+    'Services, selling gold, appraisals and directions to Barrister Hall on one page'
+  ];
+  $('before-list').innerHTML = before.map(t => `<li>${t}</li>`).join('');
+  $('after-list').innerHTML = after.map(t => `<li>${t}</li>`).join('');
+
+  const cmp = $('cmp');
+  $('pos').addEventListener('input', e => cmp.style.setProperty('--p', e.target.value + '%'));
+
+  const setDevice = dev => {
+    const m = dev === 'mobile';
+    $('d-desk').setAttribute('aria-pressed', !m);
+    $('d-mob').setAttribute('aria-pressed', m);
+    cmp.className = 'cmp ' + dev;
+    $('full').className = 'full ' + dev;
+    $('b-img').src = `img/old-${dev}-hero.jpg`;
+    $('a-img').src = `img/new-${dev}-hero.jpg`;
+    $('f-old').src = `img/old-${dev}-full.jpg`;
+    $('f-new').src = `img/new-${dev}-full.jpg`;
+    $('s-old').scrollTop = 0; $('s-new').scrollTop = 0;
+    try { localStorage.setItem('jr-ba-device', dev); } catch (e) {}
+  };
+  $('d-desk').addEventListener('click', () => setDevice('desktop'));
+  $('d-mob').addEventListener('click', () => setDevice('mobile'));
+  let saved = null;
+  try { saved = localStorage.getItem('jr-ba-device'); } catch (e) {}
+  if (saved === 'mobile' || (!saved && innerWidth < 600)) setDevice('mobile');
+
+  let lock = false;
+  const link = (from, to) => from.addEventListener('scroll', () => {
+    if (!$('sync').checked || lock) return;
+    const share = from.scrollTop / Math.max(1, from.scrollHeight - from.clientHeight);
+    lock = true;
+    to.scrollTop = share * (to.scrollHeight - to.clientHeight);
+    requestAnimationFrame(() => { lock = false; });
+  });
+  link($('s-old'), $('s-new'));
+  link($('s-new'), $('s-old'));
+}
+</script>
+</body>
+</html>
