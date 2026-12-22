@@ -62,6 +62,9 @@ const now = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Ame
   $$('.ev').forEach(e => { if (e.dataset.date < today) e.remove(); }); $$('.ev').slice(4).forEach(e => e.remove()); $('.ev')?.classList.add('next'); if (!$('.ev')) $('.evs').remove();
 }
 
+// ---- the same menu wears green and says Christmas through December 26
+if (today.slice(5) >= '12-01' && today.slice(5) <= '12-26') { $('.menu').classList.add('xmas'); $('.menu h2').textContent = 'Christmas menu'; }
+
 // ---- reveal, soft parallax
 if (!still) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); $$('.rv').forEach(e => { e.classList.add('wait'); io.observe(e); });
