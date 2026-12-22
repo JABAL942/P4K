@@ -66,14 +66,14 @@ n = tex(nt, 'ShaderNodeTexNoise', Scale=3.2, Detail=8.); nt.links.new(ramp(nt, n
 foil, nt, b = mat('foil', Base_Color=(.86, .86, .88), Metallic=1., Roughness=.24)
 coal, nt, b = mat('coal', Base_Color=(.02, .018, .016), Roughness=.95)
 big = tex(nt, 'ShaderNodeTexNoise', Scale=8.5, Detail=12., Roughness=.76); big.noise_dimensions = '4D'; oi = nt.nodes.new('ShaderNodeObjectInfo'); wm = nt.nodes.new('ShaderNodeMath'); wm.operation = 'MULTIPLY'; wm.inputs[1].default_value = 40.; nt.links.new(oi.outputs['Random'], wm.inputs[0]); nt.links.new(wm.outputs[0], big.inputs['W']); crack = tex(nt, 'ShaderNodeTexVoronoi', Scale=9.); crack.feature = 'DISTANCE_TO_EDGE'
-nt.links.new(ramp(nt, big.outputs[0], [(.38, (.010, .008, .008)), (.47, (.15, .13, .13)), (.60, (.55, .50, .49))]), b.inputs['Base Color'])
+nt.links.new(ramp(nt, big.outputs[0], [(.38, (.010, .008, .008)), (.47, (.15, .13, .13)), (.62, (.27, .245, .24))]), b.inputs['Base Color'])
 mx = nt.nodes.new('ShaderNodeMath'); mx.operation = 'MULTIPLY'; nt.links.new(ramp(nt, crack.outputs[0], [(.0, .0), (.035, .0)]), mx.inputs[0]); nt.links.new(ramp(nt, big.outputs[0], [(.38, 1.), (.47, .0)]), mx.inputs[1])
 geo = nt.nodes.new('ShaderNodeNewGeometry'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); tc = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'], sep.inputs[0])
 low = nt.nodes.new('ShaderNodeMapRange'); low.inputs[1].default_value = -.13; low.inputs[2].default_value = .04; low.inputs[3].default_value = .85; low.inputs[4].default_value = 0.; low.inputs[1].default_value = -.11; low.inputs[2].default_value = .045; nt.links.new(sep.outputs[2], low.inputs[0])
 patch = nt.nodes.new('ShaderNodeMath'); patch.operation = 'MULTIPLY'; nt.links.new(low.outputs[0], patch.inputs[0]); nt.links.new(ramp(nt, big.outputs[0], [(.44, 1.), (.56, .04)]), patch.inputs[1])
 ad = nt.nodes.new('ShaderNodeMath'); ad.operation = 'ADD'; nt.links.new(mx.outputs[0], ad.inputs[0]); nt.links.new(patch.outputs[0], ad.inputs[1])
 nt.links.new(ramp(nt, ad.outputs[0], [(.0, (.5, .02, .0)), (.5, (1., .10, .008)), (1., (1., .24, .03))]), b.inputs['Emission Color'])
-em = nt.nodes.new('ShaderNodeMath'); em.operation = 'MULTIPLY'; em.inputs[1].default_value = 5.; nt.links.new(ad.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], b.inputs['Emission Strength']); bump(nt, b, big.outputs[0], .8, .03)
+em = nt.nodes.new('ShaderNodeMath'); em.operation = 'MULTIPLY'; em.inputs[1].default_value = 2.1; nt.links.new(ad.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], b.inputs['Emission Strength']); bump(nt, b, big.outputs[0], .8, .03)
 hose, nt, b = mat('hose', Base_Color=(.022, .010, .034), Roughness=.36, Sheen_Weight=.4)
 n = tex(nt, 'ShaderNodeTexVoronoi', Scale=70.); bump(nt, b, n.outputs[0], .35, .006)
 wood, nt, b = mat('table', Base_Color=(.03, .015, .01), Roughness=.24, Coat_Weight=.25, Coat_Roughness=.12)
@@ -179,7 +179,7 @@ def tube(name, pts, rad, m, ribs=0):
         for q in range(seg): g = (q + 1) % seg; f.append((k*seg+q, k*seg+g, (k+1)*seg+g, (k+1)*seg+q))
     obj(name, v, f, m); return res
 p0 = Vector((.22, 0, -.05)) + dP * .33; Z = -2.7
-pts = [p0, p0 + dP * .25, (1.12, -.02, .42), (1.62, -.05, .05), (1.72, -.12, -1.1), (1.68, -.3, -2.35), (1.62, -.62, Z + .1), (1.25, -1.15, Z + .1), (.45, -1.62, Z + .1), (-.45, -1.55, Z + .1), (-1.15, -1.15, Z + .1), (-1.62, -.85, Z + .08)]
+pts = [p0, p0 + dP * .25, (1.05, -.02, .56), (1.62, -.06, .42), (2.02, -.12, -.35), (2.0, -.2, -1.35), (1.72, -.38, -2.15), (1.68, -.7, Z + .16), (1.75, -1.15, Z + .1), (1.2, -1.75, Z + .1), (.25, -1.72, Z + .1), (-.55, -1.35, Z + .1), (-1.15, -1.28, Z + .1), (-1.6, -1.5, Z + .09)]
 r = tube('hose', pts, lambda t: .086, hose, 1); e = r[-1]; d = (e - r[-6]).normalized()
 cuff = lathe('grip', [(.0,-.05),(.105,-.05),(.105,-.05),(.11,.0),(.105,.05),(.055,.06),(.055,.06),(.06,.2),(.068,.45),(.058,.68),(.05,.74),(.05,.74),(.065,.75),(.065,.78),(.045,.79),(.03,.86),(.024,1.02),(.028,1.06),(.012,1.06),(.012,1.0)], gold, 96); cuff.rotation_mode = 'QUATERNION'; cuff.rotation_quaternion = Vector((0,0,1)).rotation_difference(d); cuff.location = e
 
@@ -197,9 +197,10 @@ def area(loc, tgt, size, power, col, sy=None):
     o = bpy.data.objects.new('a', l); C.objects.link(o); o.location = loc; o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
 area((-3.6, -3.4, 3.6), (0, 0, .5), .35, 300, (1., .74, .46), 4.5)     # warm strip: gold highlights
 area((3.8, -1.2, 2.2), (0, 0, .4), .3, 150, (1., .66, .40), 4.)         # thin warm edge
-area((4.2, 3.0, .6), (0, 0, -.8), .8, 520, (.66, .07, 1.), 5.)          # magenta rim right
+area((4.2, 3.0, .6), (0, 0, -.8), .8, 460, (.66, .07, 1.), 5.)          # magenta rim right
 area((-4.2, 3.0, .4), (0, 0, -.8), .8, 420, (.56, .06, 1.), 5.)         # violet rim left
-area((.3, 3.0, -1.7), (0, 0, -1.9), .9, 38, (.86, .16, 1.), 1.1)        # glow through the crystal
+area((.3, 3.0, -1.7), (0, 0, -1.9), 2.4, 20, (.80, .10, 1.), .5)        # glow through the crystal
+area((-2.6, -5.2, 1.6), (0, 0, .6), 2.2, 130, (1., .80, .58), 3.)        # soft warm fill for the metal
 area((1.0, -5.0, -1.2), (0, 0, -2.0), .25, 80, (1., .80, .92), 2.6)     # sparkle on the cuts
 area((0, 13.5, 1.5), (0, 17, .6), 5, 230, (.40, .02, .56), 4)           # plum pool on the back wall
 l = bpy.data.lights.new('ember', 'POINT'); l.energy = 4; l.color = (1., .30, .06); l.shadow_soft_size = .16; o = bpy.data.objects.new('ember', l); C.objects.link(o); o.location = (.0, -.02, 2.60)
@@ -223,7 +224,7 @@ for o in list(C.objects):
     if (o.type == 'LIGHT' and o.data.type == 'AREA') or (o.type == 'MESH' and o.data.materials and o.data.materials[0] in (wall, warm, purp)): o.parent = rig
 S.render.engine = 'CYCLES'; c = S.cycles; c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
 c.max_bounces = 18; c.transmission_bounces = 16; c.glossy_bounces = 6; c.diffuse_bounces = 3; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 6; c.caustics_reflective = False; c.blur_glossy = .6
-S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = W, H, 100; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.exposure = .0
+S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = W, H, 100; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.exposure = .25
 S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 93; S.render.use_persistent_data = True
 import time
 from bpy_extras.object_utils import world_to_camera_view as w2c
