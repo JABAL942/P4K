@@ -22,12 +22,16 @@ $$('a', drawer).forEach(a => a.addEventListener('click', () => setMenu(false)));
     set = pick(); imgs = Array(N); const mine = set, order = []; for (let st = 16; st >= 1; st >>= 1) for (let i = 0; i < N; i += st) if (!order.includes(i)) order.push(i);
     let k = 0; const next = () => { if (k >= order.length || mine !== set) return; const i = order[k++], im = new Image(); im.onload = () => { if (mine === set) { imgs[i] = im; go(); } next(); }; im.onerror = next; im.src = `film/${mine}${String(i).padStart(2, '0')}.webp`; }; for (let c = 0; c < 6; c++) next();
   };
-  const near = i => { for (let d = 0; d < N; d++) { if (imgs[i - d]) return imgs[i - d]; if (imgs[i + d]) return imgs[i + d]; } };
+  const near = i => { for (let d = 0; d < N; d++) { if (imgs[i - d]) return i - d; if (imgs[i + d]) return i + d; } return -1; };
   const draw = () => {
     raf = 0; const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(devicePixelRatio, 2); if (!W) return; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    shown += (p - shown) * (still ? 1 : .16); if (Math.abs(p - shown) < .0008) shown = p; const x = shown * (N - 1), im = near(Math.round(x)); if (im) {
-      const s = Math.max(cv.width / im.width, cv.height / im.height), w = im.width * s, h = im.height * s, ox = (cv.width - w) * (set === 'wide' ? .8 : .5), oy = (cv.height - h) * .5; ctx.drawImage(im, ox, oy, w, h);
-      if (sm) { const a = TRACK[set], i = Math.min(N - 2, Math.floor(x)), f = x - i, T = a[i].map((v, j) => v + (a[i + 1][j] - v) * f); sm.x = (ox + T[0] * w) / cv.width; sm.y = 1 - (oy + T[1] * h) / cv.height; sm.k = T[2] * h / cv.height * 1.9; }
+    shown += (p - shown) * (still ? 1 : .16); if (Math.abs(p - shown) < .0008) shown = p; const x = shown * (N - 1), n = near(Math.round(x)); if (n >= 0) {
+      // nudge the nearest frame toward the exact scroll position, so motion stays smooth between frames
+      const im = imgs[n], a = TRACK[set], i = Math.min(N - 2, Math.floor(x)), f = x - i, T = a[i].map((v, j) => v + (a[i + 1][j] - v) * f), z = Math.max(.97, Math.min(1.06, T[2] / a[n][2])), side = set === 'wide' ? .8 : .5;
+      const s = Math.max(cv.width / im.width, cv.height / im.height) * 1.035, w = im.width * s, h = im.height * s, w2 = w * z, h2 = h * z, fit = (v, size, full) => Math.min(0, Math.max(full - size, v));
+      const ox = fit((cv.width - w) * side + T[0] * w - a[n][0] * w2, w2, cv.width), oy = fit((cv.height - h) * (set === 'tall' ? 0 : .5) + T[1] * h - a[n][1] * h2, h2, cv.height); const drop = set === 'tall' ? cv.height * .085 * Math.max(0, 1 - shown * 7, (shown - .86) / .14) : 0; // phones: room for the coals under the header
+      if (drop) ctx.drawImage(im, 0, 0, im.width, 1, ox, 0, w2, drop + 1); ctx.drawImage(im, ox, oy + drop, w2, h2);
+      if (sm) { sm.x = (ox + a[n][0] * w2) / cv.width; sm.y = 1 - (oy + drop + a[n][1] * h2) / cv.height; sm.k = T[2] * h / cv.height * 1.9; }
     }
     if (shown !== p) go();
   };
