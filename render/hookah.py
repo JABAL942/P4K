@@ -215,7 +215,7 @@ for o in C.objects:
 area((-1.5, 2.6, 3.2), (.4, .4, Z), 1.6, 26, (.62, .08, .9)); C.objects[-1].visible_glossy = False
 # ---------- camera path. stops: hero, coals, stem, water, whole table  [look z, distance, azimuth deg, height, side shift, fstop]
 wide = [[.12, 14.6, -8, .9, -.235, .9], [2.33, 4.5, -24, 1.15, -.20, 2.0], [.62, 5.4, -46, .55, -.20, 1.8], [-1.80, 5.2, -66, .45, -.20, 2.2], [.12, 14.6, -34, 1.5, -.20, .9]]
-tall = [[-1.55, 17.5, -8, .9, 0, .9], [2.12, 6.2, -24, 1.3, 0, 2.0], [.10, 8.2, -46, .6, 0, 1.8], [-2.25, 7.9, -66, .8, 0, 2.2], [-1.75, 18, -34, 1.8, 0, .9]]
+tall = [[-1.55, 17.5, -8, .9, 0, .9], [2.12, 6.2, -24, 1.3, 0, 2.0], [.10, 8.2, -46, .6, 0, 1.8], [-2.25, 7.9, -66, .8, 0, 2.2], [-1.15, 18.6, -34, 1.8, 0, .9]]
 K = wide if mode == 'wide' else tall
 cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); C.objects.link(cam); S.camera = cam; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.lens = 24 / (2 * math.tan(math.radians(14.5))); cd.dof.use_dof = True
 # lounge lights and strips orbit with the camera so every angle keeps its lighting
