@@ -80,7 +80,7 @@ if (!still) {
 {
   const f = $('#book form'); f.date.min = today; $$('[data-occasion]').forEach(a => a.addEventListener('click', () => { f.occasion.value = a.dataset.occasion; if (a.dataset.on) { f.date.value = a.dataset.on; f.date.dispatchEvent(new Event('input')); } }));
   $$('[data-step]', f).forEach(b => b.onclick = () => { f.guests.value = Math.max(1, Math.min(80, (+f.guests.value || 2) + +b.dataset.step)); });
-  const chk = () => { const day = f.date.value && new Date(f.date.value + 'T12:00').getDay(); f.date.setCustomValidity(day === 0 && f.date.value !== '2027-02-14' ? 'We are closed on Sundays. Pick another night.' : ''); }; f.date.oninput = chk;
+  const chk = () => { const day = f.date.value && new Date(f.date.value + 'T12:00').getDay(); f.date.setCustomValidity(day === 0 && f.date.value !== '2027-02-14' ? 'We are closed on Sundays. Pick another night.' : ''); $('.cover-note').hidden = !(day >= 4); }; f.date.oninput = chk;
   f.onsubmit = async e => { e.preventDefault(); const o = $('.form-msg'), b = $('[type=submit]', f); b.disabled = true; o.textContent = 'Sending…';
     try { const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)) }); if (!r.ok) throw 0; o.textContent = 'Request received. Your table is confirmed once we reply.'; b.hidden = true; } catch { o.innerHTML = 'That did not go through. Call us at <a href="tel:+15022493070">(502) 249-3070</a>.'; b.disabled = false; } };
 }
