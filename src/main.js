@@ -23,7 +23,7 @@ $$('a', drawer).forEach(a => a.addEventListener('click', () => setMenu(false)));
   const pick = () => innerWidth / innerHeight < 1 ? 'tall' : 'wide';
   const load = () => { // keyframes first, then fill the gaps so scrubbing works early
     set = pick(); imgs = Array(N); const mine = set, order = []; for (let st = 16; st >= 1; st >>= 1) for (let i = 0; i < N; i += st) if (!order.includes(i)) order.push(i);
-    let k = 0; const next = () => { if (k >= order.length || mine !== set) return; const i = order[k++], im = new Image(); im.onload = () => { if (mine === set) { imgs[i] = im; go(); } next(); }; im.onerror = next; im.src = `film/${mine}${String(i).padStart(2, '0')}.webp`; }; for (let c = 0; c < 6; c++) next();
+    let k = 0; const next = () => { if (k >= order.length || mine !== set) return; const i = order[k++], im = new Image(); im.onload = () => { if (mine === set) { imgs[i] = im; go(); } next(); }; im.onerror = next; im.src = `film/${mine}${String(i).padStart(2, '0')}.webp?v=${N}`; }; for (let c = 0; c < 6; c++) next();
   };
   const near = i => { for (let d = 0; d < N; d++) { if (imgs[i - d]) return i - d; if (imgs[i + d]) return i + d; } return -1; };
   const draw = () => {
@@ -39,7 +39,7 @@ $$('a', drawer).forEach(a => a.addEventListener('click', () => setMenu(false)));
     if (shown !== p) go();
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
-  const calc = () => { const m = sec.offsetHeight - innerHeight; p = Math.max(0, Math.min(1, scrollY / m)); stops.forEach((s, i) => s.classList.toggle('on', Math.abs(p * (stops.length - 1) - i) < .4)); head.classList.toggle('solid', scrollY > m - 60); dock.classList.toggle('show', scrollY > innerHeight * .6); go(); };
+  const calc = () => { const m = sec.offsetHeight - innerHeight; p = Math.max(0, Math.min(1, scrollY / m)); stops.forEach((s, i) => s.classList.toggle('on', Math.abs(p * (stops.length - 1) - i) < .4)); head.classList.toggle('solid', scrollY > m + innerHeight - 100); dock.classList.toggle('show', scrollY > innerHeight * .6); go(); };
   addEventListener('scroll', calc, { passive: true }); addEventListener('resize', () => { if (pick() !== set) load(); calc(); }); load(); calc();
 }
 
