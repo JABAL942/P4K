@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Midnight Hookah Lounge</title>
+<meta name="claude:search" content="Website for Midnight Hookah Lounge on South Limestone in Lexington, Kentucky. Opens on a cinematic golden lattice moon over black water that the visitor scrolls through into the lounge, then a clock dial of the night, a flavor mixer with live smoke, the menu, events and a table request. Midnight lapis and gold.">
+<meta name="description" content="Hookah, coffee and late-night DJs at 287 South Limestone, Lexington, near the University of Kentucky. Open until 4 AM Friday and Saturday.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#03040a">
+<meta property="og:title" content="Midnight Hookah Lounge, Lexington KY">
+<meta property="og:description" content="Hookah, coffee and late-night DJs. Open until 4 AM Friday and Saturday.">
+<meta property="og:image" content="img/share.jpg">
+<link rel="icon" href="img/moon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/italiana.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BarOrPub","name":"Midnight Hookah Lounge","alternateName":"Midnight Lounge & Cafe","telephone":"+1-502-249-3070","url":"https://midnighthookahlex.com","address":{"@type":"PostalAddress","streetAddress":"287 South Limestone","addressLocality":"Lexington","addressRegion":"KY","postalCode":"40508","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":38.0436396,"longitude":-84.501289},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":"Monday","opens":"16:00","closes":"01:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"16:00","closes":"02:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"16:00","closes":"04:00"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="veil" aria-hidden="true"><svg viewBox="-60 -60 120 120"><circle r="46"/><path id="phase"/></svg></div>
+<canvas id="smoke" aria-hidden="true"></canvas>
+
+<header>
+  <a class="logo" href="#main"><img src="img/logo.webp" alt="Midnight Hookah Lounge" width="657" height="289"></a>
+  <nav id="nav" aria-label="Main"><a href="#night">The night</a><a href="#flavors">Flavors</a><a href="#menu">Menu</a><a href="#events">Events</a><a href="#parties">Parties</a><a href="#visit">Visit</a></nav>
+  <a class="btn" href="#book">Reserve</a>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+</header>
+
+<main id="main">
+<section class="hero" aria-label="Welcome">
+  <div class="stage">
+    <canvas id="film" aria-hidden="true"></canvas>
+    <h1>Midnight</h1>
+    <canvas id="matte" aria-hidden="true"></canvas>
+    <div class="inside"><video muted loop playsinline preload="none" poster="img/inside.jpg" data-src="img/inside.mp4" aria-label="Inside the lounge"></video></div>
+    <div class="beat b0"><p>Hookah, coffee and DJs<br>on South Limestone, Lexington</p><p class="status">Open from 4 PM</p></div>
+    <div class="beat b1"><h2>Coals on<br>from four</h2><p>Fifteen flavors to choose from. On Fridays and Saturdays the coals burn until 4 AM.</p></div>
+    <div class="beat b2"><h2>Come inside</h2><p>Long leather benches, a marbled floor and the game on the screens.</p><a class="btn" href="#book">Reserve a table</a></div>
+  </div>
+</section>
+
+<section class="night" id="night">
+  <div class="dial" id="dial">
+    <div class="port"></div>
+    <svg viewBox="-310 -310 620 620" aria-hidden="true"><g id="ticks"></g><path id="arc"/><g id="hand"><circle r="21" fill="#03040a"/><path d="M8,-15A17,17 0 1 0 8,15A15.3,15.3 0 1 1 8,-15Z"/></g></svg>
+    <input id="hour" type="range" min="16" max="28" step=".5" value="24" aria-label="Time of night">
+  </div>
+  <div class="tell">
+    <h2>Turn the night</h2>
+    <p class="big" id="when" aria-live="polite">12 AM</p>
+    <p class="say" id="say">The room at its loudest.</p>
+    <ul class="week" id="week" aria-label="Nights open at this hour"></ul>
+  </div>
+</section>
+
+<section class="flavors" id="flavors">
+  <h2>Mix your smoke</h2>
+  <p class="lead">Choose up to three flavors and watch them burn.</p>
+  <div class="names" id="names" role="group" aria-label="Flavors"></div>
+  <div class="mix"><p id="mixname" aria-live="polite"></p><a class="btn" id="mixgo" href="#book">Reserve with this mix</a><button class="link" id="mixclear" type="button">Start over</button></div>
+</section>
+
+<section class="menu" id="menu">
+  <div class="mhead"><h2 id="mtitle">The menu</h2><p class="hk"><span>Hookah</span><b>$23.99</b></p></div>
+  <div class="plates">
+    <figure><img src="img/mojito.webp" alt="Blue mojito in the bar light" loading="lazy" width="800" height="1022"><figcaption>Mojito</figcaption></figure>
+    <figure><img src="img/wings.webp" alt="Fried wings with ranch on checkered paper" loading="lazy" width="800" height="800"><figcaption>Wings</figcaption></figure>
+    <figure><img src="img/coffee.webp" alt="A steaming cup of Mahmood coffee" loading="lazy" width="800" height="1022"><figcaption>Coffee</figcaption></figure>
+  </div>
+  <div class="lists">
+    <div><h3>Food</h3><dl><dt>Wings, 6 pc</dt><dd>$9.99</dd><dt>Fries</dt><dd>$4.99</dd><dt>Hot Dog</dt><dd>$4.99</dd></dl></div>
+    <div><h3>Hot</h3><dl><dt>Coffee</dt><dd>$3.99</dd><dt>Hot Tea</dt><dd>$3.99</dd><dt>Nescafé</dt><dd>$3.99</dd></dl></div>
+    <div><h3>Cold</h3><dl><dt>Mojito</dt><dd>$6.99</dd><dt>Red Bull</dt><dd>$4.99</dd><dt>Alani</dt><dd>$4.99</dd><dt>Sodas</dt><dd>$2.75</dd><dt>Water</dt><dd>$1.50</dd></dl></div>
+    <div><h3>Cover</h3><dl><dt>Thursday</dt><dd>$10</dd><dt>Friday, Saturday</dt><dd>$10</dd><dt>After 2 AM</dt><dd>$20</dd></dl></div>
+  </div>
+  <p class="fine">Hot coals can cause burns. Please ask staff for assistance. Keep personal belongings with you. We are not responsible for unattended items, except as required by law.</p>
+</section>
+
+<section class="events" id="events">
+  <h2>Nights to dress up for</h2>
+  <ol id="evs"></ol>
+</section>
+
+<section class="parties" id="parties">
+  <img src="img/patio.webp" alt="The covered patio at night, with string lights, sofas and the neon open sign" loading="lazy" width="1500" height="999">
+  <div class="two">
+    <div><h2>Take the whole lounge</h2><p>Birthdays, corporate nights or everyone you know, with hookah, drinks and music.</p><a class="btn" href="#book" data-occ="Private party">Plan a party</a></div>
+    <div><h2>Or have it come to you</h2><p>We cater hookah, drinks and a comfortable setup to your place, for an event of any size.</p><a class="btn line" href="#book" data-occ="Catering">Ask about catering</a></div>
+  </div>
+</section>
+
+<section class="words" aria-label="Google reviews">
+  <blockquote><p>The hookah was smooth, fresh, and lasted a long time without tasting burnt. Huge flavor selection, chill atmosphere, great music, and the staff treated everyone with respect.</p><cite>Naro K, on Google</cite></blockquote>
+  <blockquote><p>Had a real good time soon as i walked in i was treated like family.</p><cite>Hermon W, on Google</cite></blockquote>
+  <blockquote><p>Lowkey. The Best R&amp;b/Rap music on the weekends.</p><cite>Iris S, on Google</cite></blockquote>
+</section>
+
+<section class="book" id="book">
+  <div class="left">
+    <h2>Your invitation</h2>
+    <p>Fill it in and send it. Your table is confirmed once we reply.</p>
+    <div class="tilt"><div class="card" id="card">
+      <svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M8,-15A17,17 0 1 0 8,15A15.3,15.3 0 1 1 8,-15Z"/><path d="M9,-9Q9.6,-1.6 14,0Q9.600,1.600 9,9Q8.400,1.600 4,0Q8.400,-1.600 9,-9Z"/></svg>
+      <p class="cn" id="c-name">Your name</p><p id="c-what">Table for 4</p><p class="cd" id="c-when">Pick a night</p><p id="c-mix"></p><p class="ca">287 South Limestone, Lexington</p>
+    </div></div>
+  </div>
+  <form name="booking" method="POST" data-netlify="true" netlify-honeypot="website">
+    <input type="hidden" name="form-name" value="booking"><input type="hidden" name="flavors" id="f-mix">
+    <label class="hp">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <label>Name<input id="f-name" name="name" autocomplete="name" maxlength="60" required></label>
+    <label>Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel" required></label>
+    <label>Date<input id="f-date" name="date" type="date" required></label>
+    <label>Time<select id="f-time" name="time"></select></label>
+    <label>Guests<input id="f-guests" name="guests" type="number" inputmode="numeric" min="1" max="80" value="4" required></label>
+    <label>Occasion<select id="f-occ" name="occasion"><option>Table</option><option>Birthday</option><option>Event night</option><option>Private party</option><option>Catering</option></select></label>
+    <label class="w">Anything we should know?<textarea id="f-note" name="notes" rows="2"></textarea></label>
+    <p class="w cover" id="cover" hidden></p>
+    <button class="btn w" type="submit">Send request</button>
+    <p class="w msg" id="msg" role="status"></p>
+  </form>
+</section>
+</main>
+
+<footer id="visit">
+  <div class="cols">
+    <div><h2>287 South Limestone</h2><p>Lexington, KY 40508<br>Steps from the University of Kentucky</p><p class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Midnight+Lounge+%26+Cafe+287+South+Limestone+Lexington+KY" target="_blank" rel="noopener">Get directions</a><a class="btn line" href="tel:+15022493070">(502) 249-3070</a></p></div>
+    <table class="hours"><tbody id="hours"></tbody></table>
+    <img src="img/window.webp" alt="The gold Midnight moon painted on the front window" loading="lazy" width="926" height="617">
+  </div>
+  <p class="word" aria-hidden="true">Midnight</p>
+  <p class="end"><span>Midnight Hookah Lounge</span><a href="https://www.facebook.com/61592677119146" target="_blank" rel="noopener">Facebook</a><a href="#main">Back to the moon</a></p>
+</footer>
+<script src="js/smoke.js"></script>
+<script src="js/site.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('form input[id^=f-],form textarea,form select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;if(e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))}})})</script>
+</body>
+</html>
