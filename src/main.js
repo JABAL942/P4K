@@ -37,7 +37,7 @@ $$('a', drawer).forEach(a => a.addEventListener('click', () => setMenu(false)));
 }
 
 // ---- flavor mixer: up to three flavors colour the smoke, then travel into the booking
-const FL = { 'Double Apple': '#d0182c', Mint: '#19c79a', Watermelon: '#ff4568', 'Blue Mist': '#2f7bff', Peach: '#ff9566', Lemon: '#ffd93b', Pineapple: '#ffb81f', Orange: '#ff7a12', Strawberry: '#ff2346', Coconut: '#e9dccb', Pomegranate: '#b3093f', Grape: '#7a2be0' };
+const FL = { 'Cane Mint': '#1fd0a4', 'Double Apple': '#d0182c', 'Love 66': '#ff5a7a', 'Grape Mint': '#7a2be0', 'Blue Mist': '#2f7bff', 'Watermelon Mint': '#ff4568', 'Lemon Mint': '#d8e63a', 'Lady Killer': '#e0359a', Peach: '#ff9566', Blueberry: '#4a55f0', Mango: '#ffa31f', Strawberry: '#ff2346', Pineapple: '#ffcf2e', 'Pink Lemonade': '#ff7fb0', 'White Gummi Bear': '#efe3cf' };
 const picks = []; {
   const box = $('.chips'), sm = smoke($('#mix'), still), name = $('.mix-name'), btn = $('.mix-go'), clear = $('.mix-clear'); if (sm) { sm.x = .5; sm.y = .02; sm.k = .62; }
   box.innerHTML = Object.entries(FL).map(([n, c]) => `<button type="button" aria-pressed="false" style="--c:${c}">${n}</button>`).join('');
@@ -48,12 +48,8 @@ const picks = []; {
   };
   box.onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.textContent, i = picks.indexOf(n); i < 0 ? picks.push(n) : picks.splice(i, 1); show(); };
   clear.onclick = $('.flavor-x').onclick = () => { picks.length = 0; show(); };
-  if (sm) picks.push('Blue Mist', 'Grape'); show();
+  if (sm) picks.push('Blue Mist', 'Grape Mint'); show();
 }
-
-// ---- menu tabs
-const tabs = $$('[role=tab]'); const tab = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; });
-tabs.forEach((t, i) => { t.onclick = () => tab(t); t.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); tab(n); } }; });
 
 // ---- Lexington clock: open state, today's row, upcoming events
 const now = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value])), today = `${now.year}-${now.month}-${now.day}`;
