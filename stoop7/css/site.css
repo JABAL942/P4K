@@ -43,8 +43,8 @@ header .btn{min-height:44px;padding:0 20px;font-size:16px}
 .seat{position:absolute;left:var(--g);top:50%;width:min(38vw,560px);visibility:hidden}.seat .btn{margin-top:30px;min-height:58px;padding:0 34px;font-size:19px}
 .seat h2{font-size:clamp(48px,6.6vw,116px)}
 .rail{position:absolute;right:calc(var(--g)*.45);top:50%;translate:0 -50%;display:flex;flex-direction:column-reverse;visibility:hidden}
-.rail button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font:400 17px/1 Gloock,Georgia,serif;color:var(--bone);opacity:.62;transition:opacity .3s,font-size .3s,color .3s}
-.rail button.on{opacity:1;font-size:34px;color:var(--glow)}.rail button:focus-visible{outline:2px solid var(--bone)}
+.rail button{all:unset;cursor:pointer;width:44px;height:36px;display:grid;align-items:center;justify-items:end;font-size:0}.rail button::before{content:"";width:14px;height:2px;background:var(--bone);opacity:.6;transition:width .4s cubic-bezier(.2,.7,.2,1),background .3s,opacity .3s}
+.rail button.on::before{width:34px;height:3px;background:var(--glow);opacity:1}.rail button:focus-visible{outline:2px solid var(--bone)}
 
 .book{background:var(--glow);color:var(--ink);color-scheme:light;padding:clamp(80px,11vw,170px) var(--g)}
 .wrap{max-width:1320px;margin:auto}
@@ -88,7 +88,7 @@ footer{background:var(--ink);display:flex;flex-wrap:wrap;gap:8px 40px;padding:34
  .shade{background:linear-gradient(0deg,rgba(14,2,3,.95) 14%,rgba(14,2,3,.72) 34%,transparent 58%)}
  .intro{bottom:auto;top:calc(84px + env(safe-area-inset-top,0px))}.cue{right:0;left:0;text-align:center;bottom:max(9vh,64px)}
  .steps li,.seat{top:auto;bottom:max(11vh,78px);width:auto;right:calc(var(--g) + 34px)}.steps h2{font-size:clamp(42px,12vw,76px)}.steps .p{margin-top:12px}.steps .t{margin-top:8px}.steps a{margin-top:8px}.seat{right:var(--g)}.seat h2{font-size:clamp(48px,14vw,90px)}.seat .btn{margin-top:20px;width:100%}
- .rail{right:2px;top:auto;bottom:max(11vh,78px);translate:none}.rail button{height:36px;width:44px}
+ .rail{right:16px;top:auto;bottom:max(11vh,78px);translate:none}.rail button{height:32px}
  .book .wrap,.word{grid-template-columns:minmax(0,1fr)}.lead{position:static}
  dl{grid-template-columns:minmax(0,1fr);gap:4px}dl div{display:flex;justify-content:space-between;align-items:baseline;max-width:380px}
  footer a{margin-left:0}

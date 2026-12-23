@@ -66,7 +66,7 @@ let raf=0,prev=0;
 const frame=n=>{raf=0;const dt=Math.min(.05,prev?(n-prev)/1e3:.016);prev=n;cur=calm||Math.abs(want-cur)<2e-5?want:cur+(want-cur)*(1-Math.exp(-dt*6));if(S1.S)draw();if(cur!=want)tick();else prev=0};
 const tick=()=>{if(alive)raf||=requestAnimationFrame(frame)};
 /* rest on a whole frame, so a paused film is always sharp */
-const snap=p=>{if(!S1.S)return p;if(p<FA){const n=S1.S.n-1;return Math.round(p/SN*n)/n*SN}if(p>FB&&S2.S){const n=S2.S.n-1,c=clamp((p-FA)/(1-FA)/.94);return c>=1?p:FA+Math.round(c*n)/n*(1-FA)*.94}return p};
+const snap=p=>{if(!S1.S)return p;if(p<FA){const n=S1.S.n-1;return Math.round(p/SN*n)/n*SN}if(p>FA&&S2.S){const n=S2.S.n-1,c=clamp((p-FA)/(1-FA)/.94);return c>=1?p:FA+Math.round(c*n)/n*(1-FA)*.94}return p};
 const span=()=>film.offsetHeight-innerHeight;
 const scroll=()=>{const r=span();want=snap(clamp(scrollY/r));const a=scrollY<r+innerHeight;if(a!=alive){alive=a;if(a)prev=0}head.classList.toggle('on',scrollY>r+innerHeight*.6);if(scrollY>innerHeight*.15)S2.load(shape());tick()};
 addEventListener('scroll',scroll,{passive:true});
