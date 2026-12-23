@@ -129,7 +129,6 @@ if(window.Smoke){const fv=$('#flavors'),PALE=[.80,.84,1],mouse={x:0,y:0,t:0};let
  requestAnimationFrame(dir)}
 
 /* ---------- menu, events ---------- */
-const md=today.slice(5);if(md>='12-01'&&md<='12-26')$('#mtitle').textContent='Christmas menu';
 const EV=[['2026-12-25','Christmas'],['2026-12-31',"New Year's Eve"],['2027-01-18','Martin Luther King Day'],['2027-02-09','Mardi Gras'],['2027-02-14',"Valentine's Day"],['2027-03-08',"International Women's Day"],['2027-03-17',"St. Patrick's Day"]].filter(e=>e[0]>=today).slice(0,4);
 const fmt=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en-US',o);
 $('#evs').innerHTML=EV.map(([d,n])=>`<li><a href="#book" data-occ="Event night" data-on="${d}"><time datetime="${d}">${fmt(d,{weekday:'short',month:'short',day:'numeric'})}</time><b>${n}</b><span>Reserve</span></a></li>`).join('');if(!EV.length)$('#events').hidden=true;
