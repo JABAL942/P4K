@@ -75,6 +75,15 @@ addEventListener('resize',size);
 addEventListener('load',()=>setTimeout(()=>S2.load(shape()),2500));size();
 btns.forEach((b,i)=>b.onclick=()=>scrollTo({top:span()*(i<6?scr(stop(i)):1),behavior:calm?'auto':'smooth'}));
 
+/* ---------- Sam: each photo is cut away along the scissors' line ---------- */
+{const box=$('.sam'),im=$$('.shots img'),n=im.length;let want=0,cur=-1,raf=0,prev=0;
+ const paint=()=>{const W=innerWidth,H=$('.shots').clientHeight,q=Math.max(0,cur)*(n-1),sl=W*.1;im.forEach((e,i)=>{const t=clamp((q-i+1-.30)/.55),k=t*t*(3-2*t),y=H+sl-(H+2*sl)*k; // the next photo rises behind a slanted edge
+   if(i){e.style.visibility=k?'visible':'hidden';e.style.clipPath=k<1?`polygon(0 ${y-sl*.5}px,100% ${y+sl*.5}px,100% 200%,0 200%)`:'none'}
+   e.style.transform=`scale(${(1.16-.13*clamp((q-i+1)/2)).toFixed(4)})`})};
+ const step=t=>{raf=0;const dt=Math.min(.05,prev?(t-prev)/1e3:.016);prev=t;cur=calm||cur<0||Math.abs(want-cur)<1e-4?want:cur+(want-cur)*(1-Math.exp(-dt*6));paint();if(cur!=want)raf=requestAnimationFrame(step);else prev=0};
+ const go=()=>{const r=box.getBoundingClientRect();if(r.top<innerHeight*2)im.forEach(e=>e.loading='eager');if(r.top>innerHeight*1.2||r.bottom<-50)return;want=clamp(-r.top/(r.height-innerHeight));raf||=requestAnimationFrame(step)};
+ addEventListener('scroll',go,{passive:true});addEventListener('resize',go);paint();go()}
+
 /* ---------- booking ---------- */
 const lex=()=>{const o=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date).map(p=>[p.type,+p.value]));return{d:new Date(Date.UTC(o.year,o.month-1,o.day)),h:o.hour+o.minute/60}};
 const clock=h=>`${(Math.floor(h)+11)%12+1}${h%1?':30':''} ${h<12?'am':'pm'}`;
