@@ -3,7 +3,7 @@ from mathutils import Vector
 A=dict(x.split('=',1) for x in sys.argv[1:]);g=lambda k,d:type(d)(A.get(k,d))
 W,H,SPP=g('w',800),g('h',450),g('spp',24);tall=A.get('mode')=='tall'
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.samples=SPP;S.cycles.use_denoising=True;S.cycles.max_bounces=8;S.cycles.caustics_reflective=False;S.cycles.caustics_refractive=False;S.cycles.sample_clamp_indirect=4
-S.render.threads_mode='FIXED';S.render.threads=g('t',2);S.render.resolution_x=W;S.render.resolution_y=H;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=g('ev',.2)
+S.render.threads_mode='FIXED';S.render.threads=g('t',2);S.render.resolution_x=W;S.render.resolution_y=H;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=g('ev',.2)+.15
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.010,.003,.003,1);w.node_tree.nodes['Background'].inputs[1].default_value=1
 def mat(n,c,r=.4,m=0,tr=0,em=0,coat=0,ior=1.5):
     M=bpy.data.materials.new(n);M.use_nodes=True;b=M.node_tree.nodes['Principled BSDF'];i=b.inputs
@@ -49,7 +49,7 @@ for i in range(7):
     y0=i*TR;zt=(i+1)*RZ;box(0,(y0+7*TR+3.4)/2,zt-RZ/2,SW,7*TR+3.4-y0,RZ,stone,.012)
     box(0,y0-.030,zt-.032,SW+.05,.13,.064,stone,.024,sg=6)       # nosing
     box(0,y0-.012,zt-.074,SW-.02,.018,.008,glow,0)               # light line tucked under each nosing
-    text(str(i+1),0,y0-.006,zt-.222,.27,num)
+    None
 YT=7*TR;ZT=7*RZ
 # floor and wall with an arched doorway
 floor=mat('fl',(.012,.003,.0035),.07,coat=1);box(0,-6,-.05,60,20,.1,floor,0)
@@ -196,7 +196,9 @@ def key(i,s=1):
     y=(i-1)*TR;z=i*RZ;return (.06+.12*s,y-1.50,z+.66),((-.13,y+.17,z-.03) if not tall else (.17,y+.16,z-.30)),(36 if not tall else 34),(Vector((.30,y+.24,z+.03)))
 K=[(0,(0,-4.9,.85) if not tall else (0,-7.4,1.15),(0,6.6,3.0) if not tall else (0,6.6,2.3),34 if not tall else 36,Vector((0,YT+1,ZT)))]
 for i in range(1,7):a=key(i,1 if i%2 else -1);K.append((.10+.115*(i-1),)+a)
-K+=[(.80,(-.75,YT-2.35,ZT+.95) if not tall else (-.6,YT-3.0,ZT+1.1),(-.62,YT+1.15,ZT+.86) if not tall else (0,YT+1.15,ZT+.55),36,Vector((0,YT+1.1,ZT+.8))),(.91,(-.80,YT-.2,ZT+1.45),(-.15,YT+3,ZT+1.6),32,Vector((0,YT+1.4,ZT+1))),(1,(-.35,YT+2.1,ZT+1.75),(-.1,YT+3.5,ZT+1.9),30,Vector((0,YT+3,ZT+1)))]
+K+=[(.77,(-.95,YT-2.9,ZT+1.12) if not tall else (-.6,YT-4.3,ZT+1.35),(-.62,YT+1.15,ZT+.86) if not tall else (0,YT+1.15,ZT+.45),36,Vector((0,YT+1.0,ZT+.8))),(1,(-.55,YT-2.35,ZT+.98) if not tall else (-.25,YT-3.1,ZT+1.15),(-.70,YT+1.15,ZT+.80) if not tall else (0,YT+1.15,ZT+.42),36,Vector((0,YT+.9,ZT+.8)))]
+def swing(p):   # the chair turns to face you
+    x=max(0,min(1,(p-.72)/.24));return math.radians(-20+184*(1-x*x*x*(x*(6*x-15)+10)))
 def at(p):
     k=max(j for j in range(len(K)) if K[j][0]<=p+1e-9);k=min(k,len(K)-2);a,b=K[k],K[k+1];t=(p-a[0])/(b[0]-a[0])
     def v(j):
@@ -217,6 +219,6 @@ N=g('n',2)
 for f in eval(A.get('f','[0]')):
     fn=os.path.abspath(f"{A['out']}/{A.get('mode','wide')}{f:03d}.png")
     if os.path.exists(fn):continue
-    q=at(f/(N-1));cam=Vector(q[:3]);tg=Vector(q[3:6]);foc=Vector(q[7:10]);o.location=cam;o.rotation_euler=(tg-cam).to_track_quat('-Z','Y').to_euler();c.lens=q[6];c.dof.focus_distance=max(.4,(cam-foc).length);c.dof.aperture_fstop=5.6
+    q=at(f/(N-1));ch.rotation_euler.z=swing(f/(N-1));cam=Vector(q[:3]);tg=Vector(q[3:6]);foc=Vector(q[7:10]);o.location=cam;o.rotation_euler=(tg-cam).to_track_quat('-Z','Y').to_euler();c.lens=q[6];c.dof.focus_distance=max(.4,(cam-foc).length);c.dof.aperture_fstop=5.6
     m=Vector((foc.x,foc.y,foc.z));ko.location=m+Vector((-.75,.15,1.5));ko.rotation_euler=(m-ko.location).to_track_quat('-Z','Y').to_euler();r2o.location=m+Vector((1.3,.2,.7));r2o.rotation_euler=(m-r2o.location).to_track_quat('-Z','Y').to_euler()
     S.render.filepath=fn;bpy.ops.render.render(write_still=True);print('F',f,flush=True)
