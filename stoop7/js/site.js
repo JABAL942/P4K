@@ -72,7 +72,7 @@ const scroll=()=>{const r=span();want=snap(clamp(scrollY/r));const a=scrollY<r+i
 addEventListener('scroll',scroll,{passive:true});
 const size=()=>{const k=shape();if(k!=S1.k){S1.load(k);mattes()}if(S2.k&&S2.k!=k)S2.load(k);$('#climb').style.top=span()*scr(stop(0))+'px';scroll();tick()};
 addEventListener('resize',size);
-addEventListener('load',()=>setTimeout(()=>S2.load(shape()),2500));size();
+addEventListener('load',()=>{setTimeout(()=>S2.load(shape()),2500);setTimeout(()=>$$('.shots img').forEach(e=>e.loading='eager'),1200)});size();
 btns.forEach((b,i)=>b.onclick=()=>scrollTo({top:span()*(i<6?scr(stop(i)):1),behavior:calm?'auto':'smooth'}));
 
 /* ---------- Sam: each photo is cut away along the scissors' line ---------- */
