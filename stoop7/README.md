@@ -11,4 +11,6 @@ Collected December 2026 from public listings; confirm with the shop before launc
 - Barbers named in listings: Sam Farroukh, Rid Alija (Squire); Tyler, Sam, Colin (Wheree); Aladdin (a review).
 - No website, logo or usable shop photos found.
 
+Opening (owner request): scissors cut a single hair, driven by scroll, very smooth; the hair then falls to the first step. Source: `tools/snip.py` (`p=0..1`).
+
 Render: `python tools/stoop.py w=1280 h=720 spp=14 font=tools/num.ttf out=x.png` (bpy 5.1.2).
