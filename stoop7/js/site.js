@@ -37,7 +37,7 @@ const fit=(c,S)=>{const W=c.clientWidth,H=c.clientHeight,s=Math.max(W/S.w,H/S.h)
 /* ---------- timeline: 0–SN the snip, then the climb ---------- */
 const SN=.25,FA=.245,FB=.275,film=$('.film'),head=$('header');
 const cs=$('#snip'),cm=$('#matte'),cc=$('#stairs'),xs=cs.getContext('2d',{alpha:false}),xm=cm.getContext('2d'),xc=cc.getContext('2d',{alpha:false});
-const ha=$('#ha'),hb=$('#hb'),intro=$('.intro'),cue=$('.cue'),line=$('.line'),shade=$('.shade'),seat=$('.seat'),rail=$('#rail'),lis=$$('#steps li'),btns=$$('#rail button'),veil=$('.veil');
+const ha=$('#ha'),hb=$('#hb'),intro=$('.intro'),cue=$('.cue'),line=$('.line'),shade=$('.shade'),topo=$('.top'),seat=$('.seat'),rail=$('#rail'),lis=$$('#steps li'),btns=$$('#rail button'),veil=$('.veil');
 /* the blades' closing line, in fractions of the frame, at the instant of the cut */
 const CUT={wide:[1.1874,.5593,.2112,.4636],tall:[1.754,.5218,-.0017,.4608]},CP=.495;
 const stop=i=>.10+.115*i;                             // where the camera reaches step i in the climb film
@@ -60,10 +60,10 @@ const draw=()=>{const P=cur,s=clamp(P/SN),mix=ramp(FA-.02,FB,P),c=clamp((P-FA)/(
   else{ha.style.clipPath='none';ha.style.transform='none';ha.style.opacity=1;hb.style.visibility='hidden'}}
  show(cc,mix);show(cm,1-mix);
  if(mix>0&&S2.S){const S=S2.S,{W,d,w,h,x,y}=fit(cc,S);if(W){const f=c*(S.n-1);S2.seek(f);xc.setTransform(d,0,0,d,0,0);xc.imageSmoothingQuality='high';S2.paint(xc,f,x,y,w,h)}}
- show(intro,1-ramp(.015,.05,P));show(cue,1-ramp(.008,.03,P));show(line,ramp(.262,.278,P)*(1-ramp(.292,.312,P)));
- let any=0;lis.forEach((e,i)=>{const t=(c-stop(i))/.115,o=ramp(-.44,-.20,t)*(1-ramp(.26,.48,t));any=Math.max(any,o);show(e,o);if(o)e.style.transform=`translate3d(0,calc(${tall()?'0%':'-50%'} + ${(-t*9).toFixed(2)}vh),0)`});
+ show(intro,1-ramp(.015,.05,P));show(cue,1-ramp(.008,.03,P));show(line,ramp(.250,.264,P)*(1-ramp(.276,.290,P)));
+ let any=0;lis.forEach((e,i)=>{const t=(c-stop(i))/.115,o=ramp(i?-.44:-.28,i?-.20:-.06,t)*(1-ramp(.26,.48,t));any=Math.max(any,o);show(e,o);if(o)e.style.transform=`translate3d(0,calc(${tall()?'0%':'-50%'} + ${(-t*9).toFixed(2)}vh),0)`});
  const st=ramp(.93,.985,c);show(seat,st);if(!tall())seat.style.transform='translateY(-50%)';else seat.style.transform='none';shade.style.opacity=Math.max(any,st*.0+(tall()?st:st*.55));
- show(rail,ramp(.04,.09,c));const k=c<stop(5)+.06?clamp(Math.round((c-.10)/.115),0,5):6;btns.forEach((b,i)=>b.classList.toggle('on',i==k))};
+ show(rail,ramp(.04,.09,c)*(1-ramp(.75,.80,c)));topo.style.opacity=mix;const k=c<stop(5)+.06?clamp(Math.round((c-.10)/.115),0,5):6;btns.forEach((b,i)=>b.classList.toggle('on',i==k))};
 const tall=()=>S1.k=='tall';
 let raf=0,prev=0;
 const frame=n=>{raf=0;const dt=Math.min(.05,prev?(n-prev)/1e3:.016);prev=n;cur=calm||Math.abs(want-cur)<2e-5?want:cur+(want-cur)*(1-Math.exp(-dt*6));if(S1.S)draw();if(cur!=want)tick();else prev=0};
@@ -85,9 +85,9 @@ const radio=(name,val,html,on)=>`<label><input type="radio" name="${name}" value
 const now=lex(),form=$('#form'),val=n=>form.elements[n]?.value||'';
 $('#oService').innerHTML=BOOK.map((s,i)=>radio('service',`${s[0]} ${s[1]}`,`${s[0]}<b>${s[1]}</b>`,!i)).join('');
 $('#oBarber').innerHTML=['First free',...CREW].map((n,i)=>radio('barber',n,n,!i)).join('');
-const opts=[];for(let i=0;opts.length<8;i++){const d=new Date(+now.d+i*864e5),w=d.getUTCDay(),h=HOURS[w];if(!h||(!i&&now.h>h[1]-1.5))continue;opts.push({w,i,l:`${DAYS[w]}, ${d.toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric'})}`,n:d.getUTCDate()})}
+const opts=[];for(let i=0;opts.length<8;i++){const d=new Date(+now.d+i*864e5),w=d.getUTCDay(),h=HOURS[w];if(!h||(!i&&now.h>h[1]-1.6))continue;opts.push({w,i,l:`${DAYS[w]}, ${d.toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric'})}`,n:d.getUTCDate()})}
 $('#oDay').innerHTML=opts.map((o,i)=>radio('day',o.l,`${o.i?DAYS[o.w].slice(0,3):'Today'}<b>${o.n}</b>`,!i)).join('');
-const times=()=>{const o=opts.find(o=>o.l==val('day')),[a,b]=HOURS[o.w],was=val('time');let h=o.i?a:Math.max(a,Math.ceil((now.h+.5)*2)/2);const t=[];for(;h<b-.4;h+=.5)t.push(clock(h));$('#oTime').innerHTML=t.map((x,i)=>radio('time',x,x,t.includes(was)?x==was:!i)).join('')};
+const times=()=>{const o=opts.find(o=>o.l==val('day')),[a,b]=HOURS[o.w],was=val('time');let h=o.i?a:Math.max(a,Math.ceil((now.h+.5)*2)/2);const t=[];for(;h<=b-1;h+=.5)t.push(clock(h));$('#oTime').innerHTML=t.map((x,i)=>radio('time',x,x,t.includes(was)?x==was:!i)).join('')};
 const sum=()=>{$('#sum').textContent=`${val('service').replace(/ \$.*/,'')}, ${val('day').replace(/,.*/,'')} at ${val('time')}${val('barber')=='First free'?'':' with '+val('barber')}`};
 times();sum();
 form.addEventListener('change',e=>{if(e.target.name=='day')times();sum()});
