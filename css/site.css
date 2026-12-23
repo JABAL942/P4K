@@ -165,4 +165,6 @@ table{border-collapse:collapse;width:100%}td{padding:7px 0}td:last-child{text-al
 .hot b{display:block;margin-top:8px;font-weight:400;font-size:.6em;color:#f0c690}
 @media(max-width:800px){.hot{display:flex;height:auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.hot::-webkit-scrollbar{display:none}.hot figure{flex:0 0 84vw;height:112vw;scroll-snap-align:center}.hot{min-height:0}.hot figcaption{bottom:26px;font-size:34px}}
 .flight .beat h2{text-shadow:0 0 34px #02030a,0 0 12px #02030acc}
-.flight .f0:before,.flight .f1:before{content:"";position:absolute;z-index:-1;inset:-22vh -14vw;background:radial-gradient(closest-side,#02030abf,transparent)}
+.flight .beat{isolation:isolate}
+.flight .beat:before{content:"";position:absolute;z-index:-1;inset:-20vh calc(var(--pad)*-1);background:radial-gradient(max(38vw,300px) 30vh at 22% 50%,#02030acc,transparent)}
+.flight .f1:before{background:radial-gradient(max(38vw,300px) 30vh at 78% 50%,#02030acc,transparent)}
