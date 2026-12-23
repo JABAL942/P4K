@@ -88,7 +88,7 @@ lathe([(0,-.092),(.06,-.092),(.07,-.08),(.07,-.05),(0,-.05)],gold,par=rig)
 def area(loc,tg,sx,sy,c,p_):
     l=bpy.data.lights.new('a','AREA');l.shape='RECTANGLE';l.size=sx;l.size_y=sy;l.color=c;l.energy=p_;o=bpy.data.objects.new('a',l);S.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(tg)-Vector(loc)).to_track_quat('-Z','Y').to_euler();o.visible_camera=False;return o
 back=mat('back',(.030,.002,.003),.75);bk_=box(0,0,-7,40,24,.1,back,0)
-l=bpy.data.lights.new('s','SPOT');l.energy=1500;l.color=(1,.16,.08);l.spot_size=1.3;l.spot_blend=1;o=bpy.data.objects.new('s',l);S.collection.objects.link(o);o.location=(-.6,-.6,-2.2);o.rotation_euler=(Vector((-.6,.6,-7))-o.location).to_track_quat('-Z','Y').to_euler()
+l=bpy.data.lights.new('s','SPOT');l.energy=700;l.color=(1,.16,.08);l.spot_size=2.2;l.spot_blend=1;o=bpy.data.objects.new('s',l);S.collection.objects.link(o);o.location=(-.6,-.2,-4.6);o.rotation_euler=(Vector((-.6,.6,-7))-o.location).to_track_quat('-Z','Y').to_euler()
 
 
 import numpy as np
@@ -147,15 +147,15 @@ vc=np.clip((CY+(sx-PX)*0+RG.normal(0,.008,NS)-sy)/(tip-sy),0,1)[:,None]
 comb=bpy.data.objects.new('comb',None);S.collection.objects.link(comb);horn=mat('horn',(.10,.028,.010),.16,coat=.9);bump(horn,7,.1)
 box(0,.02,-.42,3.3,.17,.20,horn,.05,(0,0,0),comb)
 for k in range(66):box(-1.56+.048*k,.0,.12,.017 if k>24 else .012,.085,.95,horn,.005,(0,0,0),comb,2)
-area((-.6,4.2,2.6),(-.5,-.6,-.4),5.5,1.6,(1,.88,.76),260);area((-5.0,.6,-2.4),(-.6,-.8,-.5),1.4,4,(1,.42,.20),520);area((4.6,1.4,-2.6),(-.3,-.8,-.5),1.4,4,(.70,.82,1),420);area((-3.4,.4,4.4),(-.4,-.6,0),1.4,2.6,(1,.78,.58),120);area((1.8,-.2,6.8),(.6,.3,0),2.8,.5,(1,.95,.9),70)
+area((-.6,4.2,2.6),(-.5,-.6,-.4),5.5,1.6,(1,.88,.76),260);area((-5.0,.6,-2.4),(-.6,-.8,-.5),1.4,4,(1,.60,.38),330);area((4.6,1.4,-2.6),(-.3,-.8,-.5),1.4,4,(.78,.86,1),330);area((-3.4,.4,4.4),(-.4,-.6,0),1.4,2.6,(1,.84,.70),420);area((1.8,-.2,6.8),(.6,.3,0),2.8,.5,(1,.95,.9),70)
 c=bpy.data.cameras.new('c');CO=bpy.data.objects.new('c',c);S.collection.objects.link(CO);S.camera=CO;dyn=[]
-rk=RG.normal(0,1,(NS,4));lk=RG.random(130)[ck];held=(lk>.30)&(RG.random(NS)>.05);spin=.9*cj[:,0]+.5*rk[:,0]
+rk=RG.normal(0,1,(NS,4));lk=RG.random(130)[ck];held=lk>.17;spin=.30*cj[:,0]+.03*rk[:,0]
 def pose(p):
     for q in dyn:bpy.data.hair_curves.remove(q)
     dyn.clear()
     th=th_at(p);op=math.radians(9)*ss(.60,.78,p);A_.rotation_euler.z=th+op;B_.rotation_euler.z=-th-op
     rig.location=(PX+1.5*(1-ss(-.35,.16,p))+2.8*ss(.66,1.0,p),CY+.25*ss(.66,1,p),.10*0);rig.rotation_euler=(math.radians(-8),math.radians(4),math.pi)
-    up=ss(.60,.95,p);comb.location=(-.5-.5*up,.98+2.3*up,-.18-.3*up);comb.rotation_euler=(math.radians(-6-18*up),0,math.radians(1.5+7*up))
+    up=ss(.53,.90,p);comb.location=(-.5-.5*up,.98+2.3*up,-.18-.3*up);comb.rotation_euler=(math.radians(-6-18*up),0,math.radians(1.5+7*up))
     cut=p>=tc
     if (~cut).any():dyn.append(curves(sect(vv*np.ones((NS,1)))[~cut],.0042))
     if cut.any():
@@ -164,13 +164,13 @@ def pose(p):
         if hm_.any():
             R3=np.array(Matrix.Rotation(math.radians(5.5*up),3,'Z')@Matrix.Rotation(math.radians(-18*up),3,'X'));o0=np.array([-.5,.98,-.18]);H=(G[hm_]-o0)@R3.T+np.array(comb.location);dyn.append(curves(H,.0042,.8))
         if not cut.any():cut[np.argmin(tc)]=True
-        F=G[cut];ctr=F.mean(1,keepdims=True);t_=np.clip((p-np.maximum(tc[cut],.0)-.035-.05*np.abs(cj[cut,3])),0,1)[:,None]
-        R=F-ctr;a=(spin[cut][:,None]*3.6*t_+.35*np.sign(cj[cut,0:1])*np.minimum(1,t_*6));ca,sa=np.cos(a),np.sin(a);x=R[...,0]*ca-R[...,1]*sa;y=R[...,0]*sa+R[...,1]*ca;b_=1.6*cj[cut,1:2]*t_;z=R[...,2]+y*np.sin(b_);y=y*np.cos(b_)
-        bend=(np.linspace(-1,1,KS)[None]**2)*.35*np.minimum(1,4*t_)*np.sign(cj[cut,2:3]);x=x+bend*np.cos(a)*.5
-        dx=(.75*cj[cut,0:1]+.35*rk[cut,1:2])*t_+.10*np.sin(9*t_+cj[cut,2:3]*3)*np.minimum(1,t_*5);dz=.9*np.minimum(1,t_*5)+(1.2+.55*cj[cut,3:4]+.25*rk[cut,2:3])*t_*1.6;dy=-13.5*t_**1.75*(1+.13*cj[cut,3:4]+.05*rk[cut,3:4])
+        F=G[cut];ctr=F.mean(1,keepdims=True);t_=np.clip((p-np.maximum(tc[cut],.0)-.035-.045*np.abs(cj[cut,3])-.006*np.abs(rk[cut,3])),0,1)[:,None]
+        R=F-ctr;a=(spin[cut][:,None]*3.6*t_);ca,sa=np.cos(a),np.sin(a);x=R[...,0]*ca-R[...,1]*sa;y=R[...,0]*sa+R[...,1]*ca;b_=(.5+.5*cj[cut,1:2])*t_;z=R[...,2]+y*np.sin(b_);y=y*np.cos(b_)
+        bend=(np.linspace(-1,1,KS)[None]**2)*.16*np.minimum(1,4*t_)*cj[cut,2:3];x=x+bend*np.cos(a)*.5
+        dx=(.55*cj[cut,0:1]+.10*rk[cut,1:2])*t_+.10*np.sin(9*t_+cj[cut,2:3]*3)*np.minimum(1,t_*5);dz=.9*np.minimum(1,t_*5)+(1.2+.30*cj[cut,3:4]+.08*rk[cut,2:3])*t_*1.6;dy=-13.5*t_**1.75*(1+.12*cj[cut,3:4]+.03*rk[cut,3:4])
         dyn.append(curves(np.stack([x+ctr[...,0]+dx,y+ctr[...,1]+dy,z+ctr[...,2]+dz],-1),.0042,.8))
     z_=ss(-.1,.5,p);fz=ss(.54,1,p)
-    cam=Vector((-.1+.25*z_,.95-.25*z_-.2*fz,8.4-2.3*z_+2.6*fz));tg=Vector((.10-.35*z_,-.32+.30*z_-1.15*fz,-.2))
+    cam=Vector((.55-.40*z_,.3+.45*z_-.5*fz,14.2-5.6*z_+3.2*fz));tg=Vector((.45-.55*z_,-1.25+.95*z_-1.1*fz,-.2))
     if tall:cam=Vector((-.35,1.1-.3*z_-.2*fz,11.6-2.7*z_+2.0*fz));tg=Vector((-.15-.22*z_,-.75+.35*z_-.8*fz,-.2))
     CO.location=cam;Zc=(cam-tg).normalized();Xc=Vector((0,1,0)).cross(Zc).normalized();Yc=Zc.cross(Xc);CO.rotation_euler=Matrix((Xc,Yc,Zc)).transposed().to_euler();c.lens=50;c.dof.use_dof=True;c.dof.focus_distance=(cam-Vector((-.4,.4,0))).length;c.dof.aperture_fstop=2.4;c.sensor_fit='HORIZONTAL' if not tall else 'VERTICAL'
 N=g('n',2)
