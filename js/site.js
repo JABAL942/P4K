@@ -123,7 +123,7 @@ $('#mixclear').onclick=()=>{mix.length=0;showMix()};showMix();
 /* ---------- smoke director ---------- */
 if(window.Smoke){const fv=$('#flavors'),PALE=[.80,.84,1],mouse={x:0,y:0,t:0};let t0=0,last=0;
  const solid=['#menu','#mojitos'].map(s=>$(s));
- addEventListener('pointermove',e=>{const x=e.clientX/innerWidth,y=e.clientY/innerHeight,n=performance.now(),dx=(x-mouse.x)*innerWidth,dy=(y-mouse.y)*innerHeight,sp=Math.hypot(dx,dy);
+ if(!calm)addEventListener('pointermove',e=>{const x=e.clientX/innerWidth,y=e.clientY/innerHeight,n=performance.now(),dx=(x-mouse.x)*innerWidth,dy=(y-mouse.y)*innerHeight,sp=Math.hypot(dx,dy);
   if(n-mouse.t<120&&sp>2){const over=solid.some(s=>{const r=s.getBoundingClientRect();return r.top<e.clientY&&r.bottom>e.clientY});if(!over){const inF=fv.getBoundingClientRect(),f=inF.top<e.clientY&&inF.bottom>e.clientY;const c=f?hex(FL[hot||mix[Math.floor(n/900)%(mix.length||1)]]||'#c8d2ff'):PALE;Smoke.puff(x,y,clamp(dx*1.6,-70,70),clamp(dy*1.6,-70,70),c,f?.16:.05,.0005)}}
   mouse.x=x;mouse.y=y;mouse.t=n},{passive:true});
  const dir=n=>{requestAnimationFrame(dir);if(n-last<30||document.hidden)return;last=n;t0+=.03;
