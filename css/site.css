@@ -153,3 +153,5 @@ table{border-collapse:collapse;width:100%}td{padding:7px 0}td:last-child{text-al
 @media(max-width:800px){.events:after{background:linear-gradient(#02030a,#02030a73 25%,#02030ab3 70%,#02030a)}
 .mojitos{flex-direction:column;height:max(100svh,680px)}.slat+.slat{border-left:0;border-top:1px solid #d2a06655}.slat.on{flex-grow:7}.slat img{left:0;translate:none;width:100%;object-position:50% 36%}.slat.on img{object-position:50% 45%}.slat span{left:var(--pad);bottom:50%;translate:0 50%;font-size:26px}.slat.on span{bottom:24px;translate:0;font-size:46px}.mojitos h2{top:86px;font-size:30px}}
 @media(max-width:560px){.end{padding-bottom:64px}}
+@media(min-width:801px){.names{max-width:58%}.flavors .names button{font-size:clamp(28px,3.300vw,54px)}}
+@media(max-width:800px){.mojitos h2{position:static;order:-1;padding:92px var(--pad) 16px}.mojitos{height:max(100svh,760px)}.flavors .bg{object-position:80% 50%}.flavors:after{background:linear-gradient(var(--ink),#03040a99 30%,#03040a66 70%,var(--ink))}}
