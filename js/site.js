@@ -2,10 +2,11 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
-const COAL={"wide":[[0.577,0.301,0.113],[0.577,0.301,0.113],[0.577,0.299,0.114],[0.576,0.295,0.115],[0.576,0.291,0.117],[0.576,0.286,0.119],[0.575,0.28,0.121],[0.575,0.274,0.124],[0.574,0.267,0.127],[0.573,0.259,0.13],[0.572,0.252,0.133],[0.57,0.244,0.137],[0.569,0.237,0.141],[0.567,0.231,0.145],[0.565,0.225,0.15],[0.563,0.221,0.154],[0.562,0.218,0.159],[0.56,0.216,0.165],[0.557,0.214,0.171],[0.554,0.213,0.179],[0.551,0.213,0.187],[0.548,0.213,0.196],[0.544,0.214,0.207],[0.54,0.215,0.218],[0.536,0.218,0.231],[0.532,0.221,0.245],[0.527,0.225,0.261],[0.523,0.229,0.278],[0.519,0.235,0.297],[0.515,0.24,0.318],[0.511,0.247,0.34],[0.509,0.253,0.363],[0.507,0.259,0.387],[0.506,0.264,0.413],[0.507,0.269,0.438],[0.508,0.272,0.463],[0.511,0.276,0.487],[0.512,0.28,0.51],[0.514,0.284,0.532],[0.516,0.289,0.553],[0.52,0.292,0.573],[0.526,0.294,0.592],[0.534,0.294,0.61],[0.547,0.292,0.628],[0.565,0.285,0.644],[0.588,0.275,0.66],[0.619,0.259,0.676],[0.659,0.236,0.692],[0.708,0.208,0.703],[0.766,0.174,0.709],[0.831,0.135,0.708],[0.9,0.093,0.704],[0.97,0.049,0.695],[1.041,0.003,0.684],[1.109,-0.043,0.672],[1.176,-0.09,0.661],[1.24,-0.136,0.65],[1.302,-0.184,0.642],[1.362,-0.232,0.638],[1.422,-0.283,0.638],[1.484,-0.337,0.643],[1.549,-0.398,0.656],[1.622,-0.468,0.678],[1.709,-0.558,0.712],[1.814,-0.672,0.759],[1.944,-0.817,0.822],[2.106,-1.001,0.905],[2.311,-1.237,1.013],[2.574,-1.542,1.155],[2.916,-1.942,1.341],[3.365,-2.47,1.586],[3.958,-3.168,1.908],[4.734,-4.084,2.327],[5.723,-5.252,2.855],[6.924,-6.665,3.486],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],"tall":[[0.621,0.371,0.11],[0.621,0.371,0.11],[0.622,0.37,0.111],[0.622,0.368,0.112],[0.623,0.366,0.114],[0.624,0.364,0.116],[0.624,0.361,0.119],[0.624,0.359,0.122],[0.623,0.356,0.125],[0.622,0.353,0.128],[0.621,0.351,0.132],[0.618,0.349,0.136],[0.616,0.348,0.141],[0.612,0.347,0.146],[0.608,0.346,0.153],[0.602,0.346,0.16],[0.596,0.345,0.169],[0.589,0.345,0.18],[0.581,0.345,0.192],[0.573,0.344,0.206],[0.563,0.344,0.222],[0.553,0.344,0.239],[0.543,0.343,0.259],[0.532,0.342,0.281],[0.522,0.341,0.305],[0.512,0.339,0.331],[0.504,0.337,0.356],[0.495,0.334,0.381],[0.479,0.331,0.403],[0.457,0.33,0.424],[0.431,0.328,0.442],[0.407,0.326,0.458],[0.389,0.323,0.472],[0.384,0.319,0.484],[0.399,0.313,0.496],[0.439,0.304,0.507],[0.513,0.291,0.516],[0.62,0.275,0.519],[0.752,0.259,0.516],[0.899,0.24,0.508],[1.052,0.221,0.498],[1.204,0.201,0.487],[1.353,0.181,0.477],[1.496,0.159,0.47],[1.633,0.136,0.467],[1.766,0.111,0.469],[1.898,0.083,0.477],[2.036,0.05,0.494],[2.201,0.006,0.523],[2.408,-0.054,0.569],[2.677,-0.136,0.633],[3.034,-0.248,0.724],[3.521,-0.402,0.852],[4.202,-0.621,1.034],[5.172,-0.935,1.293],[6.557,-1.385,1.662],[8.465,-2.005,2.162],[10.846,-2.773,2.775],[13.66,-3.676,3.502],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]}; // screen position and scale of the coals in every frame
-const SET={wide:{n:84,m:22,w:1600,h:900,r:[.5,.503,.40]},tall:{n:64,m:18,w:640,h:1280,r:[.5,.507,.138]}};
-
+const COAL={"wide":[[0.577,0.301,0.113],[0.577,0.301,0.113],[0.577,0.3,0.114],[0.577,0.298,0.114],[0.577,0.296,0.115],[0.576,0.293,0.116],[0.576,0.29,0.117],[0.576,0.287,0.119],[0.576,0.283,0.12],[0.575,0.278,0.122],[0.575,0.274,0.124],[0.574,0.269,0.126],[0.574,0.264,0.128],[0.573,0.259,0.13],[0.572,0.253,0.133],[0.571,0.248,0.135],[0.57,0.243,0.138],[0.569,0.238,0.141],[0.568,0.233,0.143],[0.566,0.229,0.146],[0.565,0.225,0.15],[0.564,0.222,0.153],[0.563,0.22,0.156],[0.562,0.218,0.159],[0.56,0.216,0.163],[0.559,0.215,0.168],[0.557,0.214,0.172],[0.555,0.213,0.177],[0.553,0.213,0.183],[0.551,0.213,0.189],[0.548,0.213,0.196],[0.546,0.213,0.203],[0.543,0.214,0.21],[0.54,0.215,0.218],[0.537,0.217,0.227],[0.534,0.219,0.237],[0.531,0.221,0.247],[0.528,0.224,0.258],[0.525,0.227,0.27],[0.522,0.23,0.282],[0.519,0.234,0.295],[0.516,0.238,0.309],[0.514,0.242,0.324],[0.511,0.246,0.339],[0.509,0.251,0.355],[0.508,0.255,0.372],[0.507,0.259,0.389],[0.506,0.263,0.407],[0.506,0.267,0.425],[0.507,0.27,0.442],[0.508,0.272,0.46],[0.51,0.274,0.477],[0.511,0.277,0.493],[0.512,0.28,0.509],[0.513,0.283,0.525],[0.515,0.286,0.54],[0.517,0.289,0.555],[0.519,0.291,0.569],[0.522,0.293,0.582],[0.527,0.294,0.595],[0.533,0.294,0.608],[0.54,0.293,0.62],[0.551,0.29,0.632],[0.563,0.286,0.643],[0.579,0.279,0.654],[0.598,0.27,0.665],[0.62,0.258,0.676],[0.647,0.243,0.688],[0.679,0.225,0.698],[0.715,0.204,0.704],[0.755,0.18,0.708],[0.799,0.154,0.709],[0.846,0.126,0.708],[0.894,0.097,0.704],[0.943,0.066,0.699],[0.992,0.035,0.692],[1.041,0.003,0.684],[1.089,-0.029,0.676],[1.137,-0.062,0.668],[1.183,-0.094,0.66],[1.227,-0.127,0.652],[1.271,-0.16,0.646],[1.314,-0.193,0.641],[1.356,-0.227,0.638],[1.397,-0.262,0.637],[1.44,-0.298,0.639],[1.483,-0.336,0.643],[1.528,-0.378,0.651],[1.575,-0.423,0.663],[1.628,-0.474,0.68],[1.687,-0.536,0.703],[1.756,-0.609,0.732],[1.834,-0.694,0.768],[1.925,-0.796,0.813],[2.031,-0.915,0.866],[2.155,-1.057,0.931],[2.301,-1.226,1.008],[2.476,-1.428,1.102],[2.685,-1.671,1.215],[2.936,-1.966,1.352],[3.24,-2.323,1.518],[3.609,-2.757,1.719],[4.057,-3.285,1.962],[4.596,-3.922,2.253],[5.238,-4.68,2.597],[5.987,-5.564,2.995],[6.837,-6.563,3.441],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],"tall":[[0.621,0.371,0.11],[0.621,0.371,0.11],[0.621,0.37,0.111],[0.622,0.369,0.111],[0.622,0.368,0.112],[0.623,0.367,0.114],[0.623,0.365,0.115],[0.624,0.363,0.117],[0.624,0.361,0.119],[0.624,0.359,0.121],[0.624,0.357,0.124],[0.623,0.355,0.126],[0.622,0.353,0.129],[0.621,0.351,0.132],[0.619,0.35,0.135],[0.617,0.349,0.138],[0.615,0.348,0.141],[0.612,0.347,0.146],[0.609,0.347,0.15],[0.605,0.346,0.156],[0.601,0.346,0.162],[0.597,0.345,0.169],[0.591,0.345,0.177],[0.586,0.345,0.185],[0.58,0.345,0.195],[0.573,0.344,0.205],[0.566,0.344,0.217],[0.559,0.344,0.23],[0.551,0.344,0.244],[0.543,0.343,0.26],[0.535,0.343,0.276],[0.527,0.342,0.294],[0.519,0.341,0.313],[0.512,0.339,0.332],[0.505,0.337,0.351],[0.499,0.335,0.37],[0.49,0.333,0.388],[0.477,0.331,0.405],[0.46,0.33,0.421],[0.441,0.329,0.435],[0.422,0.327,0.448],[0.405,0.326,0.46],[0.391,0.324,0.471],[0.384,0.321,0.48],[0.387,0.317,0.489],[0.403,0.312,0.497],[0.435,0.304,0.506],[0.485,0.295,0.514],[0.555,0.284,0.518],[0.644,0.272,0.519],[0.745,0.259,0.516],[0.855,0.246,0.51],[0.97,0.232,0.503],[1.087,0.217,0.495],[1.203,0.202,0.487],[1.316,0.186,0.48],[1.426,0.17,0.474],[1.532,0.153,0.469],[1.636,0.136,0.467],[1.737,0.117,0.468],[1.837,0.097,0.472],[1.938,0.074,0.481],[2.045,0.048,0.495],[2.168,0.015,0.517],[2.314,-0.027,0.547],[2.491,-0.079,0.588],[2.707,-0.145,0.641],[2.976,-0.229,0.709],[3.314,-0.336,0.798],[3.748,-0.475,0.913],[4.311,-0.657,1.063],[5.049,-0.896,1.26],[6.017,-1.21,1.519],[7.272,-1.618,1.85],[8.839,-2.126,2.259],[10.661,-2.714,2.728],[12.718,-3.374,3.257],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]}; // screen position and scale of the coals in every frame
+const SET={wide:{n:120,m:31,w:1920,h:1080,r:[.5,.503,.40]},tall:{n:84,m:24,w:800,h:1600,r:[.5,.507,.138]}};
+const FLY={wide:{n:60,w:1600,h:900},tall:{n:40,w:720,h:1440}};
 addEventListener('load',()=>document.body.classList.toggle('badge',!!$('script[data-account-tier=free]')));
+
 /* header */
 const head=$('header'),burger=$('.burger'),nav=$('#nav');
 const menu=o=>{head.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);document.body.classList.toggle('lock',o)};
@@ -13,42 +14,75 @@ burger.onclick=()=>menu(!head.classList.contains('open'));
 $$('a',nav).forEach(a=>a.addEventListener('click',()=>menu(false)));
 addEventListener('keydown',e=>{if(e.key=='Escape')menu(false)});
 
-/* ---------- hero film ---------- */
-const hero=$('.hero'),film=$('#film'),matte=$('#matte'),fx=film.getContext('2d'),mx=matte.getContext('2d'),h1=$('h1'),inside=$('.inside'),vid=$('.inside video'),beats=['.b0','.b1','.b2'].map(s=>$(s));
-let kind,S,fr=[],mt=[],want=0,cur=0,raf=0,coal=null,heroOn=true;
-const url=(k,i,m)=>`film/${k}${m?'m':''}${String(i).padStart(2,'0')}.webp`;
-const veil=$('.veil'),phase=$('#phase');let got=0,opened=false;
+/* ---------- scroll films ----------
+   Frames are downloaded as compressed files, coarse to fine, and decoded off the main thread
+   in a small window around the playhead, so scrolling never waits for a decode. */
+const reel=(base,sets,onReady)=>{const R={k:'',S:null,bm:new Map,blob:[],busy:new Set,gen:0,dir:1,at:0},step=12,WIN=innerWidth<900?6:9;
+ const keep=i=>i%step==0||i==R.S.n-1||Math.abs(i-R.at)<=WIN;
+ const dec=i=>{if(!R.blob[i]||R.bm.has(i)||R.busy.has(i)||R.busy.size>3)return;const g=R.gen;R.busy.add(i);createImageBitmap(R.blob[i]).then(b=>{if(g!=R.gen)return b.close();R.busy.delete(i);R.bm.set(i,b);onReady(R);pump()}).catch(()=>{R.busy.delete(i);R.blob[i]=null})};
+ const pump=()=>{for(const[i,b]of R.bm)if(!keep(i)){b.close();R.bm.delete(i)}for(let d=0;d<=WIN;d++){dec(R.at+d*R.dir);dec(R.at-d*R.dir)}for(let i=0;i<R.S.n;i+=step)dec(i);dec(R.S.n-1)};
+ R.seek=f=>{const i=Math.floor(f);if(i!=R.at){R.dir=i>R.at?1:-1;R.at=i}pump()};
+ R.near=i=>{let q=-1,d=1e9;for(const k of R.bm.keys()){const e=Math.abs(k-i);if(e<d){d=e;q=k}}return q};
+ /* paint fractional frame f, cross-dissolving neighbours; returns the base frame */
+ R.paint=(c,f,x,y,w,h)=>{const i=Math.min(R.S.n-1,Math.floor(f)),t=f-i,A=R.bm.get(i),B=R.bm.get(i+1),a=A?i:R.near(f);if(a<0)return-1;c.globalAlpha=1;c.drawImage(R.bm.get(a),x,y,w,h);if(A&&B&&t>.03){c.globalAlpha=t;c.drawImage(B,x,y,w,h);c.globalAlpha=1}return a};
+ R.load=k=>{if(k==R.k)return;R.k=k;R.S=sets[k];R.gen++;for(const b of R.bm.values())b.close();R.bm.clear();R.busy.clear();R.blob=[];const g=R.gen,q=[0,1,2,R.S.n-1];for(let s=16;s;s>>=1)for(let i=0;i<R.S.n;i+=s)if(!q.includes(i))q.push(i);
+  let j=0;const next=async()=>{if(g!=R.gen||j>=q.length)return;const i=q[j++];try{const r=await fetch(`film/${base}${k}${String(i).padStart(3,'0')}.webp`);if(r.ok){const b=await r.blob();if(g==R.gen){R.blob[i]=b;pump()}}}catch{}next()};for(let i=0;i<6;i++)next()};
+ return R};
+const shape=()=>innerWidth<innerHeight?'tall':'wide';
+const fit=(c,S)=>{const W=c.clientWidth,H=c.clientHeight,s=Math.max(W/S.w,H/S.h),d=Math.min(devicePixelRatio||1,Math.max(1,1/s),2),a=Math.round(W*d),b=Math.round(H*d);if(c.width!=a||c.height!=b){c.width=a;c.height=b}return{W,H,d,w:S.w*s,h:S.h*s,x:(W-S.w*s)/2,y:(H-S.h*s)/2}};
+const ease=(cur,want,dt)=>calm||Math.abs(want-cur)<2e-4?want:cur+(want-cur)*(1-Math.exp(-dt*7));
+
+const hero=$('.hero'),film=$('#film'),matte=$('#matte'),fx=film.getContext('2d',{alpha:false}),mx=matte.getContext('2d'),h1=$('h1'),inside=$('.inside'),vid=$('.inside video'),beats=['.b0','.b1','.b2'].map(s=>$(s));
+let mt=[],want=0,cur=0,coal=null,heroOn=true,opened=false;
+const veil=$('.veil'),phase=$('#phase');
 const wax=p=>{const x=46*(1-2*p);phase.setAttribute('d',`M0,-46A46,46 0 0 0 0,46A${Math.abs(x)},46 0 0 ${x>0?1:0} 0,-46Z`)};wax(0);
-const open=()=>{if(!opened){opened=true;veil.classList.add('off')}};
-setTimeout(open,6000);
-const load=()=>{kind=innerWidth<innerHeight?'tall':'wide';S=SET[kind];fr=[];mt=[];const k=kind,q=[[0,1],[0,0]];
- for(let s=16;s;s>>=1)for(let i=0;i<S.n;i+=s){if(!q.some(x=>x[0]==i&&!x[1]))q.push([i,0]);if(i<S.m&&!q.some(x=>x[0]==i&&x[1]))q.push([i,1])}
- let j=0;const next=()=>{if(k!=kind||j>=q.length)return;const[i,m]=q[j++],im=new Image;im.onload=()=>{if(k!=kind)return;(m?mt:fr)[i]=im;got++;if(!opened){wax(Math.min(1,got/14));if(got>=14)open()}tick();next()};im.onerror=next;im.src=url(k,i,m)};
- for(let i=0;i<8;i++)next()};
-const near=(a,i)=>{for(let d=0;d<a.length;d++){if(a[i-d])return i-d;if(a[i+d])return i+d}return -1};
+const open=()=>{if(!opened){opened=true;veil.classList.add('off')}};setTimeout(open,7000);
+const H0=reel('',SET,R=>{if(!opened){wax(Math.min(1,R.bm.size/9));if(R.bm.size>=9&&mt[0])open()}tick()});
+const mattes=()=>{const k=shape();mt=[];for(let i=0;i<SET[k].m;i++){const im=new Image;im.onload=()=>{if(k==H0.k){mt[i]=im;tick()}};im.src=`film/${k}m${String(i).padStart(3,'0')}.webp`}};
 const starPts=(cx,cy,r)=>{const o=[];for(let k=0;k<16;k++){const t=(k*22.5-12)*Math.PI/180,q=k%2?r*.7654:r;o.push(`${(cx+q*Math.cos(t)).toFixed(1)}px ${(cy+q*Math.sin(t)).toFixed(1)}px`)}return`polygon(${o})`};
-const draw=()=>{raf=0;const W=film.clientWidth,H=film.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W)return;
- for(const c of[film,matte])if(c.width!=Math.round(W*d)||c.height!=Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
- cur+=(want-cur)*(calm?1:.13);if(Math.abs(want-cur)<3e-4)cur=want;
- const P=cur,f=clamp(P/.78),i=Math.round(f*(S.n-1)),s=Math.max(W/S.w,H/S.h),w=S.w*s,h=S.h*s,x=(W-w)/2,y=(H-h)/2;
- const put=(c,im)=>{c.setTransform(d,0,0,d,0,0);c.drawImage(im,x,y,w,h)};
- const a=near(fr,i);if(a>=0&&P<.99)put(fx,fr[a]);
- // only use a matte that belongs to the exact frame on screen
- mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,matte.width,matte.height);const t=1-ramp(.06,.17,P);
- if(a>=0&&mt[a]&&t>0){put(mx,mt[a]);mx.globalCompositeOperation='source-in';put(mx,fr[a]);mx.globalCompositeOperation='source-over'}
+const show=(e,o)=>{e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden'};
+const drawHero=()=>{const S=H0.S,{W,H,d,w,h,x,y}=fit(film,S);if(!W)return;fit(matte,S);
+ const P=cur,f=clamp(P/.78)*(S.n-1),i=Math.round(f);H0.seek(f);fx.setTransform(d,0,0,d,0,0);fx.imageSmoothingQuality='high';
+ const a=P<.99?H0.paint(fx,f,x,y,w,h):-1,t=1-ramp(.06,.17,P);
+ mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,matte.width,matte.height);
+ if(a>=0&&t>0&&mt[a]){mx.setTransform(d,0,0,d,0,0);mx.drawImage(mt[a],x,y,w,h);const u=f-a;if(u>0&&u<1&&mt[a+1]){mx.globalAlpha=u;mx.drawImage(mt[a+1],x,y,w,h);mx.globalAlpha=1}mx.setTransform(1,0,0,1,0,0);mx.globalCompositeOperation='source-in';mx.drawImage(film,0,0);mx.globalCompositeOperation='source-over'}
  h1.style.opacity=t;h1.style.transform=`scale(${1+P*1.3})`;h1.style.visibility=t?'visible':'hidden';
- const c=COAL[kind][i];coal=c[2]&&P<.6?[(x+c[0]*w)/W,(y+c[1]*h)/H,c[2]*Math.max(w,h)/H]:null;
- // the star in the lattice becomes the doorway
- const go=ramp(.755,.79,P),gr=ramp(.79,.93,P);inside.style.opacity=go;inside.style.visibility=go?'visible':'hidden';
+ const c=COAL[H0.k][i];coal=c[2]&&P<.6?[(x+c[0]*w)/W,(y+c[1]*h)/H,c[2]*Math.max(w,h)/H]:null; // plume origin
+ const go=ramp(.755,.79,P),gr=ramp(.79,.93,P);inside.style.opacity=go;inside.style.visibility=go?'visible':'hidden'; // the star becomes the doorway
  if(go){const r0=S.r[2]*h,R=Math.hypot(W,H)*.72;inside.style.clipPath=gr>=1?'none':starPts(x+S.r[0]*w,y+S.r[1]*h,r0*Math.pow(R/r0,gr));vid.style.transform=`scale(${1.25-.25*gr})`}
- [[1-ramp(.02,.09,P)],[ramp(.30,.36,P)*(1-ramp(.50,.55,P))],[ramp(.90,.96,P)]].forEach(([o],k)=>{beats[k].style.opacity=o;beats[k].style.visibility=o>.01?'visible':'hidden'});
- if(cur!=want)tick()};
-const tick=()=>{raf||=requestAnimationFrame(draw)};
-const scroll=()=>{const r=hero.offsetHeight-innerHeight;want=clamp(scrollY/r);heroOn=scrollY<r+innerHeight*.5;head.classList.toggle('on',scrollY>r+innerHeight-90);
- if(want>.55&&heroOn){if(!vid.src)vid.src=vid.dataset.src;if(!calm&&vid.paused)vid.play().catch(()=>{})}else if(!vid.paused)vid.pause();tick()};
+ show(beats[0],1-ramp(.02,.09,P));show(beats[1],ramp(.30,.36,P)*(1-ramp(.50,.55,P)));show(beats[2],ramp(.90,.96,P))};
+
+/* second film: the flight between the hookahs */
+const fl=$('.flight'),fly=$('#fly'),lx=fly.getContext('2d',{alpha:false}),F1=reel('fly-',FLY,()=>tick());let fw=0,fc=0,flyOn=false;
+const drawFly=()=>{if(!F1.S)return;const{W,d,w,h,x,y}=fit(fly,F1.S);if(!W)return;const f=clamp(fc)*(F1.S.n-1);F1.seek(f);lx.setTransform(d,0,0,d,0,0);lx.imageSmoothingQuality='high';F1.paint(lx,f,x,y,w,h);
+ show($('.f0'),ramp(.02,.09,fc)*(1-ramp(.42,.52,fc)));show($('.f1'),ramp(.76,.86,fc))};
+
+/* one loop drives both films; it sleeps when nothing moves */
+let raf=0,prev=0;
+const frame=n=>{raf=0;const dt=Math.min(.05,prev?(n-prev)/1e3:.016);prev=n;let go=false;
+ if(heroOn){cur=ease(cur,want,dt);drawHero();go=cur!=want}
+ if(flyOn){fc=ease(fc,fw,dt);drawFly();go=go||fc!=fw}
+ if(go)tick();else prev=0};
+const tick=()=>{raf||=requestAnimationFrame(frame)};
+const bgs=$$('.bg');
+const scroll=()=>{const V=innerHeight,r=hero.offsetHeight-V;want=clamp(scrollY/r);heroOn=scrollY<r+V;head.classList.toggle('on',scrollY>r+V-90);
+ if(want>.55&&scrollY<r+V*.8){if(!vid.src)vid.src=vid.dataset.src;if(!calm&&vid.paused)vid.play().catch(()=>{})}else if(!vid.paused)vid.pause();
+ const q=fl.getBoundingClientRect();if(q.top<V*4)F1.load(shape());flyOn=q.top<V*1.1&&q.bottom>-50;fw=clamp(-q.top/(q.height-V));
+ if(!calm)for(const b of bgs){const p=b.parentElement.getBoundingClientRect();if(p.bottom>-80&&p.top<V+80)b.style.transform=`translate3d(0,${(clamp((p.top+p.height/2)/V-.5,-1,1)*-7).toFixed(2)}%,0)`}
+ tick()};
 addEventListener('scroll',scroll,{passive:true});
-addEventListener('resize',()=>{if((innerWidth<innerHeight?'tall':'wide')!=kind)load();scroll()});
-load();scroll();
+const size=()=>{if(shape()!=H0.k){H0.load(shape());mattes()}if(F1.k&&shape()!=F1.k)F1.load(shape());scroll()};
+addEventListener('resize',size);size();
+
+/* ---------- 21 and over ---------- */
+{const g=$('#gate'),ok=()=>{try{return localStorage.getItem('midnight21')=='yes'}catch{return false}};
+ if(!ok()){g.showModal();document.body.classList.add('lock');g.addEventListener('cancel',e=>e.preventDefault());g.addEventListener('keydown',e=>{if(e.key=='Escape')e.preventDefault()});
+  $('#gyes').onclick=()=>{try{localStorage.setItem('midnight21','yes')}catch{}g.close();document.body.classList.remove('lock')};
+  $('#gno').onclick=()=>{$('#gask').hidden=true;$('#gsorry').hidden=false}}}
+
+/* ---------- mojitos ---------- */
+{const sl=$$('.slat'),pick=b=>sl.forEach(s=>{s.classList.toggle('on',s==b);s.setAttribute('aria-pressed',s==b)});sl.forEach(s=>{s.onclick=()=>pick(s);s.onfocus=()=>s.matches(':focus-visible')&&pick(s)});
+ if(matchMedia('(hover:hover) and (min-width:801px)').matches)sl.forEach(s=>{let t;s.onmouseenter=()=>t=setTimeout(()=>pick(s),140);s.onmouseleave=()=>clearTimeout(t)})}
 
 /* ---------- time in Lexington ---------- */
 const N=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date).map(p=>[p.type,p.value]));
@@ -60,9 +94,9 @@ $('.status').textContent=line;$('.status').classList.toggle('live',live!==null);
 $('#hours').innerHTML=[1,2,3,4,5,6,0].map(d=>`<tr class="${d==wd?'t':''}"><td>${DAYS[d]}</td><td>${CLOSE[d]?'4 PM to '+clock(CLOSE[d]):'Closed'}</td></tr>`).join('');
 
 /* ---------- the dial: 4 PM to 4 AM is exactly one turn ---------- */
-const STOPS=[[16,'day','Doors at four. Coffee, hot tea and a seat under the patio roof.'],[18.5,'wings','Sun down. Wings on the table, the game on the screens.'],[21,'blue','The room goes blue. Hookah on the table and a long bench to sink into.'],[23.5,'violet','Midnight at Midnight. Music up, lights down.'],[25,'smoke','Monday has gone home. The rest of the week stays until two.'],[26,'neon','Friday and Saturday only. The DJ plays until four, and cover is $20 from here.'],[28,'patio','Lights up, last coals out. We open again at 4 PM, except Sundays.']];
+const STOPS=[[16,'day','Coffee on the patio.'],[18.5,'wings','Wings on, game on.'],[21,'blue','The room goes blue.'],[23.5,'violet','Music up, lights down.'],[25,'light',"Monday sleeps. The rest of us don't."],[26,'neon','Friday and Saturday only. Cover is $20 from here.'],[28,'patio','Lights up. Back at four.']];
 const dial=$('#dial'),hour=$('#hour'),port=$('.port'),pol=(r,h)=>{const a=(h-16)*Math.PI/6+Math.PI*2/3-Math.PI/2;return[r*Math.cos(a),r*Math.sin(a)]};
-port.innerHTML=STOPS.map(s=>`<img src="img/${s[1]}.webp" alt="" loading="lazy">`).join('');
+port.innerHTML=STOPS.map(s=>`<img src="img/c-${s[1]}.webp" alt="" loading="lazy">`).join('');
 {let o='';for(let q=0;q<48;q++){const h=16+q/4,m=q%4==0,[a,b]=pol(m?236:241,h),[c,d]=pol(249,h);o+=`<line class="${m?'h':''}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;if(m){const[x,y]=pol(300,h);o+=`<text x="${x}" y="${y}">${h%12||12}</text>`}}$('#ticks').innerHTML=o}
 $('#week').innerHTML=[1,2,3,4,5,6].map(d=>`<li data-c="${CLOSE[d]}">${DAYS[d]}</li>`).join('');
 const setHour=h=>{h=clamp(h,16,28);hour.value=h;const H=Math.floor(h),m=Math.round((h-H)*60),t=h==28?'4 AM':clock(H,m);$('#when').textContent=t;hour.setAttribute('aria-valuetext',t);
@@ -84,19 +118,19 @@ names.onpointerover=e=>{const b=e.target.closest('button');hot=b?b.textContent:n
 $('#mixclear').onclick=()=>{mix.length=0;showMix()};showMix();
 
 /* ---------- smoke director ---------- */
-if(window.Smoke){const fl=$('#flavors'),PALE=[.80,.84,1],mouse={x:0,y:0,t:0};let t0=0,last=0;
- const solid=['#menu','#events'].map(s=>$(s));
+if(window.Smoke){const fv=$('#flavors'),PALE=[.80,.84,1],mouse={x:0,y:0,t:0};let t0=0,last=0;
+ const solid=['#menu','#mojitos'].map(s=>$(s));
  addEventListener('pointermove',e=>{const x=e.clientX/innerWidth,y=e.clientY/innerHeight,n=performance.now(),dx=(x-mouse.x)*innerWidth,dy=(y-mouse.y)*innerHeight,sp=Math.hypot(dx,dy);
-  if(n-mouse.t<120&&sp>2){const over=solid.some(s=>{const r=s.getBoundingClientRect();return r.top<e.clientY&&r.bottom>e.clientY});if(!over){const inF=fl.getBoundingClientRect(),f=inF.top<e.clientY&&inF.bottom>e.clientY;const c=f?hex(FL[hot||mix[Math.floor(n/900)%(mix.length||1)]]||'#c8d2ff'):PALE;Smoke.puff(x,y,clamp(dx*1.6,-70,70),clamp(dy*1.6,-70,70),c,f?.16:.05,.0005)}}
+  if(n-mouse.t<120&&sp>2){const over=solid.some(s=>{const r=s.getBoundingClientRect();return r.top<e.clientY&&r.bottom>e.clientY});if(!over){const inF=fv.getBoundingClientRect(),f=inF.top<e.clientY&&inF.bottom>e.clientY;const c=f?hex(FL[hot||mix[Math.floor(n/900)%(mix.length||1)]]||'#c8d2ff'):PALE;Smoke.puff(x,y,clamp(dx*1.6,-70,70),clamp(dy*1.6,-70,70),c,f?.16:.05,.0005)}}
   mouse.x=x;mouse.y=y;mouse.t=n},{passive:true});
  const dir=n=>{requestAnimationFrame(dir);if(n-last<30||document.hidden)return;last=n;t0+=.03;
   if(heroOn&&coal&&opened){const[x,y,k]=coal,q=.6+.4*Math.sin(t0*.9)*Math.sin(t0*.37+1);if(x>-.1&&x<1.1&&y>-.05)for(const o of[-.5,.5])Smoke.puff(x+o*k*.045+Math.sin(t0*1.3+o)*.002,y-.01,Math.sin(t0*1.7+o*3)*3,-5-k*8,PALE,.17*q+.05,.00007+k*k*.0009)}
-  const r=fl.getBoundingClientRect();if(!heroOn&&r.top<innerHeight*.55&&r.bottom>innerHeight*.5){const cs=mix.length?mix:[];cs.forEach((c,i)=>{const w=(i+1)/(cs.length+1);for(const o of[-.13,0,.11]){const g=.55+.45*Math.sin(t0*.8+i*2+o*30);Smoke.puff(w+o+Math.sin(t0*.45+i*2+o*9)*.035,.97,Math.sin(t0*1.4+o*20)*4,-15,hex(FL[c]),.2*g+.04,.00042)}})}};
+  const r=fv.getBoundingClientRect();if(!heroOn&&r.top<innerHeight*.55&&r.bottom>innerHeight*.5){const cs=mix.length?mix:[];cs.forEach((c,i)=>{const w=(i+1)/(cs.length+1);for(const o of[-.13,0,.11]){const g=.55+.45*Math.sin(t0*.8+i*2+o*30);Smoke.puff(w+o+Math.sin(t0*.45+i*2+o*9)*.035,.97,Math.sin(t0*1.4+o*20)*4,-15,hex(FL[c]),.2*g+.04,.00042)}})}};
  requestAnimationFrame(dir)}
 
 /* ---------- menu, events ---------- */
 const md=today.slice(5);if(md>='12-01'&&md<='12-26')$('#mtitle').textContent='Christmas menu';
-const EV=[['2026-12-25','Christmas'],['2026-12-31',"New Year's Eve"],['2027-01-18','Martin Luther King Day'],['2027-02-09','Mardi Gras'],['2027-02-14',"Valentine's Day"],['2027-03-08',"International Women's Day"],['2027-03-17',"St. Patrick's Day"]].filter(e=>e[0]>=today).slice(0,5);
+const EV=[['2026-12-25','Christmas'],['2026-12-31',"New Year's Eve"],['2027-01-18','Martin Luther King Day'],['2027-02-09','Mardi Gras'],['2027-02-14',"Valentine's Day"],['2027-03-08',"International Women's Day"],['2027-03-17',"St. Patrick's Day"]].filter(e=>e[0]>=today).slice(0,4);
 const fmt=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en-US',o);
 $('#evs').innerHTML=EV.map(([d,n])=>`<li><a href="#book" data-occ="Event night" data-on="${d}"><time datetime="${d}">${fmt(d,{weekday:'short',month:'short',day:'numeric'})}</time><b>${n}</b><span>Reserve</span></a></li>`).join('');if(!EV.length)$('#events').hidden=true;
 

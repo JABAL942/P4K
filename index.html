@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Midnight Hookah Lounge</title>
-<meta name="claude:search" content="Website for Midnight Hookah Lounge on South Limestone in Lexington, Kentucky. Opens on a cinematic golden lattice moon over black water that the visitor scrolls through into the lounge, then a clock dial of the night, a flavor mixer with live smoke, the menu, events and a table request. Midnight lapis and gold.">
+<meta name="claude:search" content="Website for Midnight Hookah Lounge on South Limestone in Lexington, Kentucky, for guests 21 and over. Opens on a cinematic golden lattice moon over black water that the visitor scrolls through into the lounge, then a clock dial of the night, a flavor mixer with live smoke, a mojito gallery, the menu, a flight between glowing hookahs, events and a table request.">
 <meta name="description" content="Hookah, coffee and late-night DJs at 287 South Limestone, Lexington, near the University of Kentucky. Open until 4 AM Friday and Saturday.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#03040a">
@@ -17,13 +17,19 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BarOrPub","name":"Midnight Hookah Lounge","alternateName":"Midnight Lounge & Cafe","telephone":"+1-502-249-3070","url":"https://midnighthookahlex.com","address":{"@type":"PostalAddress","streetAddress":"287 South Limestone","addressLocality":"Lexington","addressRegion":"KY","postalCode":"40508","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":38.0436396,"longitude":-84.501289},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":"Monday","opens":"16:00","closes":"01:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"16:00","closes":"02:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"16:00","closes":"04:00"}]}</script>
 </head>
 <body>
+<dialog class="gate" id="gate" aria-labelledby="gt">
+  <svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M8,-15A17,17 0 1 0 8,15A15.3,15.3 0 1 1 8,-15Z"/><path d="M9,-9Q9.6,-1.6 14,0Q9.600,1.600 9,9Q8.400,1.600 4,0Q8.400,-1.600 9,-9Z"/></svg>
+  <h2 id="gt">Are you 21 or older?</h2>
+  <p class="row" id="gask"><button class="btn" id="gyes" type="button">Yes, I'm 21 or older</button><button class="btn line" id="gno" type="button">No</button></p>
+  <p id="gsorry" hidden>Midnight is for guests 21 and over. See you when the time comes.</p>
+</dialog>
 <a class="skip" href="#main">Skip to content</a>
 <div class="veil" aria-hidden="true"><svg viewBox="-60 -60 120 120"><circle r="46"/><path id="phase"/></svg></div>
 <canvas id="smoke" aria-hidden="true"></canvas>
 
 <header>
   <a class="logo" href="#main"><img src="img/logo.webp" alt="Midnight Hookah Lounge" width="657" height="289"></a>
-  <nav id="nav" aria-label="Main"><a href="#night">The night</a><a href="#flavors">Flavors</a><a href="#menu">Menu</a><a href="#events">Events</a><a href="#parties">Parties</a><a href="#visit">Visit</a></nav>
+  <nav id="nav" aria-label="Main"><a href="#night">The night</a><a href="#flavors">Flavors</a><a href="#mojitos">Mojitos</a><a href="#menu">Menu</a><a href="#parties">Parties</a><a href="#events">Events</a><a href="#visit">Visit</a></nav>
   <a class="btn" href="#book">Reserve</a>
   <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
 </header>
@@ -36,39 +42,44 @@
     <canvas id="matte" aria-hidden="true"></canvas>
     <div class="inside"><video muted loop playsinline preload="none" poster="img/inside.jpg" data-src="img/inside.mp4" aria-label="Inside the lounge"></video></div>
     <div class="beat b0"><p>Hookah, coffee and DJs<br>on South Limestone, Lexington</p><p class="status">Open from 4 PM</p></div>
-    <div class="beat b1"><h2>Coals on<br>from four</h2><p>Fifteen flavors to choose from. On Fridays and Saturdays the coals burn until 4 AM.</p></div>
-    <div class="beat b2"><h2>Come inside</h2><p>Long leather benches, a marbled floor and the game on the screens.</p><a class="btn" href="#book">Reserve a table</a></div>
+    <div class="beat b1"><h2>Coals on<br>from four</h2><p>Until 4 AM on Fridays and Saturdays.</p></div>
+    <div class="beat b2"><h2>Come inside</h2><a class="btn" href="#book">Reserve a table</a></div>
   </div>
 </section>
 
-<section class="night" id="night">
+<section class="night scene" id="night">
+  <img class="bg" src="img/water.webp" alt="" loading="lazy" width="1920" height="1080">
   <div class="dial" id="dial">
     <div class="port"></div>
     <svg viewBox="-310 -310 620 620" aria-hidden="true"><g id="ticks"></g><path id="arc"/><g id="hand"><circle r="21" fill="#03040a"/><path d="M8,-15A17,17 0 1 0 8,15A15.3,15.3 0 1 1 8,-15Z"/></g></svg>
     <input id="hour" type="range" min="16" max="28" step=".5" value="24" aria-label="Time of night">
   </div>
   <div class="tell">
-    <h2>Turn the night</h2>
+    <h2 class="sr">Turn the night</h2>
     <p class="big" id="when" aria-live="polite">12 AM</p>
-    <p class="say" id="say">The room at its loudest.</p>
+    <p class="say" id="say">Music up, lights down.</p>
     <ul class="week" id="week" aria-label="Nights open at this hour"></ul>
   </div>
 </section>
 
-<section class="flavors" id="flavors">
+<section class="flavors scene" id="flavors">
+  <img class="bg" src="img/coals.webp" alt="" loading="lazy" width="1920" height="1080">
   <h2>Mix your smoke</h2>
-  <p class="lead">Choose up to three flavors and watch them burn.</p>
   <div class="names" id="names" role="group" aria-label="Flavors"></div>
   <div class="mix"><p id="mixname" aria-live="polite"></p><a class="btn" id="mixgo" href="#book">Reserve with this mix</a><button class="link" id="mixclear" type="button">Start over</button></div>
 </section>
 
+<section class="mojitos" id="mojitos" aria-label="Mojitos">
+  <button type="button" class="slat on" aria-pressed="true"><img src="img/mojito-blue.webp" alt="Blue mojito in front of the golden moon" width="1080" height="1440" loading="lazy"><span>Blue</span></button>
+  <button type="button" class="slat" aria-pressed="false"><img src="img/mojito-strawberry.webp" alt="Strawberry mojito in front of the golden moon" width="1080" height="1440" loading="lazy"><span>Strawberry</span></button>
+  <button type="button" class="slat" aria-pressed="false"><img src="img/mojito-classic.webp" alt="Classic mojito in front of the golden moon" width="1080" height="1440" loading="lazy"><span>Classic</span></button>
+  <button type="button" class="slat" aria-pressed="false"><img src="img/mojito-passion.webp" alt="Passion fruit mojito in front of the golden moon" width="1080" height="1440" loading="lazy"><span>Passion fruit</span></button>
+  <button type="button" class="slat" aria-pressed="false"><img src="img/mojito-mint.webp" alt="Wild mint mojito in front of the golden moon" width="1080" height="1440" loading="lazy"><span>Wild mint</span></button>
+  <h2>Mojitos<b>$6.99</b></h2>
+</section>
+
 <section class="menu" id="menu">
   <div class="mhead"><h2 id="mtitle">The menu</h2><p class="hk"><span>Hookah</span><b>$23.99</b></p></div>
-  <div class="plates">
-    <figure><img src="img/mojito.webp" alt="Blue mojito in the bar light" loading="lazy" width="800" height="1022"><figcaption>Mojito</figcaption></figure>
-    <figure><img src="img/wings.webp" alt="Fried wings with ranch on checkered paper" loading="lazy" width="800" height="800"><figcaption>Wings</figcaption></figure>
-    <figure><img src="img/coffee.webp" alt="A steaming cup of Mahmood coffee" loading="lazy" width="800" height="1022"><figcaption>Coffee</figcaption></figure>
-  </div>
   <div class="lists">
     <div><h3>Food</h3><dl><dt>Wings, 6 pc</dt><dd>$9.99</dd><dt>Fries</dt><dd>$4.99</dd><dt>Hot Dog</dt><dd>$4.99</dd></dl></div>
     <div><h3>Hot</h3><dl><dt>Coffee</dt><dd>$3.99</dd><dt>Hot Tea</dt><dd>$3.99</dd><dt>Nescafé</dt><dd>$3.99</dd></dl></div>
@@ -78,29 +89,30 @@
   <p class="fine">Hot coals can cause burns. Please ask staff for assistance. Keep personal belongings with you. We are not responsible for unattended items, except as required by law.</p>
 </section>
 
-<section class="events" id="events">
+<section class="flight" id="parties" aria-label="Parties and catering">
+  <div class="stage">
+    <canvas id="fly" role="img" aria-label="A flight over black water between two rows of glowing hookahs toward a giant golden moon"></canvas>
+    <div class="beat f0"><h2>Take the whole lounge</h2><a class="btn" href="#book" data-occ="Private party">Plan a party</a></div>
+    <div class="beat f1"><h2>Or have it come to you</h2><a class="btn" href="#book" data-occ="Catering">Ask about catering</a></div>
+  </div>
+</section>
+
+<section class="events scene" id="events">
+  <img class="bg" src="img/sky.webp" alt="" loading="lazy" width="1920" height="1080">
   <h2>Nights to dress up for</h2>
   <ol id="evs"></ol>
 </section>
 
-<section class="parties" id="parties">
-  <img src="img/patio.webp" alt="The covered patio at night, with string lights, sofas and the neon open sign" loading="lazy" width="1500" height="999">
-  <div class="two">
-    <div><h2>Take the whole lounge</h2><p>Birthdays, corporate nights or everyone you know, with hookah, drinks and music.</p><a class="btn" href="#book" data-occ="Private party">Plan a party</a></div>
-    <div><h2>Or have it come to you</h2><p>We cater hookah, drinks and a comfortable setup to your place, for an event of any size.</p><a class="btn line" href="#book" data-occ="Catering">Ask about catering</a></div>
-  </div>
+<section class="host" id="host" aria-label="The owner">
+  <img src="img/host.webp" alt="The owner of Midnight in a black shirt, hose in hand, a smoke ring drifting past his face" loading="lazy">
+  <blockquote><p>The owner is a super chill guy your gonna wanna meet him.</p><cite>Hermon W, on Google</cite></blockquote>
 </section>
 
-<section class="words" aria-label="Google reviews">
-  <blockquote><p>The hookah was smooth, fresh, and lasted a long time without tasting burnt. Huge flavor selection, chill atmosphere, great music, and the staff treated everyone with respect.</p><cite>Naro K, on Google</cite></blockquote>
-  <blockquote><p>Had a real good time soon as i walked in i was treated like family.</p><cite>Hermon W, on Google</cite></blockquote>
-  <blockquote><p>Lowkey. The Best R&amp;b/Rap music on the weekends.</p><cite>Iris S, on Google</cite></blockquote>
-</section>
-
-<section class="book" id="book">
+<section class="book scene" id="book">
+  <img class="bg" src="img/glass.webp" alt="" loading="lazy" width="1920" height="1080">
   <div class="left">
     <h2>Your invitation</h2>
-    <p>Fill it in and send it. Your table is confirmed once we reply.</p>
+    <p>Your table is confirmed once we reply.</p>
     <div class="tilt"><div class="card" id="card">
       <svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M8,-15A17,17 0 1 0 8,15A15.3,15.3 0 1 1 8,-15Z"/><path d="M9,-9Q9.6,-1.6 14,0Q9.600,1.600 9,9Q8.400,1.600 4,0Q8.400,-1.600 9,-9Z"/></svg>
       <p class="cn" id="c-name">Your name</p><p id="c-what">Table for 4</p><p class="cd" id="c-when">Pick a night</p><p id="c-mix"></p><p class="ca">287 South Limestone, Lexington</p>
@@ -130,7 +142,7 @@
     <img src="img/window.webp" alt="The gold Midnight moon painted on the front window" loading="lazy" width="926" height="617">
   </div>
   <p class="word" aria-hidden="true">Midnight</p>
-  <p class="end"><span>Midnight Hookah Lounge</span><a href="https://www.facebook.com/61592677119146" target="_blank" rel="noopener">Facebook</a><a href="#main">Back to the moon</a></p>
+  <p class="end"><span>Midnight Hookah Lounge. 21 and over.</span><a href="https://www.facebook.com/61592677119146" target="_blank" rel="noopener">Facebook</a><a href="#main">Back to the moon</a></p>
 </footer>
 <script src="js/smoke.js"></script>
 <script src="js/site.js"></script>
