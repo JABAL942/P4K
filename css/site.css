@@ -155,3 +155,12 @@ table{border-collapse:collapse;width:100%}td{padding:7px 0}td:last-child{text-al
 @media(max-width:560px){.end{padding-bottom:64px}}
 @media(min-width:801px){.names{max-width:58%}.flavors .names button{font-size:clamp(28px,3.300vw,54px)}}
 @media(max-width:800px){.mojitos h2{position:static;order:-1;padding:92px var(--pad) 16px}.mojitos{height:max(100svh,760px)}.flavors .bg{object-position:80% 50%}.flavors:after{background:linear-gradient(var(--ink),#03040a99 30%,#03040a66 70%,var(--ink))}}
+/* hot drinks */
+.hot{position:relative;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);height:100vh;height:100svh;min-height:600px;background:var(--ink);overflow:hidden}
+.hot figure{position:relative;margin:0;overflow:hidden}.hot figure+figure{border-left:1px solid #d2a06655}
+.hot img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;transition:scale 2.4s cubic-bezier(.2,.7,.2,1)}
+.hot figure:hover img{scale:1.06}
+.hot figure:after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,#03040ad9)}
+.hot figcaption{position:absolute;z-index:1;left:0;right:0;bottom:6vh;text-align:center;font:400 clamp(28px,3vw,50px)/1.1 Italiana,serif;text-shadow:0 1px 18px #000}
+.hot b{display:block;margin-top:8px;font-weight:400;font-size:.6em;color:#f0c690}
+@media(max-width:800px){.hot{display:flex;height:auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.hot::-webkit-scrollbar{display:none}.hot figure{flex:0 0 84vw;height:112vw;scroll-snap-align:center}.hot{min-height:0}.hot figcaption{bottom:26px;font-size:34px}}
