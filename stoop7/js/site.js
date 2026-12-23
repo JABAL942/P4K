@@ -2,7 +2,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 
-/* ---------- the shop: change prices, people and hours here ---------- */
+/* ---------- the shop: change prices and hours here ---------- */
 const SERVICES=[
  {n:'Haircut',p:'$30',m:'30 minutes',t:'Scissors, comb and a steady hand.'},
  {n:'Hair & beard',p:'$35',m:'45 minutes',t:'The whole head, down to the last whisker.'},
@@ -11,14 +11,12 @@ const SERVICES=[
  {n:'Facial',p:'$25',m:'',t:'An exfoliating facial for the skin under all that hair.'},
  {n:'Pencil finish',p:'$10',m:'added to any cut',t:'Enhancement that sharpens the line even more.'}];
 const BOOK=[['Haircut','$30'],['Hair & beard','$35'],['Lineup','$20'],['Kids’ cut','$30'],['Two kids','$60'],['Exfoliating facial','$25']];
-const CREW=['Sam','Rid','Tyler','Colin','Aladdin'];
 const HOURS=[null,[10,18],[10,18],[10,18],[10,22],[10,22],[10,22]];   // Sunday first
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- build the lists ---------- */
 $('#steps').innerHTML=SERVICES.map((s,i)=>`<li><h2>${s.n}</h2><p class="p"><b>${s.p}</b>${s.m}</p><p class="t">${s.t}</p><a href="#book" data-s="${i}">Book this</a></li>`).join('');
 $('#rail').innerHTML=[1,2,3,4,5,6,7].map(i=>`<button type="button" aria-label="Go to step ${i}">${i}</button>`).join('');
-$('#crew').innerHTML=CREW.map(n=>`<li><button type="button" data-b="${n}">${n}<span>Book with ${n}</span></button></li>`).join('');
 
 /* ---------- scroll films: frames arrive coarse to fine and are decoded in a small window around the playhead ---------- */
 const reel=(base,sets,onReady)=>{const R={k:'',S:null,bm:new Map,blob:[],busy:new Set,gen:0,dir:1,at:0},step=12,WIN=innerWidth<900?7:10;
@@ -44,8 +42,7 @@ const stop=i=>.10+.115*i;                             // where the camera reache
 const scr=c=>FA+(1-FA)*c*.94;                         // climb progress -> page progress (the end holds)
 let want=0,cur=0,alive=true,opened=false,mt=[];
 const open=()=>{if(!opened){opened=true;veil.classList.add('off')}};setTimeout(open,8000);
-const S1=reel('s',FILM.s,R=>{if(!opened){const k=Math.min(1,R.bm.size/9);$('#fill').setAttribute('y',130*(1-k));if(k==1)open()}tick()}),S2=reel('c',FILM.c,()=>tick());
-$('#fill').setAttribute('y',130);
+const S1=reel('s',FILM.s,R=>{if(!opened){const k=Math.min(1,R.bm.size/9);$('#fill').setAttribute('y',-1000*k);if(k==1)open()}tick()}),S2=reel('c',FILM.c,()=>tick());
 const mattes=()=>{const k=shape(),n=FILM.s[k].m;mt=[];for(let i=0;i<n;i++){const im=new Image;im.onload=()=>{if(k==S1.k){mt[i]=im;tick()}};im.src=`film/m-${k}-${String(i).padStart(3,'0')}.webp`}};
 const show=(e,o)=>{e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden'};
 const draw=()=>{const P=cur,s=clamp(P/SN),mix=ramp(FA-.02,FB,P),c=clamp((P-FA)/(1-FA)/.94);
@@ -84,16 +81,14 @@ const clock=h=>`${(Math.floor(h)+11)%12+1}${h%1?':30':''} ${h<12?'am':'pm'}`;
 const radio=(name,val,html,on)=>`<label><input type="radio" name="${name}" value="${val}" required${on?' checked':''}><span>${html}</span></label>`;
 const now=lex(),form=$('#form'),val=n=>form.elements[n]?.value||'';
 $('#oService').innerHTML=BOOK.map((s,i)=>radio('service',`${s[0]} ${s[1]}`,`${s[0]}<b>${s[1]}</b>`,!i)).join('');
-$('#oBarber').innerHTML=['First free',...CREW].map((n,i)=>radio('barber',n,n,!i)).join('');
 const opts=[];for(let i=0;opts.length<8;i++){const d=new Date(+now.d+i*864e5),w=d.getUTCDay(),h=HOURS[w];if(!h||(!i&&now.h>h[1]-1.6))continue;opts.push({w,i,l:`${DAYS[w]}, ${d.toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric'})}`,n:d.getUTCDate()})}
 $('#oDay').innerHTML=opts.map((o,i)=>radio('day',o.l,`${o.i?DAYS[o.w].slice(0,3):'Today'}<b>${o.n}</b>`,!i)).join('');
 const times=()=>{const o=opts.find(o=>o.l==val('day')),[a,b]=HOURS[o.w],was=val('time');let h=o.i?a:Math.max(a,Math.ceil((now.h+.5)*2)/2);const t=[];for(;h<=b-1;h+=.5)t.push(clock(h));$('#oTime').innerHTML=t.map((x,i)=>radio('time',x,x,t.includes(was)?x==was:!i)).join('')};
-const sum=()=>{$('#sum').textContent=`${val('service').replace(/ \$.*/,'')}, ${val('day').replace(/,.*/,'')} at ${val('time')}${val('barber')=='First free'?'':' with '+val('barber')}`};
+const sum=()=>{$('#sum').textContent=`${val('service').replace(/ \$.*/,'')}, ${val('day').replace(/,.*/,'')} at ${val('time')} with Sam`};
 times();sum();
 form.addEventListener('change',e=>{if(e.target.name=='day')times();sum()});
 const pick=(n,i)=>{const r=form.elements[n][i];r.checked=true;sum()};
 $$('[data-s]').forEach(a=>a.addEventListener('click',()=>{if(+a.dataset.s<5)pick('service',[0,1,2,3,5][+a.dataset.s])}));
-$$('[data-b]').forEach((b,i)=>b.onclick=()=>{pick('barber',i+1);$('#book').scrollIntoView({behavior:calm?'auto':'smooth'})});
 form.addEventListener('submit',async e=>{e.preventDefault();const b=$('.send button'),err=$('#err');b.disabled=true;b.textContent='Sending…';err.hidden=true;
  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form))});if(!r.ok)throw 0;$('#dsum').textContent=$('#sum').textContent+'.';form.hidden=true;$('#done').hidden=false;$('#done').focus()}
  catch{err.hidden=false}b.disabled=false;b.textContent='Send the request'});
