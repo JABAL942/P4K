@@ -24,13 +24,16 @@ const reel=(base,sets,onReady)=>{const R={k:'',S:null,bm:new Map,blob:[],busy:ne
  R.seek=f=>{const i=Math.floor(f);if(i!=R.at){R.dir=i>R.at?1:-1;R.at=i}pump()};
  R.near=i=>{let q=-1,d=1e9;for(const k of R.bm.keys()){const e=Math.abs(k-i);if(e<d){d=e;q=k}}return q};
  /* paint fractional frame f, cross-dissolving neighbours; returns the base frame */
- R.paint=(c,f,x,y,w,h)=>{const i=Math.min(R.S.n-1,Math.floor(f)),t=f-i,A=R.bm.get(i),B=R.bm.get(i+1),a=A?i:R.near(f);if(a<0)return-1;c.globalAlpha=1;c.drawImage(R.bm.get(a),x,y,w,h);if(A&&B&&t>.03){c.globalAlpha=t;c.drawImage(B,x,y,w,h);c.globalAlpha=1}return a};
+ R.paint=(c,f,x,y,w,h)=>{const i=Math.min(R.S.n-1,Math.floor(f)),t=ramp(.2,.8,f-i),A=R.bm.get(i),B=R.bm.get(i+1),a=A?i:R.near(f);if(a<0)return-1;c.globalAlpha=1;c.drawImage(R.bm.get(a),x,y,w,h);if(A&&B&&t>.03){c.globalAlpha=t;c.drawImage(B,x,y,w,h);c.globalAlpha=1}return a};
  R.load=k=>{if(k==R.k)return;R.k=k;R.S=sets[k];R.gen++;for(const b of R.bm.values())b.close();R.bm.clear();R.busy.clear();R.blob=[];const g=R.gen,q=[0,1,2,R.S.n-1];for(let s=16;s;s>>=1)for(let i=0;i<R.S.n;i+=s)if(!q.includes(i))q.push(i);
   let j=0;const next=async()=>{if(g!=R.gen||j>=q.length)return;const i=q[j++];try{const r=await fetch(`film/${base}${k}${String(i).padStart(3,'0')}.webp`);if(r.ok){const b=await r.blob();if(g==R.gen){R.blob[i]=b;pump()}}}catch{}next()};for(let i=0;i<6;i++)next()};
  return R};
 const shape=()=>innerWidth<innerHeight?'tall':'wide';
 const fit=(c,S)=>{const W=c.clientWidth,H=c.clientHeight,s=Math.max(W/S.w,H/S.h),d=Math.min(devicePixelRatio||1,Math.max(1,1/s),2),a=Math.round(W*d),b=Math.round(H*d);if(c.width!=a||c.height!=b){c.width=a;c.height=b}return{W,H,d,w:S.w*s,h:S.h*s,x:(W-S.w*s)/2,y:(H-S.h*s)/2}};
 const ease=(cur,want,dt)=>calm||Math.abs(want-cur)<2e-4?want:cur+(want-cur)*(1-Math.exp(-dt*7));
+
+/* rest on a whole frame, so a paused film is never a double exposure */
+const snap=(p,R,e)=>p<e&&R.S?Math.round(p/e*(R.S.n-1))/(R.S.n-1)*e:p;
 
 const hero=$('.hero'),film=$('#film'),matte=$('#matte'),fx=film.getContext('2d',{alpha:false}),mx=matte.getContext('2d'),h1=$('h1'),inside=$('.inside'),vid=$('.inside video'),beats=['.b0','.b1','.b2'].map(s=>$(s));
 let mt=[],want=0,cur=0,coal=null,heroOn=true,opened=false;
@@ -65,9 +68,9 @@ const frame=n=>{raf=0;const dt=Math.min(.05,prev?(n-prev)/1e3:.016);prev=n;let g
  if(go)tick();else prev=0};
 const tick=()=>{raf||=requestAnimationFrame(frame)};
 const bgs=$$('.bg');
-const scroll=()=>{const V=innerHeight,r=hero.offsetHeight-V;want=clamp(scrollY/r);heroOn=scrollY<r+V;head.classList.toggle('on',scrollY>r+V-90);
+const scroll=()=>{const V=innerHeight,r=hero.offsetHeight-V;want=snap(clamp(scrollY/r),H0,.78);heroOn=scrollY<r+V;head.classList.toggle('on',scrollY>r+V-90);
  if(want>.55&&scrollY<r+V*.8){if(!vid.src)vid.src=vid.dataset.src;if(!calm&&vid.paused)vid.play().catch(()=>{})}else if(!vid.paused)vid.pause();
- const q=fl.getBoundingClientRect();if(q.top<V*4)F1.load(shape());flyOn=q.top<V*1.1&&q.bottom>-50;fw=clamp(-q.top/(q.height-V));
+ const q=fl.getBoundingClientRect();if(q.top<V*4)F1.load(shape());flyOn=q.top<V*1.1&&q.bottom>-50;fw=F1.S?snap(clamp(-q.top/(q.height-V)),F1,1):0;
  if(!calm)for(const b of bgs){const p=b.parentElement.getBoundingClientRect();if(p.bottom>-80&&p.top<V+80)b.style.transform=`translate3d(0,${(clamp((p.top+p.height/2)/V-.5,-1,1)*-7).toFixed(2)}%,0)`}
  tick()};
 addEventListener('scroll',scroll,{passive:true});
