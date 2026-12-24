@@ -73,7 +73,7 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);anim
 #dPic{aspect-ratio:auto;height:100vh;height:100dvh;position:sticky;top:0}
 .info{padding:clamp(76px,9vh,110px) max(20px,3.4vw) 48px;align-self:center}.info h2{font-size:clamp(28px,2.9vw,44px)}#dSpec{color:var(--dim);margin-top:12px}
 .price{font-family:Marcellus,Georgia,serif;color:var(--light);font-size:30px;margin:20px 0 28px}
-#calc{display:grid;gap:14px;padding-block:24px;margin-bottom:28px;border-block:1px solid var(--line)}#calc label output{float:right;color:var(--ink)}
+#calc[hidden]{display:none}#calc{display:grid;gap:14px;padding-block:24px;margin-bottom:28px;border-block:1px solid var(--line)}#calc label output{float:right;color:var(--ink)}
 .month output{font-family:Marcellus,Georgia,serif;font-size:48px;line-height:1.1}output{font-variant-numeric:tabular-nums}
 input[type=range]{min-height:36px;border:0;accent-color:#dcb06a}.fine{font-size:14px;color:var(--dim)}
 #close{position:fixed;z-index:2;top:16px;right:16px;width:48px;height:48px;display:grid;place-items:center;border:0;background:#050505cc;color:#fff;cursor:pointer}

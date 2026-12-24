@@ -3,7 +3,8 @@ const $ = id => document.getElementById(id);
 const usd = n => "$" + Math.round(n).toLocaleString("en-US");
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const name = c => `${c.year} ${c.make} ${c.model}`;
-const miles = c => `${c.about ? "About " : ""}${c.miles.toLocaleString("en-US")} miles`;
+const price = c => c.price ? usd(c.price) : "Call for price";
+const miles = c => !c.miles ? "Ask for mileage" : `${c.about ? "About " : ""}${c.miles.toLocaleString("en-US")} miles`;
 
 // Outline drawings for cars that have no photo yet: [body, windows, front wheel x, rear wheel x]
 const SHAPES = {
@@ -68,9 +69,9 @@ const showCars = () => {
   const key = $("sort").value;
   for (const b of $("types").children) b.setAttribute("aria-pressed", b.dataset.type === type);
   const list = CARS.filter(c => type === "all" || c.type === type);
-  if (key !== "pick") list.sort((a, b) => key === "year" ? b.year - a.year : a[key] - b[key]);
-  $("count").textContent = `${list.length} ${list.length === 1 ? "car" : "cars"}, from public listings. Not yet confirmed with the dealer.`;
-  $("list").innerHTML = list.map(c => `<li><button type="button" data-id="${c.id}"><span class="yr">${c.year}</span><span class="nm">${esc(c.make)} ${esc(c.model)}<small>${miles(c)}</small></span><span class="pr">${usd(c.price)}</span></button></li>`).join("");
+  if (key !== "pick") list.sort((a, b) => key === "year" ? b.year - a.year : (a[key] || Infinity) - (b[key] || Infinity));
+  $("count").textContent = `${list.length} ${list.length === 1 ? "car" : "cars"}, mostly from public listings. Not yet confirmed with the dealer.`;
+  $("list").innerHTML = list.map(c => `<li><button type="button" data-id="${c.id}"><span class="yr">${c.year}</span><span class="nm">${esc(c.make)} ${esc(c.model)}<small>${miles(c)}</small></span><span class="pr">${price(c)}</span></button></li>`).join("");
   if (list[0]) show(list[0]);
 };
 let shown = "";
@@ -103,8 +104,9 @@ $("list").onclick = e => {
   $("dPic").innerHTML = picture(car);
   $("dName").textContent = name(car);
   $("dSpec").textContent = miles(car);
-  $("dPrice").textContent = usd(car.price);
-  $("down").max = car.price;
+  $("dPrice").textContent = price(car);
+  $("calc").hidden = !car.price;
+  $("down").max = car.price || 40000;
   showPay();
   $("car").showModal(); $("car").scrollTop = 0;
 };
