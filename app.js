@@ -131,9 +131,11 @@ $("form").onsubmit = async e => {
 // Dealer desk
 let editing = null;
 const ago = t => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-let leads = {};
+let leads = {}, locked = false;
+const showWhere = () => { $("where").textContent = locked ? "This page is for the dealer only." : store.shared() ? "Changes here update the page for everyone who can open it." : "Changes here are kept in this browser only."; };
 store.watch("leads", (rows, problem) => {
   leads = rows;
+  locked = !!problem; $("desk").querySelector(".split").hidden = locked; showWhere();   // customers who find the address see nothing
   const ids = Object.keys(rows).sort((a, b) => !!rows[a].done - !!rows[b].done || rows[b].at - rows[a].at);
   $("leads").innerHTML = problem ? "<li>Only the dealer can read requests.</li>" : ids.map(id => {
     const r = rows[id], extra = [["Day", r.day], ["Money down", r.cash], ["Monthly budget", r.budget], ["Trade", r.have]].filter(x => x[1]).map(x => `${x[0]}: ${esc(x[1])}`).join(". ");
@@ -164,7 +166,7 @@ $("edit").onsubmit = async e => {
   if (await attempt(async () => { if (file) { row.photo = await store.photo(file); row.label = ""; } if (BASE.some(c => c.id === id && c.photo === row.photo)) { delete row.photo; delete row.label; } await store.put("cars", id, row); }, `${name(row)} is saved and live on the page.`)) $("edit").hidden = true;
 };
 store.watch("cars", rows => { merge(rows); showCars(); showStock(); if ($("car").open) { const c = cars.find(c => c.id === car.id); if (c) { car = c; fillCar(); } } });
-store.ready.then(() => { $("where").textContent = store.shared() ? "Changes here update the page for everyone who can open it." : "Changes here are kept in this browser only."; });
+store.ready.then(showWhere);
 
 // Hours, always in Lexington time
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

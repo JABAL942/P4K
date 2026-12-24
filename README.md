@@ -5,7 +5,7 @@ A design concept for a used car dealer in Lexington, Kentucky. It is not the dea
 Open `index.html` in a browser. There is no build step.
 
 - `inventory.js`: the starting list of cars, with notes on where the details came from
-- `app.js`: opening animation, car list, car pages (`#car-...` links), request form and dealer desk (`#desk`)
+- `app.js`: opening animation, car list, car pages (`#car-...` links), request form and dealer desk (add `#desk` to the address; nothing on the page links to it)
 - `store.js`: where edits and requests are saved. It uses the hosted preview's database, or this browser when there is none. A real launch needs the dealer's own server and sign-in here.
 - `style.css`, `fonts/`, `photos/`, `logo/`
 
