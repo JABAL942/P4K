@@ -21,10 +21,12 @@ const merge = rows => {
 const picture = c => c.photo ? `<img src="${esc(c.photo)}" alt="${esc(name(c))}">${c.label ? `<i>${esc(c.label)}</i>` : ""}`
   : `<div class="plate" aria-hidden="true"><span style="--n:${Math.max(5, c.model.split(" ")[0].length)}">${esc(c.model.split(" ")[0])}</span></div><i>Photo to come</i>`;
 
-// Opening: the car stands in front of the name, and scrolling moves the camera in.
+// Opening: three cars in the dark. The first scroll lights them, then the camera moves in on the Escalade.
 // Each stop is [focus x, focus y (0 to 1 in the photo), zoom, where that point sits on screen x, y]
-const film = $("film"), shot = $("shot"), title = $("title"), stage = $("stage"), second = stage.querySelector(".second"), open = stage.querySelector(".open");
-const STOPS = { wide: [[.50, .50, .90, .50, .585], [.40, .47, 1.42, .79, .46]], tall: [[.43, .50, .52, .50, .50], [.40, .48, .94, .50, .35]] };
+const film = $("film"), shot = $("shot"), sides = [$("left"), $("right")], stage = $("stage"), second = stage.querySelector(".second"), open = stage.querySelector(".open");
+const STOPS = { wide: [[.50, .50, .74, .50, .405], [.40, .47, 1.42, .79, .46]], tall: [[.50, .50, .46, .50, .37], [.40, .48, .94, .50, .35]] };
+// The cars behind: size, distance from the middle, and how far up they stand, all as a share of the Escalade photo
+const BEHIND = { wide: [.80, .45, .085], tall: [.74, .30, .17] };
 const ease = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const place = () => {
   const W = stage.clientWidth, H = stage.clientHeight, side = W > H * 1.1, [from, to] = side ? STOPS.wide : STOPS.tall;
@@ -33,9 +35,12 @@ const place = () => {
   const [fx, fy, z, sx, sy] = from.map((v, k) => v + (to[k] - v) * t);
   shot.style.width = w + "px"; shot.style.height = h + "px";
   shot.style.transform = `translate3d(${W * sx - fx * w * z}px,${H * sy - fy * h * z}px,0) scale(${z})`;
-  const roof = H * from[4] - (from[1] - .175) * h * from[2];          // the letters sink behind the roof
-  title.style.transform = `translate3d(0,${roof - title.offsetHeight * (side ? .60 : .80) - t * H * .16}px,0) scale(${1 + t * .12})`;
-  title.style.opacity = 1 - ease(p, .3, .52);
+  const [size, gap, up] = side ? BEHIND.wide : BEHIND.tall, base = w * from[2], away = ease(p, .1, .5);
+  sides.forEach((el, k) => {
+    const s = base * size * (1 + away * .25), x = W / 2 + (k ? 1 : -1) * base * (gap + away * .55), y = H * from[4] + base * (.2 - up);
+    el.style.width = base * size + "px"; el.style.transformOrigin = "0 0";
+    el.style.transform = `translate3d(${x - s / 2}px,${y - s * .533}px,0) scale(${s / (base * size)})`; el.style.opacity = 1 - away;
+  });
   stage.classList.toggle("on", calm.matches || p > .035);              // the first scroll switches the lights on
   open.style.opacity = 1 - ease(p, .12, .28); open.style.visibility = p > .28 ? "hidden" : "visible";
   const o = ease(p, .5, .66); second.style.opacity = o; second.style.visibility = o ? "visible" : "hidden";
@@ -61,7 +66,7 @@ const showCars = () => {
   $("list").innerHTML = list.map(c => `<li class="${c.sold ? "sold" : ""}"><a href="#car-${esc(c.id)}"><div class="pic">${picture(c)}</div><h3><small>${c.year} ${esc(c.make)}</small>${esc(c.model)}</h3><p><span>${price(c)}</span>${miles(c)}</p></a></li>`).join("");
   $("count").textContent = `${list.length} ${list.length === 1 ? "car" : "cars"}, mostly from public listings. Not yet confirmed with the dealer.`;
   const live = cars.filter(c => !c.sold), low = Math.min(...live.map(c => c.price || Infinity));
-  $("stock").textContent = `${live.length} cars in Lexington, Kentucky${low < Infinity ? `, from ${usd(low)}` : ""}.`;
+  $("stock").textContent = `${live.length} cars at Kings Motors${low < Infinity ? `, from ${usd(low)}` : ""}.`;
   second.hidden = !live.some(c => c.id === "2018-cadillac-escalade");
   const star = live.find(c => c.id === STAR && c.photo);
   $("feature").hidden = !star;
