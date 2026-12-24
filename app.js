@@ -45,6 +45,7 @@ const place = () => {
   const y = wide.matches ? Math.min(0, Math.max(H - h * s, rise)) : rise;   // on phones the photo floats on black
   shot.style.width = w + "px"; shot.style.height = h + "px";
   shot.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
+  shot.classList.toggle("on", calm.matches || at > .1);   // the first scroll switches the lights on
   if (calm.matches) return;
   lines.forEach((el, k) => {
     const o = Math.max(0, 1 - Math.max(0, Math.abs(at - k) - .22) / .2);
