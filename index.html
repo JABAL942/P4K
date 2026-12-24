@@ -3,88 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kings Motors concept</title>
+<title>Kings Motors concept site</title>
+<meta name="claude:search" content="Website design concept for Kings Motors, a used car dealer in Lexington, Kentucky. Opens on an Escalade in front of the dealer's name, with headlights that switch on as you scroll. Browse cars, estimate a payment, send a request, and manage cars and requests in the dealer desk. Also known as a car dealership site.">
 <meta name="robots" content="noindex">
 <meta name="description" content="Design concept for a used car dealer website in Lexington, Kentucky.">
 <meta property="og:title" content="Kings Motors, design concept">
 <meta property="og:image" content="photos/share.jpg">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#050505">
 <link rel="icon" href="logo/app-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body id="top">
-<p class="note">Design concept, not the dealer's official site. The Escalade image is an illustration, and car details are not confirmed.</p>
+<p class="note">Design concept, not the dealer's official site. The Escalade is an illustration, and car details are not confirmed.</p>
 <header id="bar">
-  <nav aria-label="Main"><a href="#cars">Showroom</a><a href="#drive">Test drive</a><a href="#visit">Visit</a></nav>
-  <a class="logo" href="#top"><img src="logo/header.webp" alt="Kings Motors"></a>
+  <a class="logo" href="#top"><img src="logo/header.webp" alt="Kings Motors, home"></a>
+  <nav aria-label="Main"><a href="#cars">Cars</a><a href="#ask" data-topic="Financing">Financing</a><a href="#ask" data-topic="Trade-in">Trade-in</a><a href="#visit">Visit</a></nav>
   <a class="call" href="tel:+18595372745">(859) 537-2745</a>
 </header>
 <main>
-<section id="film">
-  <div id="stage">
-    <div id="shot"><img src="photos/escalade-off.webp" alt="Black Cadillac Escalade in a dark studio" fetchpriority="high"><div id="lit"><img src="photos/escalade-wide.webp" alt=""><i class="lamp a"></i><i class="lamp b"></i><i class="lamp c"></i><i class="lamp d"></i></div></div>
-    <div id="shade"></div>
-    <div class="line open"><h1>Good cars, beautifully kept</h1><p>Pre-owned sedans, SUVs, trucks and vans in Lexington, Kentucky.<span class="cue">Scroll to switch on the lights</span></p><a class="btn" href="#cars">Enter the showroom</a></div>
-    <div class="line"><h2>We choose where they come from</h2><p>Lease returns and new-car trades, bought through dealers we know.</p></div>
-    <div class="line"><h2>A payment that fits</h2><p>We work with a network of lenders. Open any car to estimate yours.</p></div>
-    <div class="line right"><h2>Bring the one you drive now</h2><p>A trade-in can go toward the next one.</p></div>
-    <p id="now"></p>
-  </div>
-</section>
+<section id="film"><div id="stage">
+  <h1 id="title"><span>Kings</span> <span>Motors</span></h1>
+  <div id="shot"><img src="photos/hero-off.webp" alt="Black Cadillac Escalade" fetchpriority="high"><div id="lit"><img src="photos/hero-on.webp" alt=""><i class="lamp a"></i><i class="lamp b"></i><i class="lamp c"></i><i class="lamp d"></i></div></div>
+  <div class="open"><p><span id="stock"></span><span class="cue">Scroll to switch on the lights</span></p><p id="now"></p><a class="btn" href="#cars">See the cars</a></div>
+  <div class="second"><h2>2018 Cadillac Escalade</h2><p>Call for price.</p><a class="btn" href="#car-2018-cadillac-escalade">View the Escalade</a></div>
+</div></section>
 
 <section id="cars">
-  <div class="head"><h2>The showroom</h2>
+  <div class="head"><h2>On the lot</h2>
     <div class="tools"><div id="types" role="group" aria-label="Body style"></div>
     <label for="sort"><span class="sr">Sort</span><select id="sort"><option value="pick">Our order</option><option value="price">Lowest price</option><option value="miles">Fewest miles</option><option value="year">Newest</option></select></label></div></div>
-  <div class="floor">
-    <div id="podium" class="pic"></div>
-    <div><ul id="list"></ul><p id="count" role="status"></p></div>
-  </div>
+  <ul id="list"></ul>
+  <p id="count" role="status"></p>
 </section>
 
-<section id="drive">
-  <img src="photos/drive.webp" alt="Hand on the steering wheel at dusk" loading="lazy">
-  <form id="ask">
-    <h2>Take one for a drive</h2>
+<section id="ask">
+  <div class="lead"><h2>What can we do for you?</h2>
+    <div id="topics" role="radiogroup" aria-label="What you need">
+      <label><input type="radio" name="topic" id="t1" value="Test drive" checked><b>Test drive</b><span>Pick a car and a day.</span></label>
+      <label><input type="radio" name="topic" id="t2" value="Financing"><b>Financing</b><span>Start with a budget.</span></label>
+      <label><input type="radio" name="topic" id="t3" value="Trade-in"><b>Trade-in</b><span>Tell us what you drive now.</span></label>
+      <label><input type="radio" name="topic" id="t4" value="Vehicle history"><b>Vehicle history</b><span>Ask for the report on any car.</span></label>
+    </div></div>
+  <form id="form">
     <label for="want">Car<select id="want"></select></label>
-    <label for="name">Name<input id="name" autocomplete="name" required></label>
-    <label for="phone">Phone<input id="phone" type="tel" autocomplete="tel" required></label>
-    <label for="have">Trading something in?<input id="have" placeholder="Year, make, model"></label>
-    <button class="btn">Request a drive</button>
+    <label for="day" data-for="Test drive">Day<input id="day" type="date"></label>
+    <label for="cash" data-for="Financing">Money down<input id="cash" inputmode="numeric" placeholder="$2,000"></label>
+    <label for="budget" data-for="Financing">Monthly budget<input id="budget" inputmode="numeric" placeholder="$350"></label>
+    <label for="have" data-for="Trade-in">Your car<input id="have" placeholder="Year, make, model, miles"></label>
+    <label for="who">Name<input id="who" autocomplete="name" required maxlength="80"></label>
+    <label for="phone">Phone<input id="phone" type="tel" autocomplete="tel" required maxlength="30" pattern="[0-9+()\-. ]{7,}" title="A phone number we can call"></label>
+    <button class="btn">Send request</button>
     <p id="sent" role="status"></p>
   </form>
 </section>
 
 <section id="visit">
-  <img src="photos/road.webp" alt="Car with its lights on, on a misty road" loading="lazy">
-  <div><h2>Visit us in Lexington</h2>
-    <div class="places"><div><h3>1205 Winchester Road</h3><p>Lexington, KY 40505</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=1205+Winchester+Rd+Lexington+KY+40505" target="_blank" rel="noopener" aria-label="Directions to 1205 Winchester Road">Directions</a></div>
-    <div><h3>684 East New Circle Road</h3><p>Lexington, KY 40505</p><p class="soon">Opening soon</p></div></div>
-    <p class="same">Hours at Winchester Road are below. <a class="link" href="tel:+18595372745">Call (859) 537-2745</a></p>
-    <table><caption class="sr">Opening hours at 1205 Winchester Road</caption><tbody id="hours"></tbody></table></div>
+  <h2>Come by</h2>
+  <div class="cols">
+    <div><h3>1205 Winchester Road</h3><p>Lexington, KY 40505</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=1205+Winchester+Rd+Lexington+KY+40505" target="_blank" rel="noopener">Directions</a></div>
+    <div><h3>684 East New Circle Road</h3><p>Lexington, KY 40505</p><p class="soon">Opening soon</p></div>
+    <table><caption>Hours at Winchester Road</caption><tbody id="hours"></tbody></table>
+  </div>
 </section>
 </main>
 <footer>
   <img src="logo/footer.webp" alt="Kings Motors" loading="lazy">
-  <div class="foot"><div><b>Visit</b><a href="https://www.google.com/maps/dir/?api=1&amp;destination=1205+Winchester+Rd+Lexington+KY+40505" target="_blank" rel="noopener">1205 Winchester Road<br>Lexington, KY 40505</a><span>684 East New Circle Road<br>Opening soon</span></div>
-  <div><b>Call</b><a href="tel:+18595372745">(859) 537-2745</a></div>
-  <div><b>Hours</b><span>Monday to Saturday, 9 AM to 7 PM<br>Closed Sunday</span></div>
-  <div><b>Explore</b><a href="#cars">Showroom</a><a href="#drive">Test drive</a><a href="#top">Back to top</a></div></div>
-  <p>Photos from Unsplash. Escalade image made with AI.</p>
+  <p><a href="tel:+18595372745">(859) 537-2745</a><a href="#top">Back to top</a><a href="#desk">Dealer desk</a></p>
+  <p id="credit">Escalade image made with AI. Camry photo from Unsplash.</p>
 </footer>
-<nav id="dock" aria-label="Quick links"><a href="#cars">Showroom</a><a href="tel:+18595372745">Call</a><a href="#drive">Test drive</a></nav>
+<nav id="dock" aria-label="Quick links"><a href="#cars">Cars</a><a href="tel:+18595372745">Call</a><a href="#ask">Request</a></nav>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="165"><stop stop-color="#fff4dc"/><stop offset=".4" stop-color="#d9b06a"/><stop offset="1" stop-color="#4a391c"/></linearGradient>
-<linearGradient id="skin" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="140"><stop stop-color="#3b3731"/><stop offset=".45" stop-color="#1b1917"/><stop offset=".52" stop-color="#332e27"/><stop offset="1" stop-color="#070706"/></linearGradient>
-<linearGradient id="pane" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4b4a46"/><stop offset=".5" stop-color="#0b0b0b"/></linearGradient>
-<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient>
-<radialGradient id="beam"><stop stop-color="#fff6df" stop-opacity=".9"/><stop offset="1" stop-color="#fff6df" stop-opacity="0"/></radialGradient>
-<radialGradient id="floor"><stop stop-color="#e9d3a4" stop-opacity=".26"/><stop offset="1" stop-color="#e9d3a4" stop-opacity="0"/></radialGradient></defs></svg>
 <dialog id="car" aria-labelledby="dName">
-  <button id="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  <button class="close" type="button" aria-label="Close"></button>
   <div id="dPic" class="pic"></div>
-  <div class="info"><h2 id="dName"></h2><p id="dSpec"></p><p class="price" id="dPrice"></p>
+  <div class="info"><h2 id="dName" tabindex="-1" autofocus></h2><p id="dSpec"></p><p class="price" id="dPrice"></p>
     <form id="calc">
       <p class="month"><output id="monthly"></output> a month, estimated</p>
       <label for="down">Money down <output></output><input id="down" type="range" min="0" max="40000" step="250" value="2000"></label>
@@ -92,9 +84,31 @@
       <label for="term">Months <output></output><input id="term" type="range" min="12" max="72" step="6" value="60"></label>
       <p class="fine">Not a loan offer. Taxes and fees are extra, and your rate depends on the lender.</p>
     </form>
-    <a class="btn" id="dAsk" href="#drive">Request a drive</a></div>
+    <div class="acts"><a class="btn full" href="#ask" data-topic="Test drive">Book a test drive</a><a class="btn" href="#ask" data-topic="Financing">Ask about financing</a><a class="btn" href="#ask" data-topic="Vehicle history">Ask for the history report</a><button class="text" id="copy" type="button">Copy link to this car</button></div></div>
+</dialog>
+
+<dialog id="desk" aria-labelledby="kName">
+  <button class="close" type="button" aria-label="Close"></button>
+  <h2 id="kName" tabindex="-1" autofocus>Dealer desk</h2><p id="where"></p>
+  <div class="split">
+    <section><h3>Requests</h3><ul id="leads"></ul></section>
+    <section><div class="bar"><h3>Cars</h3><button class="btn" id="add" type="button">Add a car</button></div>
+      <form id="edit" hidden>
+        <label for="eYear">Year<input id="eYear" type="number" min="1950" max="2035" required></label>
+        <label for="eMake">Make<input id="eMake" required maxlength="30"></label>
+        <label for="eModel">Model<input id="eModel" required maxlength="40"></label>
+        <label for="eType">Body<select id="eType"><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="truck">Truck</option><option value="van">Van</option></select></label>
+        <label for="ePrice">Price<input id="ePrice" type="number" min="0" placeholder="Empty: call for price"></label>
+        <label for="eMiles">Miles<input id="eMiles" type="number" min="0" placeholder="Empty: ask"></label>
+        <label for="ePhoto" class="wide">Photo<input id="ePhoto" type="file" accept="image/*"></label>
+        <label for="eSold" class="wide check"><input id="eSold" type="checkbox"> Sold</label>
+        <p class="wide acts"><button class="btn full">Save car</button><button class="text" type="button" id="cancel">Cancel</button><button class="text" type="button" id="remove">Remove from the site</button></p>
+      </form>
+      <p id="saved" role="status"></p><ul id="stocklist"></ul></section>
+  </div>
 </dialog>
 <script src="inventory.js"></script>
+<script src="store.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,15 +1,14 @@
-# P4K
+# Kings Motors concept site
 
-Concept website and logo for Kings Motors LLC, a used car dealer in Lexington, KY.
+A design concept for a used car dealer in Lexington, Kentucky. It is not the dealer's official site.
 
-Open `index.html` in a browser; there is no build step.
+Open `index.html` in a browser. There is no build step.
 
-- `inventory.js`: the cars, read from public listings on 2026-12-24 and not confirmed with the dealer.
-- `app.js`: scroll-driven opening film, showroom, car view with payment estimate, opening hours (Lexington time).
-- `logo/`: the crowned K with MOTORS, as PNG (stacked, horizontal, on black, icon, app icon).
-- `photos/`: stock photos from Unsplash (the Camry is regraded, its plate hidden) and an AI-generated Escalade. Replace the Escalade with a photo of the real car before launch.
+- `inventory.js`: the starting list of cars, with notes on where the details came from
+- `app.js`: opening animation, car list, car pages (`#car-...` links), request form and dealer desk (`#desk`)
+- `store.js`: where edits and requests are saved. It uses the hosted preview's database, or this browser when there is none. A real launch needs the dealer's own server and sign-in here.
+- `style.css`, `fonts/`, `photos/`, `logo/`
 
-Before launch: confirm the cars and add real photos, connect the request form, confirm the hours and
-address with the dealer, and remove the concept notice and the `noindex` tag.
+Before launch: confirm cars, prices, hours and both addresses with the dealer, replace the illustration and stock photo, and remove the `noindex` tag and the concept notice.
 
-Fonts: Archivo and Marcellus, under the SIL Open Font License.
+The Escalade image is AI-generated and the Camry photo is from Unsplash. Fonts are Archivo and Marcellus (SIL Open Font License).
