@@ -4,11 +4,12 @@ Concept website and logo for Kings Motors LLC, a used car dealer in Lexington, K
 
 Open `index.html` in a browser; there is no build step.
 
-- `inventory.js`: the cars. All of them are samples.
-- `app.js`: filters, payment estimate, opening hours (Lexington time).
-- `logo/`: horizontal, white, stacked, icon and app icon, as SVG (PNG copies in `logo/png/`).
+- `inventory.js`: the cars, read from public listings on 2026-12-24 and not confirmed with the dealer.
+- `app.js`: hero light, car view with payment estimate, opening hours (Lexington time).
+- `logo/`: the crowned K with MOTORS, as PNG (stacked, horizontal, on black, icon, app icon).
+- `photos/`: stock photos from Unsplash, free to use under the Unsplash License.
 
-Before launch: use real cars and photos, connect the request form, confirm the hours and
+Before launch: confirm the cars and add real photos, connect the request form, confirm the hours and
 address with the dealer, and remove the concept notice and the `noindex` tag.
 
-Fonts: Archivo and Knewave, both under the SIL Open Font License.
+Fonts: Archivo and Marcellus, under the SIL Open Font License.
