@@ -12,36 +12,32 @@
 </head>
 <body id="top">
 <p class="note">Design concept, not the dealer's official site. Cars come from public listings and are not confirmed.</p>
-<header>
+<header id="bar">
+  <nav aria-label="Main"><a href="#cars">Showroom</a><a href="#drive">Test drive</a><a href="#visit">Visit</a></nav>
   <a class="logo" href="#top"><img src="logo/header.webp" alt="Kings Motors"></a>
-  <nav aria-label="Main"><a href="#cars">Cars</a><a href="#drive">Test drive</a><a href="#visit">Visit</a></nav>
   <a class="call" href="tel:+18595372745">(859) 537-2745</a>
 </header>
 <main>
-<section class="hero" id="hero">
-  <img src="photos/hero.jpg" alt="Dark grey Toyota Camry parked at night" fetchpriority="high">
-  <img class="lit" src="photos/hero.jpg" alt="">
-  <div class="say">
-    <h1>Good cars, beautifully kept</h1>
-    <p>Pre-owned sedans, SUVs, trucks and vans in Lexington, Kentucky.</p>
-    <a class="btn" href="#cars">View the cars</a>
+<section id="film">
+  <div id="stage">
+    <div id="shot"><img src="photos/camry-wide.webp" srcset="photos/camry-small.webp 1800w, photos/camry-wide.webp 3600w" sizes="(max-width:900px) 200vw, 260vw" alt="Silver Toyota Camry in a dark studio" fetchpriority="high"><i class="lamp a"></i><i class="lamp b"></i></div>
+    <div id="shade"></div>
+    <div class="line open"><h1>Good cars, beautifully kept</h1><p>Pre-owned sedans, SUVs, trucks and vans in Lexington, Kentucky.</p><a class="btn" href="#cars">Enter the showroom</a></div>
+    <div class="line"><h2>We choose where they come from</h2><p>Lease returns and new-car trades, bought through dealers we know.</p></div>
+    <div class="line"><h2>A payment that fits</h2><p>We work with a network of lenders. Open any car to estimate yours.</p></div>
+    <div class="line right"><h2>Bring the one you drive now</h2><p>A trade-in can go toward the next one.</p></div>
+    <p id="now"></p>
   </div>
-  <p class="open" id="now"></p>
 </section>
 
-<section id="cars" class="wrap">
-  <div class="head"><h2>The collection</h2>
+<section id="cars">
+  <div class="head"><h2>The showroom</h2>
     <div class="tools"><div id="types" role="group" aria-label="Body style"></div>
-    <label for="sort">Sort <select id="sort"><option value="pick">Our order</option><option value="price">Lowest price</option><option value="miles">Fewest miles</option><option value="year">Newest</option></select></label></div></div>
-  <p id="count" role="status"></p>
-  <div id="grid"></div>
-</section>
-
-<section id="how" class="wrap">
-  <h2>Bought carefully, sold plainly</h2>
-  <dl><div><dt>Where they come from</dt><dd>Lease returns and new-car trades, bought through dealers we know.</dd></div>
-  <div><dt>Ways to pay</dt><dd>We work with a network of lenders. Open any car to estimate a payment.</dd></div>
-  <div><dt>Your current car</dt><dd>Bring it along. A trade-in can go toward the next one.</dd></div></dl>
+    <label for="sort"><span class="sr">Sort</span><select id="sort"><option value="pick">Our order</option><option value="price">Lowest price</option><option value="miles">Fewest miles</option><option value="year">Newest</option></select></label></div></div>
+  <div class="floor">
+    <div id="podium" class="pic"></div>
+    <div><ul id="list"></ul><p id="count" role="status"></p></div>
+  </div>
 </section>
 
 <section id="drive">
@@ -64,9 +60,15 @@
     <div class="row"><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=1205+Winchester+Rd+Lexington+KY+40505" target="_blank" rel="noopener">Directions</a><a class="link" href="tel:+18595372745">Call (859) 537-2745</a></div></div>
 </section>
 </main>
-<footer><img src="logo/header.webp" alt="Kings Motors"><span>Photos from Unsplash</span><a href="#top">Back to top</a></footer>
+<footer><img src="logo/footer.webp" alt="Kings Motors" loading="lazy"><span>Photos from Unsplash</span><a href="#top">Back to top</a></footer>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="36" x2="0" y2="165"><stop stop-color="#fbe6bd"/><stop offset=".45" stop-color="#cfa55f"/><stop offset="1" stop-color="#6d5327"/></linearGradient><radialGradient id="floor"><stop stop-color="#cfd6da" stop-opacity=".28"/><stop offset="1" stop-color="#cfd6da" stop-opacity="0"/></radialGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="165"><stop stop-color="#fff4dc"/><stop offset=".4" stop-color="#d9b06a"/><stop offset="1" stop-color="#4a391c"/></linearGradient>
+<linearGradient id="skin" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="140"><stop stop-color="#3b3731"/><stop offset=".45" stop-color="#1b1917"/><stop offset=".52" stop-color="#332e27"/><stop offset="1" stop-color="#070706"/></linearGradient>
+<linearGradient id="pane" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4b4a46"/><stop offset=".5" stop-color="#0b0b0b"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient>
+<radialGradient id="beam"><stop stop-color="#fff6df" stop-opacity=".9"/><stop offset="1" stop-color="#fff6df" stop-opacity="0"/></radialGradient>
+<radialGradient id="floor"><stop stop-color="#e9d3a4" stop-opacity=".26"/><stop offset="1" stop-color="#e9d3a4" stop-opacity="0"/></radialGradient></defs></svg>
 <dialog id="car" aria-labelledby="dName">
   <button id="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
   <div id="dPic" class="pic"></div>

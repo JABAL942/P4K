@@ -12,37 +12,54 @@ const SHAPES = {
   truck: ["M62 134H18V86H136L142 48C144 42 148 40 154 40H226C248 42 262 60 276 82C324 84 366 88 380 102C386 112 386 126 380 134H338M130 134H270", "M150 80L154 52C155 49 157 48 160 48H188V80ZM196 48H222C240 50 250 64 260 82L196 80Z", 304, 96],
   van: ["M62 134H26C18 120 18 84 26 60C32 44 46 36 70 36H200C240 38 270 60 300 88C342 92 368 100 378 112C384 120 384 128 378 134H338M130 134H270", "M42 76L50 52C53 47 58 44 66 44H112V78ZM120 44H184V78H120ZM192 44C226 46 252 62 280 86L192 78Z", 304, 96]
 };
-const outline = type => {
+const drawing = type => {
   const [body, glass, front, rear] = SHAPES[type];
-  const wheel = x => `<path d="M${x - 34} 134A34 34 0 0 1 ${x + 34} 134"/><circle cx="${x}" cy="136" r="26"/><circle cx="${x}" cy="136" r="17" opacity=".5"/>`;
-  return `<svg viewBox="-60 -30 520 260" aria-hidden="true"><ellipse cx="200" cy="166" rx="215" ry="9" fill="url(#floor)"/>
-  <g fill="none" stroke="url(#edge)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${body}"/><path d="${glass}" opacity=".6"/>${wheel(front)}${wheel(rear)}</g>
-  <path d="M352 103L374 110" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M20 106V114" stroke="#e0b368" stroke-width="4" stroke-linecap="round"/></svg>`;
+  const solid = body.replace("H338M130 134H270", "H20Z");
+  const wheel = x => `<circle cx="${x}" cy="136" r="32" fill="#030303"/><circle cx="${x}" cy="136" r="27" fill="#0a0a09" stroke="url(#edge)" stroke-width="1"/>${[0, 72, 144, 216, 288].map(a => `<path d="M${x - 2.5} 133L${x - 4} 114h8L${x + 2.5} 133z" fill="#8b7a58" transform="rotate(${a} ${x} 136)"/>`).join("")}<circle cx="${x}" cy="136" r="3.5" fill="#d9b06a"/>`;
+  const car = `<path d="${solid}" fill="url(#skin)"/><path d="${glass}" fill="url(#pane)" stroke="#d9b06a" stroke-opacity=".35" stroke-width=".7"/>
+    <path d="M28 100C120 92 260 94 366 110" fill="none" stroke="#fff4dc" stroke-opacity=".28" stroke-width="1"/><path d="${body}" fill="none" stroke="url(#edge)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${wheel(front)}${wheel(rear)}<path d="M352 103L375 110" stroke="#fff8e6" stroke-width="3" stroke-linecap="round"/><path d="M21 105V113" stroke="#c8462c" stroke-width="3" stroke-linecap="round"/>`;
+  return `<svg viewBox="-60 -40 520 270" aria-hidden="true"><ellipse cx="200" cy="166" rx="240" ry="12" fill="url(#floor)"/>${car}
+    <g transform="matrix(1 0 0 -1 0 328)" opacity=".16">${car}</g><circle cx="368" cy="108" r="34" fill="url(#beam)" opacity=".55"/></svg>`;
 };
-const picture = c => c.photo ? `<img src="${esc(c.photo)}" alt="" loading="lazy" style="object-position:${esc(c.focus)}"><i>Stock photo</i>` : `${outline(c.type)}<i>Photo to come</i>`;
+const picture = c => c.photo ? `<img src="${esc(c.photo)}" alt="" ><i>Stock photo</i>` : `${drawing(c.type)}<i>Photo to come</i>`;
 
-// Hero: the light drifts across the car once, then follows the pointer
-const hero = $("hero");
-const aim = (x, y) => { hero.style.setProperty("--x", x + "%"); hero.style.setProperty("--y", y + "%"); };
-if (matchMedia("(hover:hover) and (min-width:901px) and (prefers-reduced-motion:no-preference)").matches) {
-  let at = [6, 58], to = [40, 60], running = false;
-  const step = () => {
-    at = at.map((v, i) => v + (to[i] - v) * 0.045);
-    aim(...at);
-    running = Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.1;
-    if (running) requestAnimationFrame(step);
-  };
-  const go = () => { if (!running) { running = true; requestAnimationFrame(step); } };
-  hero.addEventListener("pointermove", e => {
-    const r = hero.getBoundingClientRect();
-    to = [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100];
-    go();
+// Opening film: one photo, with the camera moved by scrolling.
+// Each stop is [focus x, focus y (0 to 1 in the photo), zoom, where the focus sits on screen x, y]
+const film = $("film"), shot = $("shot"), lines = [...document.querySelectorAll("#stage .line")];
+const wide = matchMedia("(min-width:901px)"), calm = matchMedia("(prefers-reduced-motion:reduce)");
+const STOPS = {
+  wide: [[.50, .55, 1.12, .57, .43], [.36, .63, 2.7, .64, .50], [.475, .67, 3.1, .66, .52], [.66, .46, 2.1, .40, .50], [.50, .55, 1.0, .50, .50]],
+  tall: [[.40, .56, 1.0, .50, .38], [.35, .63, 1.7, .52, .36], [.475, .67, 2.0, .50, .38], [.67, .48, 1.4, .50, .38], [.45, .55, .92, .50, .42]]
+};
+const smooth = t => t * t * (3 - 2 * t);
+const place = () => {
+  const W = $("stage").clientWidth, H = $("stage").clientHeight, stops = wide.matches ? STOPS.wide : STOPS.tall;
+  const run = film.offsetHeight - H, p = calm.matches || run <= 0 ? 0 : Math.min(1, Math.max(0, -film.getBoundingClientRect().top / run));
+  const at = p * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(at));
+  const t = smooth(Math.min(1, Math.max(0, (at - i - .18) / .64)));      // rest at each stop
+  const [fx, fy, z, sx, sy] = stops[i].map((v, k) => v + (stops[i + 1][k] - v) * t);
+  const w = Math.max(W, H * 1.5), h = w / 1.5, s = Math.max(1, z);
+  const x = Math.min(0, Math.max(W - w * s, W * sx - fx * w * s)), y = Math.min(0, Math.max(H - h * s, H * sy - fy * h * s));
+  shot.style.width = w + "px"; shot.style.height = h + "px";
+  shot.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
+  if (calm.matches) return;
+  lines.forEach((el, k) => {
+    const o = Math.max(0, 1 - Math.max(0, Math.abs(at - k) - .22) / .2);
+    el.style.opacity = o; el.style.visibility = o ? "visible" : "hidden";
+    el.style.transform = `translateY(${(k - at) * 46}px)`;
   });
-  hero.addEventListener("pointerleave", () => { to = [40, 60]; go(); });
-  go();
-}
+  $("now").style.opacity = Math.max(0, 1 - at * 3);
+  shot.style.opacity = 1 - smooth(Math.max(0, at - 3.55) / .45);
+};
+let queued = false;
+const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; place(); $("bar").classList.toggle("solid", scrollY > 80); }); } };
+addEventListener("scroll", later, { passive: true });
+addEventListener("resize", later);
+place();
+$("stage").onpointermove = e => { if (e.pointerType === "mouse" && !calm.matches) $("shade").style.transform = `translate(${(e.clientX / innerWidth - .5) * 34}%,${(e.clientY / innerHeight - .5) * 26}%)`; };
 
-// Cars
+// Showroom
 const LABELS = { sedan: "Sedans", suv: "SUVs", truck: "Trucks", van: "Vans" };
 const kinds = Object.keys(LABELS).filter(k => CARS.some(c => c.type === k));
 let type = "all";
@@ -53,9 +70,20 @@ const showCars = () => {
   const list = CARS.filter(c => type === "all" || c.type === type);
   if (key !== "pick") list.sort((a, b) => key === "year" ? b.year - a.year : a[key] - b[key]);
   $("count").textContent = `${list.length} ${list.length === 1 ? "car" : "cars"}, from public listings. Not yet confirmed with the dealer.`;
-  $("grid").innerHTML = list.map(c => `<button type="button" class="card${c.photo ? " lead" : ""}" data-id="${c.id}"><span class="pic">${picture(c)}</span>
-    <span class="cap"><b>${esc(name(c))}</b><b>${usd(c.price)}</b><small>${miles(c)}</small></span></button>`).join("");
+  $("list").innerHTML = list.map(c => `<li><button type="button" data-id="${c.id}"><span class="yr">${c.year}</span><span class="nm">${esc(c.make)} ${esc(c.model)}<small>${miles(c)}</small></span><span class="pr">${usd(c.price)}</span></button></li>`).join("");
+  if (list[0]) show(list[0]);
 };
+let shown = "";
+const show = c => {
+  for (const b of $("list").querySelectorAll("button")) b.classList.toggle("on", +b.dataset.id === c.id);
+  const key = c.photo || c.type;
+  if (key === shown) return;
+  shown = key;
+  $("podium").innerHTML = picture(c);
+};
+const rowOf = e => { const b = e.target.closest("[data-id]"); return b && CARS.find(c => c.id === +b.dataset.id); };
+$("list").onpointerover = e => { const c = rowOf(e); if (c) show(c); };
+$("list").addEventListener("focusin", e => { const c = rowOf(e); if (c) show(c); });
 $("types").onclick = e => { if (e.target.dataset.type) { type = e.target.dataset.type; showCars(); } };
 $("sort").onchange = showCars;
 
@@ -68,10 +96,10 @@ const showPay = () => {
   for (const id in text) $(id).previousElementSibling.value = text[id];
   $("monthly").value = usd(r ? loan * r / (1 - (1 + r) ** -term) : loan / term);
 };
-$("grid").onclick = e => {
-  const card = e.target.closest("[data-id]");
-  if (!card) return;
-  car = CARS.find(c => c.id === +card.dataset.id);
+$("list").onclick = e => {
+  const c = rowOf(e);
+  if (!c) return;
+  car = c;
   $("dPic").innerHTML = picture(car);
   $("dName").textContent = name(car);
   $("dSpec").textContent = miles(car);
