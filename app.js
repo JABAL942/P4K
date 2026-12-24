@@ -28,21 +28,21 @@ const picture = c => c.photo ? `<img src="${esc(c.photo)}" alt="" ><i>${esc(c.la
 // Opening film: one photo, with the camera moved by scrolling.
 // Each stop is [focus x, focus y (0 to 1 in the photo), zoom, where the focus sits on screen x, y]
 const film = $("film"), shot = $("shot"), lines = [...document.querySelectorAll("#stage .line")];
-const wide = matchMedia("(min-width:901px)"), calm = matchMedia("(prefers-reduced-motion:reduce)");
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
 const STOPS = {
-  wide: [[.50, .47, 1.03, .50, .43], [.40, .47, 1.6, .72, .42], [.583, .655, 2.4, .67, .50], [.76, .44, 1.6, .36, .46], [.50, .50, 1.0, .50, .50]],
+  wide: [[.50, .44, 1.0, .53, .39], [.40, .47, 1.42, .79, .43], [.583, .655, 2.4, .67, .50], [.76, .44, 1.6, .36, .46], [.50, .50, 1.0, .50, .50]],
   tall: [[.33, .50, .62, .50, .42], [.40, .48, .98, .50, .38], [.583, .655, 1.35, .50, .38], [.78, .47, .86, .52, .40], [.50, .50, .45, .50, .42]]
 };
 const smooth = t => t * t * (3 - 2 * t);
 const place = () => {
-  const W = $("stage").clientWidth, H = $("stage").clientHeight, stops = wide.matches ? STOPS.wide : STOPS.tall;
+  const W = $("stage").clientWidth, H = $("stage").clientHeight, side = W > H * 1.25, stops = side ? STOPS.wide : STOPS.tall;
   const run = film.offsetHeight - H, p = calm.matches || run <= 0 ? 0 : Math.min(1, Math.max(0, -film.getBoundingClientRect().top / run));
   const at = p * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(at));
   const t = smooth(Math.min(1, Math.max(0, (at - i - .18) / .64)));      // rest at each stop
   const [fx, fy, z, sx, sy] = stops[i].map((v, k) => v + (stops[i + 1][k] - v) * t);
-  const w = Math.max(W, H * 1.5), h = w / 1.5, s = z;
-  const x = Math.min(0, W * sx - fx * w * s), rise = H * sy - fy * h * s;
-  const y = wide.matches ? Math.min(0, Math.max(H - h * s, rise)) : rise;   // on phones the photo floats on black
+  const w = side ? Math.min(W, H * 1.7) : Math.max(W, H * 1.5), h = w / 1.5, s = z;
+  const x = W * sx - fx * w * s, rise = H * sy - fy * h * s;
+  const y = rise;   // the photo fades to black at its edges, so it can float
   shot.style.width = w + "px"; shot.style.height = h + "px";
   shot.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
   shot.classList.toggle("on", calm.matches || at > .1);   // the first scroll switches the lights on
@@ -56,7 +56,7 @@ const place = () => {
   shot.style.opacity = 1 - smooth(Math.max(0, at - 3.55) / .45);
 };
 let queued = false;
-const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; place(); $("bar").classList.toggle("solid", scrollY > 80); }); } };
+const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; place(); $("bar").classList.toggle("solid", scrollY > 80); $("dock").classList.toggle("up", film.getBoundingClientRect().bottom < innerHeight); }); } };
 addEventListener("scroll", later, { passive: true });
 addEventListener("resize", later);
 place();

@@ -6,6 +6,8 @@
 <title>Kings Motors concept</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Design concept for a used car dealer website in Lexington, Kentucky.">
+<meta property="og:title" content="Kings Motors, design concept">
+<meta property="og:image" content="photos/share.jpg">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="logo/app-icon.png">
 <link rel="stylesheet" href="style.css">
@@ -22,7 +24,7 @@
   <div id="stage">
     <div id="shot"><img src="photos/escalade-off.webp" alt="Black Cadillac Escalade in a dark studio" fetchpriority="high"><div id="lit"><img src="photos/escalade-wide.webp" alt=""><i class="lamp a"></i><i class="lamp b"></i><i class="lamp c"></i><i class="lamp d"></i></div></div>
     <div id="shade"></div>
-    <div class="line open"><h1>Good cars, beautifully kept</h1><p>Pre-owned sedans, SUVs, trucks and vans in Lexington, Kentucky.</p><a class="btn" href="#cars">Enter the showroom</a></div>
+    <div class="line open"><h1>Good cars, beautifully kept</h1><p>Pre-owned sedans, SUVs, trucks and vans in Lexington, Kentucky.<span class="cue">Scroll to switch on the lights</span></p><a class="btn" href="#cars">Enter the showroom</a></div>
     <div class="line"><h2>We choose where they come from</h2><p>Lease returns and new-car trades, bought through dealers we know.</p></div>
     <div class="line"><h2>A payment that fits</h2><p>We work with a network of lenders. Open any car to estimate yours.</p></div>
     <div class="line right"><h2>Bring the one you drive now</h2><p>A trade-in can go toward the next one.</p></div>
@@ -41,7 +43,7 @@
 </section>
 
 <section id="drive">
-  <img src="photos/drive.jpg" alt="Hand on the steering wheel at dusk" loading="lazy">
+  <img src="photos/drive.webp" alt="Hand on the steering wheel at dusk" loading="lazy">
   <form id="ask">
     <h2>Take one for a drive</h2>
     <label for="want">Car<select id="want"></select></label>
@@ -54,13 +56,21 @@
 </section>
 
 <section id="visit">
-  <img src="photos/road.jpg" alt="Car with its lights on, on a misty road" loading="lazy">
+  <img src="photos/road.webp" alt="Car with its lights on, on a misty road" loading="lazy">
   <div><h2>1205 Winchester Road</h2><p>Lexington, KY 40505</p>
     <table><caption class="sr">Opening hours</caption><tbody id="hours"></tbody></table>
     <div class="row"><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=1205+Winchester+Rd+Lexington+KY+40505" target="_blank" rel="noopener">Directions</a><a class="link" href="tel:+18595372745">Call (859) 537-2745</a></div></div>
 </section>
 </main>
-<footer><img src="logo/footer.webp" alt="Kings Motors" loading="lazy"><span>Photos from Unsplash. Escalade image made with AI.</span><a href="#top">Back to top</a></footer>
+<footer>
+  <img src="logo/footer.webp" alt="Kings Motors" loading="lazy">
+  <div class="foot"><div><b>Visit</b><a href="https://www.google.com/maps/dir/?api=1&amp;destination=1205+Winchester+Rd+Lexington+KY+40505" target="_blank" rel="noopener">1205 Winchester Road<br>Lexington, KY 40505</a></div>
+  <div><b>Call</b><a href="tel:+18595372745">(859) 537-2745</a></div>
+  <div><b>Hours</b><span>Monday to Saturday, 9 AM to 7 PM<br>Closed Sunday</span></div>
+  <div><b>Explore</b><a href="#cars">Showroom</a><a href="#drive">Test drive</a><a href="#top">Back to top</a></div></div>
+  <p>Photos from Unsplash. Escalade image made with AI.</p>
+</footer>
+<nav id="dock" aria-label="Quick links"><a href="#cars">Showroom</a><a href="tel:+18595372745">Call</a><a href="#drive">Test drive</a></nav>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="165"><stop stop-color="#fff4dc"/><stop offset=".4" stop-color="#d9b06a"/><stop offset="1" stop-color="#4a391c"/></linearGradient>
