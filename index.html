@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kings Motors concept</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Design concept for a used car dealer website in Lexington, Kentucky.">
+<link rel="icon" href="logo/app-icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="note">Design concept, not the dealer's official site. Cars shown are samples.</p>
+<header>
+  <a class="logo" href="#top"><img src="logo/kings-motors.svg" alt="Kings Motors" height="42"></a>
+  <nav aria-label="Main"><a href="#cars">Cars</a><a href="#pay">Payments</a><a href="#trade">Trade-in</a><a href="#visit">Visit</a></nav>
+  <a class="btn small" href="tel:+18595372745">Call<span> (859) 537-2745</span></a>
+</header>
+
+<main id="top">
+<section class="hero">
+  <svg class="flags" viewBox="0 0 1400 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 8Q350 90 700 30T1400 14" fill="none" stroke="#7d0f0b" stroke-width="3"/><g id="flags"></g></svg>
+  <div class="say">
+    <h1>Used cars on Winchester Road</h1>
+    <p>Lease returns and new-car trades, bought through dealers we know. Come drive one.</p>
+    <div class="row"><a class="btn light" href="#cars">See the cars</a><a class="btn line" href="#visit">Get directions</a></div>
+  </div>
+  <svg class="front" viewBox="0 0 760 520" role="img" aria-label="A car facing you, with the lot's hours painted on its windshield">
+    <defs>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#33515f"/><stop offset="1" stop-color="#15252e"/></linearGradient>
+      <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dfe3e4"/></linearGradient>
+    </defs>
+    <ellipse cx="380" cy="492" rx="370" ry="20" fill="#120808" opacity=".55"/>
+    <rect x="82" y="390" width="104" height="104" rx="22" fill="#15161a"/><rect x="574" y="390" width="104" height="104" rx="22" fill="#15161a"/>
+    <path d="M196 58Q380 22 564 58Q586 64 596 86L664 262H96L164 86Q174 64 196 58Z" fill="#f3f5f5"/>
+    <path d="M206 78Q380 46 554 78Q568 82 574 96L630 248Q380 216 130 248L186 96Q192 82 206 78Z" fill="url(#glass)"/>
+    <path d="M470 66L554 78Q568 82 574 96L630 248L560 238Z" fill="#fff" opacity=".07"/>
+    <path d="M250 232L360 222M400 222L520 233" stroke="#0a1216" stroke-width="6" stroke-linecap="round"/>
+    <path d="M112 206Q56 192 44 214Q38 244 58 250L118 246Z" fill="#e4e8e9"/><path d="M648 206Q704 192 716 214Q722 244 702 250L642 246Z" fill="#c9cfd1"/>
+    <path d="M110 246Q380 206 650 246Q694 262 704 330H56Q66 262 110 246Z" fill="url(#hood)"/>
+    <path d="M236 246Q214 280 208 322M524 246Q546 280 552 322" stroke="#c3cacc" stroke-width="4" fill="none"/>
+    <path d="M56 318H704Q722 360 712 432Q708 458 680 460H80Q52 458 48 432Q38 360 56 318Z" fill="#eceff0"/>
+    <path d="M48 418H712Q710 458 680 460H80Q50 458 48 418Z" fill="#b9c1c4"/>
+    <path d="M222 330H538L516 392H244Z" fill="#1b1e23"/><path d="M230 350H530M237 370H523" stroke="#5b636b" stroke-width="5"/>
+    <path d="M66 332Q140 322 206 338L220 378Q130 384 72 364Z" fill="#20262b"/><path d="M694 332Q620 322 554 338L540 378Q630 384 688 364Z" fill="#20262b"/>
+    <circle cx="118" cy="352" r="17" fill="#fff6cf"/><circle cx="170" cy="357" r="13" fill="#fff6cf"/><circle cx="642" cy="352" r="17" fill="#fff6cf"/><circle cx="590" cy="357" r="13" fill="#fff6cf"/>
+    <rect x="312" y="404" width="136" height="46" rx="5" fill="#fff" stroke="#7b858a" stroke-width="3"/><text x="380" y="436" text-anchor="middle" class="plate">KINGS</text>
+    <path d="M84 430H190L176 446H96ZM676 430H570L584 446H664Z" fill="#2b3035"/>
+    <g class="marker" text-anchor="middle" transform="rotate(-3 380 150)"><text id="paint1" x="380" y="146" font-size="76">9 to 7</text><text id="paint2" x="380" y="202" font-size="42">Monday to Saturday</text></g>
+  </svg>
+</section>
+
+<section id="cars" class="band">
+  <div class="head"><h2>On the lot</h2><p class="sample">Sample cars and prices, to show the layout</p></div>
+  <form id="filters">
+    <fieldset><legend>Body</legend><div class="chips" id="types"></div></fieldset>
+    <label for="max">Up to <output id="maxOut"></output><input id="max" type="range" min="5500" max="15000" step="500" value="15000"></label>
+    <label for="sort">Sort by<select id="sort"><option value="price">Lowest price</option><option value="miles">Fewest miles</option><option value="year">Newest</option></select></label>
+  </form>
+  <p id="count" role="status"></p>
+  <ul id="grid"></ul>
+</section>
+
+<section id="pay" class="band">
+  <div><h2>Work out a payment</h2>
+    <p>We work with a network of lenders. Set the numbers to suit you, then ask us what you qualify for.</p>
+    <p class="big"><output id="monthly"></output> <span>a month</span></p>
+    <p id="payNote" class="fine"></p></div>
+  <form id="calc">
+    <label for="price">Car price <output></output><input id="price" type="range" min="4000" max="20000" step="5" value="9500"></label>
+    <label for="down">Money down <output></output><input id="down" type="range" min="0" max="8000" step="250" value="1500"></label>
+    <label for="apr">Interest rate (APR) <output></output><input id="apr" type="range" min="0" max="25" step="0.5" value="12"></label>
+    <label for="term">Months <output></output><input id="term" type="range" min="12" max="72" step="6" value="48"></label>
+  </form>
+</section>
+
+<section id="trade" class="band">
+  <div><h2>Bring your old car</h2><p>Trading one in? Tell us what you drive and which car you have your eye on. Bring the title and keys when you visit.</p>
+  <svg viewBox="0 0 400 170" aria-hidden="true" id="tradeCar"></svg></div>
+  <form id="ask">
+    <label for="name">Your name<input id="name" autocomplete="name" required></label>
+    <label for="phone">Phone<input id="phone" type="tel" autocomplete="tel" required></label>
+    <label for="want">Car you like<select id="want"></select></label>
+    <label for="have">Car you would trade<input id="have" placeholder="Year, make, model, miles"></label>
+    <button class="btn">Send request</button>
+    <p id="sent" role="status"></p>
+  </form>
+</section>
+
+<section id="visit" class="band">
+  <div><h2>1205 Winchester Rd</h2><p>Lexington, KY 40505</p>
+    <div class="row"><a class="btn light" href="https://www.google.com/maps/dir/?api=1&amp;destination=1205+Winchester+Rd+Lexington+KY+40505" target="_blank" rel="noopener">Open in Maps</a><a class="btn line" href="tel:+18595372745">(859) 537-2745</a></div></div>
+  <table><caption id="now"></caption><tbody id="hours"></tbody></table>
+</section>
+</main>
+<footer><img src="logo/kings-motors-white.svg" alt="Kings Motors" height="48"><span>1205 Winchester Rd, Lexington, KY 40505</span><a href="#top">Back to top</a></footer>
+<script src="inventory.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
