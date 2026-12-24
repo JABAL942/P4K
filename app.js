@@ -51,6 +51,7 @@ place();
 // The lot
 const LABELS = { sedan: "Sedans", suv: "SUVs", truck: "Trucks", van: "Vans" };
 let type = "all";
+const STAR = "2022-chevrolet-silverado-ltd-rst";   // the car shown large below the list
 const showCars = () => {
   const kinds = Object.keys(LABELS).filter(k => cars.some(c => c.type === k)), key = $("sort").value;
   $("types").innerHTML = ["all", ...kinds].map(k => `<button type="button" data-type="${k}" aria-pressed="${k === type}">${LABELS[k] || "All"}</button>`).join("");
@@ -62,6 +63,9 @@ const showCars = () => {
   const live = cars.filter(c => !c.sold), low = Math.min(...live.map(c => c.price || Infinity));
   $("stock").textContent = `${live.length} cars in Lexington, Kentucky${low < Infinity ? `, from ${usd(low)}` : ""}.`;
   second.hidden = !live.some(c => c.id === "2018-cadillac-escalade");
+  const star = live.find(c => c.id === STAR && c.photo);
+  $("feature").hidden = !star;
+  if (star) $("feature").innerHTML = `<img src="${esc(star.photo)}" alt="${esc(name(star))}" loading="lazy"><div><h2>${esc(star.model.split(" ")[0])}</h2><p>${esc(name(star))}</p><p class="price">${price(star)}</p><a class="btn" href="#car-${esc(star.id)}">View the ${esc(star.model.split(" ")[0])}</a></div><i>${esc(star.label)}</i>`;
   const kept = $("want").value;
   $("want").innerHTML = `<option value="">Not sure yet</option>` + live.map(c => `<option>${esc(name(c))}</option>`).join("");
   $("want").value = kept; if ($("want").selectedIndex < 0) $("want").value = "";

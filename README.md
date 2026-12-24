@@ -11,4 +11,4 @@ Open `index.html` in a browser. There is no build step.
 
 Before launch: confirm cars, prices, hours and both addresses with the dealer, replace the illustration and stock photo, and remove the `noindex` tag and the concept notice.
 
-The Escalade image is AI-generated and the Camry photo is from Unsplash. Fonts are Archivo and Marcellus (SIL Open Font License).
+The Escalade image is AI-generated. The other car photos are stock photos from Pexels and Unsplash, cut out and relit in a dark studio, with licence plates covered. They are not the cars for sale. Fonts are Archivo and Marcellus (SIL Open Font License).
