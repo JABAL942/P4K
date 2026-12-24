@@ -23,15 +23,15 @@ const drawing = type => {
   return `<svg viewBox="-60 -40 520 270" aria-hidden="true"><ellipse cx="200" cy="166" rx="240" ry="12" fill="url(#floor)"/>${car}
     <g transform="matrix(1 0 0 -1 0 328)" opacity=".16">${car}</g><circle cx="368" cy="108" r="34" fill="url(#beam)" opacity=".55"/></svg>`;
 };
-const picture = c => c.photo ? `<img src="${esc(c.photo)}" alt="" ><i>Stock photo</i>` : `${drawing(c.type)}<i>Photo to come</i>`;
+const picture = c => c.photo ? `<img src="${esc(c.photo)}" alt="" ><i>${esc(c.label || "Stock photo")}</i>` : `${drawing(c.type)}<i>Photo to come</i>`;
 
 // Opening film: one photo, with the camera moved by scrolling.
 // Each stop is [focus x, focus y (0 to 1 in the photo), zoom, where the focus sits on screen x, y]
 const film = $("film"), shot = $("shot"), lines = [...document.querySelectorAll("#stage .line")];
 const wide = matchMedia("(min-width:901px)"), calm = matchMedia("(prefers-reduced-motion:reduce)");
 const STOPS = {
-  wide: [[.50, .55, 1.12, .57, .43], [.36, .63, 2.7, .64, .50], [.475, .67, 3.1, .66, .52], [.66, .46, 2.1, .40, .50], [.50, .55, 1.0, .50, .50]],
-  tall: [[.40, .56, 1.0, .50, .38], [.35, .63, 1.7, .52, .36], [.475, .67, 2.0, .50, .38], [.67, .48, 1.4, .50, .38], [.45, .55, .92, .50, .42]]
+  wide: [[.50, .47, 1.03, .50, .43], [.40, .47, 1.6, .72, .42], [.583, .655, 2.4, .67, .50], [.76, .44, 1.6, .36, .46], [.50, .50, 1.0, .50, .50]],
+  tall: [[.33, .50, .62, .50, .42], [.40, .48, .98, .50, .38], [.583, .655, 1.35, .50, .38], [.78, .47, .86, .52, .40], [.50, .50, .45, .50, .42]]
 };
 const smooth = t => t * t * (3 - 2 * t);
 const place = () => {
@@ -40,8 +40,9 @@ const place = () => {
   const at = p * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(at));
   const t = smooth(Math.min(1, Math.max(0, (at - i - .18) / .64)));      // rest at each stop
   const [fx, fy, z, sx, sy] = stops[i].map((v, k) => v + (stops[i + 1][k] - v) * t);
-  const w = Math.max(W, H * 1.5), h = w / 1.5, s = Math.max(1, z);
-  const x = Math.min(0, Math.max(W - w * s, W * sx - fx * w * s)), y = Math.min(0, Math.max(H - h * s, H * sy - fy * h * s));
+  const w = Math.max(W, H * 1.5), h = w / 1.5, s = z;
+  const x = Math.min(0, W * sx - fx * w * s), rise = H * sy - fy * h * s;
+  const y = wide.matches ? Math.min(0, Math.max(H - h * s, rise)) : rise;   // on phones the photo floats on black
   shot.style.width = w + "px"; shot.style.height = h + "px";
   shot.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
   if (calm.matches) return;
@@ -91,6 +92,7 @@ $("sort").onchange = showCars;
 // Car view with payment estimate
 let car = CARS[0];
 const showPay = () => {
+  if (!car.price) return;
   const [down, apr, term] = ["down", "apr", "term"].map(id => +$(id).value);
   const loan = Math.max(0, car.price - down), r = apr / 1200;
   const text = { down: usd(down), apr: apr + "%", term };
