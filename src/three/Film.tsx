@@ -18,7 +18,7 @@ if(steam>.01){vec2 q=(p-vec2((narrow>.5?${((TEA[0] - 0.405) / 0.5).toFixed(3)}:$
 c+=vec3(1.,.94,.84)*smoothstep(.40,.85,k)*smoothstep(0.,.12,y)*smoothstep(1.,.25,y)*smoothstep(.075,.01,abs(w))*.30*steam;}
 vec2 e=v*vec2(r.x/r.y,1.);float l=0.;for(int i=0;i<3;i++){float k=float(i);vec2 q=e*(5.+k*4.)+m*(18.+k*26.)+vec2(t*.05*(k+1.),t*.035*(k+1.)+k*7.);vec2 c0=floor(q),w=fract(q)-.5;float x=h(c0+k*3.);if(x>.80){vec2 jj=(vec2(h(c0+1.7),h(c0+5.1))-.5)*.6;l+=smoothstep(.030,.0,length(w-jj))*(.35+.65*sin(t*.6+x*90.)*.5+.3);}}
 c+=vec3(1.,.80,.48)*l*.34*(1.-smoothstep(.55,1.,v.y));
-if(end>0.)c=mix(c,vec3(.0157,.0745,.0549),smoothstep(end-.30,end,v.y));
+if(end>0.)c=mix(c,vec3(.0157,.0745,.0549),smoothstep(end-.13,end,v.y));
 c+=(h(gl_FragCoord.xy+t)-.5)*.022;gl_FragColor=vec4(c,1.);}`;
 
 type Props = { base: string; progress: RefObject<number>; turn: RefObject<number>; tops: RefObject<number[]>; rtl: boolean; lite: boolean; active: boolean; onReady: () => void };
@@ -63,9 +63,9 @@ export default function Film({ base, progress, turn, tops, rtl, lite, active, on
         if (shown[0] !== A) { upload(0, bitmaps.get(A)!); shown[0] = A; } if (shown[1] !== B) { upload(1, bitmaps.get(B)!); shown[1] = B; }
         const W = el.clientWidth, H = el.clientHeight, k = Math.min(4, Math.floor(p)), f = p - k, tall = tops.current ?? [], top = (tall[k] ?? 0.55) + ((tall[k + 1] ?? 0.55) - (tall[k] ?? 0.55)) * f * f * (3 - 2 * f);
         // Wide screens fill the frame; on phones the picture ends where the text begins.
-        const ar = wide ? 16 / 9 : 8 / 9, box = wide ? H : H * (top + 0.10), zoom = 1.035 + 0.008 * Math.sin(t * 0.22), hh = Math.max(box, W / ar) * zoom, ww = hh * ar, fx = wide ? (rtl ? 0.36 : 0.64) : 0.5;
-        const ox = Math.min(0, Math.max(W - ww, W * fx - ww * fx)), oy = wide ? (H - hh) * 0.62 : Math.min(0, (box - hh) * 0.5);
-        gl.uniform1f(U.f, pair ? x - i : 0); gl.uniform1f(U.fa, A); gl.uniform1f(U.fb, B); gl.uniform1f(U.t, t % 1000); gl.uniform1f(U.flip, wide && rtl ? 1 : 0); gl.uniform1f(U.narrow, wide ? 0 : 1); gl.uniform1f(U.end, wide ? 0 : top + 0.07);
+        const ar = wide ? 16 / 9 : 8 / 9, box = wide ? H : H * (top + 0.05), zoom = 1.035 + 0.008 * Math.sin(t * 0.22), hh = Math.max(box, W / ar) * zoom, ww = hh * ar, fx = wide ? (rtl ? 0.36 : 0.64) : 0.5;
+        const ox = Math.min(0, Math.max(W - ww, W * fx - ww * fx)), oy = wide ? (H - hh) * 0.62 : Math.min(0, (box - hh) * 0.72);
+        gl.uniform1f(U.f, pair ? x - i : 0); gl.uniform1f(U.fa, A); gl.uniform1f(U.fb, B); gl.uniform1f(U.t, t % 1000); gl.uniform1f(U.flip, wide && rtl ? 1 : 0); gl.uniform1f(U.narrow, wide ? 0 : 1); gl.uniform1f(U.end, wide ? 0 : top + 0.05);
         gl.uniform1f(U.steam, Math.max(0, 1 - Math.abs(p - 4) * 5)); gl.uniform2f(U.m, -(eye[0] * 0.030 + Math.max(-1, Math.min(1, spin)) * 0.045 + Math.sin(t * 0.31) * 0.006), -(eye[1] * 0.014 + Math.cos(t * 0.27) * 0.004)); gl.uniform2f(U.s, ww / W, hh / H); gl.uniform2f(U.o, ox / W, oy / H); gl.uniform2f(U.r, W, H);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (!ready) { ready = true; done.current(); }
