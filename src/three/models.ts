@@ -17,8 +17,8 @@ export type Opts = { lite?: boolean };
 function leafGeo(len: number, wid: number, curl = 0.25, serrate = 0, seg = 14) {
   const g = new THREE.PlaneGeometry(1, 1, 8, seg);
   return sculpt(g, (p) => {
-    const t = p.y + 0.5, u = p.x * 2, w = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.9) * wid * (1 + serrate * Math.abs(Math.sin(t * 34)) * Math.abs(u));
-    p.set(u * w / 2, t * len, Math.sin(t * Math.PI * 0.8) * curl * len + Math.abs(u) * w * 0.22);
+    const t = p.y + 0.5, u = p.x * 2, w0 = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, 0.8))), 0.9) * wid, w = w0 * (1 + serrate * Math.abs(Math.sin(t * 34)) * u ** 4);
+    p.set(u * w / 2, t * len, Math.sin(t * Math.PI * 0.8) * curl * len + Math.abs(u) * w0 * 0.22);
   }, false);
 }
 const oliveMat = () => phy({ roughness: 0.24, clearcoat: 0.7, clearcoatRoughness: 0.25 });
@@ -40,7 +40,7 @@ export function oliveBranch() {
 export function mint() {
   const g = new THREE.Group(), r = seeded(5);
   const veins = canvasTexture(256, 256, (c) => { c.fillStyle = '#bbb'; c.fillRect(0, 0, 256, 256); c.strokeStyle = '#333'; c.lineWidth = 7; c.filter = 'blur(3px)'; c.beginPath(); c.moveTo(128, 0); c.lineTo(128, 256); for (let y = 10; y < 256; y += 26) { c.moveTo(128, y + 24); c.quadraticCurveTo(70, y + 10, 4, y - 14); c.moveTo(128, y + 24); c.quadraticCurveTo(186, y + 10, 252, y - 14); } c.stroke(); });
-  const m = phy({ color: 0x3f8a2c, roughness: 0.5, side: D, bumpMap: veins, bumpScale: 1.6, sheen: 0.4, sheenColor: new THREE.Color(0xb6e08a) });
+  const m = phy({ color: 0x3f8a2c, roughness: 0.5, side: D, bumpMap: veins, bumpScale: 0.5, sheen: 0.4, sheenColor: new THREE.Color(0xb6e08a) });
   g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, -1, 0], [0.05, -0.3, 0.04], [0, 0.45, 0]].map((p) => new THREE.Vector3(...(p as [number, number, number])))), 24, 0.03, 8), std({ color: 0x6f8f45, roughness: 0.7 })));
   g.add(scatter(leafGeo(1, 0.8, 0.12, 0.1, 40), m, 18, (o, i, c) => { const tier = Math.floor(i / 2), side = i % 2, up = tier / 8; o.position.y = mix(-0.55, 0.5, up); o.rotation.set(mix(1.35, 0.35, up), 0, 0); o.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), tier * 1.45 + side * Math.PI + r() * 0.3); o.scale.setScalar(mix(0.85, 0.4, up)); c.setScalar(mix(0.8, 1.25, up)); }));
   return g;
@@ -56,7 +56,7 @@ export function bottle({ lite }: Opts = {}) {
   const soft = (p: P2[]) => { let q = outline(p); for (let n = 0; n < 6; n++) q = q.map((v, i) => (i === 0 || i === q.length - 1 ? v : new THREE.Vector2((q[i - 1].x + v.x * 2 + q[i + 1].x) / 4, (q[i - 1].y + v.y * 2 + q[i + 1].y) / 4))); return new THREE.LatheGeometry(q, 96); };
   const liquid = mesh(soft(oil), lite
     ? phy({ color: 0xd59a12, emissive: 0x9a6200, emissiveIntensity: 0.55, roughness: 0.06, clearcoat: 1, transparent: true, opacity: 0.93 })
-    : phy({ color: 0xffd23e, roughness: 0.02, transmission: 0.82, ior: 1.47, thickness: 0.9, attenuationColor: new THREE.Color(0xf0b010), attenuationDistance: 1.6, emissive: 0xb87a00, emissiveIntensity: 0.55, specularIntensity: 1 }));
+    : phy({ color: 0xf7b80a, roughness: 0.02, transmission: 0.82, ior: 1.47, thickness: 0.9, attenuationColor: new THREE.Color(0xf0b010), attenuationDistance: 1.6, emissive: 0xa86a00, emissiveIntensity: 0.4, specularIntensity: 1 }));
   liquid.name = 'liquid';
   const body = mesh(soft(out), glass); body.renderOrder = 3;
   const cork = mesh(new THREE.CylinderGeometry(0.165, 0.15, 0.4, 32), std({ color: 0xb98a5a, roughness: 0.95, bumpMap: grain(128, 230, 2), bumpScale: 2 })); cork.position.y = 1.52;
@@ -167,11 +167,11 @@ export function baklava({ lite }: Opts = {}) {
   };
   g.add(piece(-0.62, 0.1, 0.1), piece(0.62, 0.05, -0.12)); const top = piece(0, -0.02, 0.62); top.position.y = 0.44; g.add(top); return g;
 }
-export function tea({ lite }: Opts = {}) {
+export function tea() {
   const g = new THREE.Group();
   const outer: P2[] = [[0, 0], [0.25, 0], [0.3, 0.04], [0.33, 0.2], [0.27, 0.48], [0.25, 0.62], [0.3, 0.86], [0.36, 1.04]];
   const glass = mesh(new THREE.LatheGeometry(spline(outer, 60), 80), phy({ color: 0xffffff, roughness: 0.02, transparent: true, opacity: 0.2, clearcoat: 1, envMapIntensity: 1.8, side: D, depthWrite: false })); glass.renderOrder = 3;
-  const brew = mesh(new THREE.LatheGeometry([...spline([[0, 0.06], [0.255, 0.075], [0.31, 0.2], [0.253, 0.48], [0.233, 0.62], [0.282, 0.86], [0.294, 0.9]], 60), new THREE.Vector2(0, 0.895)], 80), lite ? phy({ color: 0xa62c06, emissive: 0x8a2202, emissiveIntensity: 0.6, roughness: 0.05, clearcoat: 1 }) : phy({ color: 0xff7a2a, transmission: 1, thickness: 0.6, ior: 1.34, attenuationColor: new THREE.Color(0xb32a02), attenuationDistance: 0.32, roughness: 0.02, emissive: 0x5a1400, emissiveIntensity: 0.5 }));
+  const brew = mesh(new THREE.LatheGeometry([...spline([[0, 0.06], [0.255, 0.075], [0.31, 0.2], [0.253, 0.48], [0.233, 0.62], [0.282, 0.86], [0.294, 0.9]], 60), new THREE.Vector2(0, 0.895)], 80), phy({ color: 0x7c2c04, emissive: 0x6a2400, emissiveIntensity: 0.3, roughness: 0.06, clearcoat: 1, envMapIntensity: 0.7 }));
   const saucer = mesh(lathe([[0, 0], [0.34, 0], [0.5, 0.05], [0.74, 0.13], [0.78, 0.15], [0.76, 0.165], [0.5, 0.085], [0.3, 0.04], [0, 0.04]], 90), phy({ color: 0xf7efe2, roughness: 0.18, clearcoat: 1, side: D }));
   const ring = (r: number, y: number) => { const t = mesh(new THREE.TorusGeometry(r, 0.011, 10, 90), gold()); t.rotation.x = Math.PI / 2; t.position.y = y; return t; };
   glass.position.y = brew.position.y = 0.045; g.add(saucer, brew, glass, ring(0.775, 0.155), ring(0.353, 1.085));

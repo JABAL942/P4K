@@ -13,30 +13,30 @@ type Pose = [number, number, number, number, number, number, number] | null;
 type Actor = { key: string; model: ModelName; spin?: number; poses: Pose[] };
 const T = Math.PI * 2;
 const CAST: Actor[] = [
-  { key: 'bottle', model: 'bottle', poses: [[0, 0.05, 0, 1.12, 0, 0.1, 0.05], [0.1, -0.35, 3.1, 1.3, 0.08, T * 0.86, -0.1], [2.9, 3.8, -4, 1, 0, T * 1.2, 0.8], null, null, null] },
-  { key: 'pomHalf', model: 'pomHalf', poses: [[1.55, -1.15, 1.1, 0.72, -0.22, -0.28, 0.16], [3.2, -2.7, 0.5, 0.7, 0, 0.5, 0.6], [3.6, -3.6, -3, 0.7, 0, 1, 1], [0.95, -0.7, 1.7, 1, -0.14, -0.34, 0.12], [3.4, -3.5, -2, 0.7, 0, -1.2, 0.4], null] },
-  { key: 'pom', model: 'pomegranate', spin: 0.08, poses: [[-1.75, -1.35, -0.5, 0.66, 0.2, 0.4, 0.35], [-3.4, -2.4, -1.5, 0.6, 0, 1.4, 0.4], null, [2.15, 0.75, -1.6, 0.7, 0.15, 2, -0.3], null, null] },
-  { key: 'branchA', model: 'oliveBranch', poses: [[-1.35, 1.75, -0.6, 0.95, 0.2, 0.2, 0.35], [-1.5, 1.35, 1.5, 0.95, 0.1, 0.5, 0.05], [-3.4, 3.4, -2, 1, 0, 0.6, 1], [-1.9, 1.9, -1.4, 0.9, 0, 0.4, 0.5], null, [-1.9, 1.7, -1, 1.1, 0.1, 0.2, 0.2]] },
-  { key: 'branchB', model: 'oliveBranch', poses: [[1.75, 1.35, -1.2, 0.8, 0.3, 2.7, -0.3], [1.65, -1.25, 1.3, 0.95, 0.2, 2.9, 0.15], [3.8, -2, -3, 0.8, 0, 3.3, -1], null, null, [2, -1.6, -1, 1, 0.1, 2.9, -0.1]] },
-  { key: 'olives', model: 'olives', spin: 0.12, poses: [[-0.95, -1.75, 1.3, 0.52, 0, 0, 0], [-1.35, -1.35, 2.2, 0.55, 0.3, 1, 0], null, [-0.85, -1.55, 0.7, 0.72, 0.2, 2, 0.4], null, null] },
-  { key: 'tea', model: 'tea', poses: [[-1.7, 0.42, 0.4, 0.62, 0.22, 0.3, 0.06], null, null, null, [1.25, -0.45, 1.3, 1.02, 0.26, 0.6, 0.02], null] },
-  { key: 'dateA', model: 'date', spin: 0.18, poses: [[2.3, 0.2, 0.3, 0.42, 0.5, 0, 0.9], null, null, null, [-1.35, -1.35, 1.6, 0.58, 0.9, 0.5, 1.2], null] },
-  { key: 'dateB', model: 'date', spin: -0.14, poses: [[2.05, -0.28, -0.4, 0.38, 1, 1, -0.5], null, null, null, [-0.55, -1.72, 1.9, 0.54, 1.2, 1.6, 0.5], null] },
+  { key: 'bottle', model: 'bottle', poses: [[0, 0.05, 0, 1.12, 0, 0.1, 0.05], [0.1, -0.35, 3.1, 1.3, 0.08, T * 0.86, -0.1], [2.9, 3.8, -4, 1, 0, T * 1.2, 0.8], null, null, [-0.55, 0.45, -1, 0.92, 0, 0.35, -0.03]] },
+  { key: 'pomHalf', model: 'pomHalf', poses: [[1.55, -1.15, 1.1, 0.72, -0.22, -0.28, 0.16], [3.2, -2.7, 0.5, 0.7, 0, 0.5, 0.6], null, [0.95, -0.7, 1.7, 1, -0.14, -0.34, 0.12], null, [-0.95, -1.35, 1.6, 0.62, -0.2, 0.3, 0.1]] },
+  { key: 'pom', model: 'pomegranate', spin: 0.08, poses: [[-1.75, -1.35, -0.5, 0.66, 0.2, 0.4, 0.35], null, null, [2.15, 0.75, -1.6, 0.7, 0.15, 2, -0.3], null, [-1.75, -0.75, -0.3, 0.56, 0.2, 1.2, 0.3]] },
+  { key: 'branchA', model: 'oliveBranch', poses: [[-1.35, 1.75, -0.6, 0.95, 0.2, 0.2, 0.35], [-1.5, 1.35, 1.5, 0.95, 0.1, 0.5, 0.05], [-3.4, 3.4, -2, 1, 0, 0.6, 1], [-1.9, 1.9, -1.4, 0.9, 0, 0.4, 0.5], null, [-1.5, 1.75, -1.2, 0.85, 0.2, 0.3, 0.3]] },
+  { key: 'branchB', model: 'oliveBranch', poses: [[1.75, 1.35, -1.2, 0.8, 0.3, 2.7, -0.3], [1.65, -1.25, 1.3, 0.95, 0.2, 2.9, 0.15], [3.8, -2, -3, 0.8, 0, 3.3, -1], null, null, [2.1, 1.1, -2, 0.8, 0.2, 2.8, -0.2]] },
+  { key: 'olives', model: 'olives', spin: 0.12, poses: [[-0.95, -1.75, 1.3, 0.52, 0, 0, 0], [-1.35, -1.35, 2.2, 0.55, 0.3, 1, 0], null, [-0.85, -1.55, 0.7, 0.72, 0.2, 2, 0.4], null, [-0.2, -0.9, 0.9, 0.4, 0.2, 2.6, 0.2]] },
+  { key: 'tea', model: 'tea', poses: [[-1.35, 0.42, 0.3, 0.56, 0.22, 0.3, 0.06], null, null, null, [1.25, -0.45, 1.3, 1.02, 0.26, 0.6, 0.02], [1.95, 0.35, 0.1, 0.66, 0.24, 0.8, 0.02]] },
+  { key: 'dateA', model: 'date', spin: 0.18, poses: [[2.3, 0.2, 0.3, 0.42, 0.5, 0, 0.9], null, null, null, [-1.35, -1.35, 1.6, 0.58, 0.9, 0.5, 1.2], [0.15, -1.85, 1.7, 0.34, 0.9, 0.5, 1.2]] },
+  { key: 'dateB', model: 'date', spin: -0.14, poses: [[2.05, -0.28, -0.4, 0.38, 1, 1, -0.5], null, null, null, [-0.55, -1.72, 1.9, 0.54, 1.2, 1.6, 0.5], [0.75, -1.95, 1.3, 0.32, 1.2, 1.6, 0.5]] },
   { key: 'dateC', model: 'date', spin: 0.1, poses: [null, null, null, null, [-1.95, -0.6, 0.2, 0.5, 0.3, 1.2, -0.4], null] },
-  { key: 'mint', model: 'mint', spin: 0.1, poses: [[0.98, 1.05, 0.7, 0.44, 0.5, 0.4, -0.55], [2.6, 2.2, -0.5, 0.5, 0.6, 1, -0.9], null, [-0.5, 0.75, 1.3, 0.82, 0.45, 1.4, 0.35], [2.35, 1.35, -0.5, 0.5, 0.5, 2, -0.5], null] },
-  { key: 'cinnamon', model: 'cinnamon', spin: 0.09, poses: [[-2.55, -0.35, -0.9, 0.48, 0.3, 0.2, 0.95], [-3.6, 0.2, -2, 0.5, 0.3, 1, 1.2], [-1.1, 0.75, 1.5, 0.82, 0.35, 1.6, 0.85], [-3.8, 1.8, -3, 0.6, 0, 2, 1], null, null] },
-  { key: 'aniseA', model: 'anise', spin: 0.22, poses: [[1.15, -0.05, 1.5, 0.27, 0.5, 0.4, 0], [2.3, 0.6, 1.2, 0.27, 1, 1.5, 0], [1.35, 0.95, 1.8, 0.62, 0.35, -0.3, 0.4], [3.6, 2.6, -2, 0.4, 1, 1, 0], null, null] },
+  { key: 'mint', model: 'mint', spin: 0.1, poses: [[0.98, 1.05, 0.7, 0.44, 0.5, 0.4, -0.55], [2.6, 2.2, -0.5, 0.5, 0.6, 1, -0.9], null, [-0.5, 0.75, 1.3, 0.82, 0.45, 1.4, 0.35], [2.35, 1.35, -0.5, 0.5, 0.5, 2, -0.5], [1.55, 1.75, -0.6, 0.42, 0.5, 1.2, -0.5]] },
+  { key: 'cinnamon', model: 'cinnamon', spin: 0.09, poses: [[2.75, 1.05, -0.9, 0.42, 0.3, 0.2, 0.95], null, [-1.1, 0.75, 1.5, 0.82, 0.35, 1.6, 0.85], null, null, null] },
+  { key: 'aniseA', model: 'anise', spin: 0.22, poses: [[1.15, -0.05, 1.5, 0.27, 0.5, 0.4, 0], [2.3, 0.6, 1.2, 0.27, 1, 1.5, 0], [1.35, 0.95, 1.8, 0.62, 0.35, -0.3, 0.4], [3.6, 2.6, -2, 0.4, 1, 1, 0], null, [-1.55, 0.35, 0.9, 0.24, 0.4, 0.2, 0.3]] },
   { key: 'aniseB', model: 'anise', spin: -0.16, poses: [[-0.98, 0.95, 1.2, 0.2, 0.9, 0.2, 1], null, [2.2, -0.35, -0.2, 0.5, -0.5, 0.6, 1], null, [2.5, -1.6, -0.5, 0.34, 0.6, 0.3, 0], null] },
-  { key: 'bowl', model: 'spiceBowl', poses: [[0.1, -2.35, -0.4, 0.62, 0.32, 0, 0], [0.2, -4, 0, 0.7, 0.3, 0.4, 0], [0.15, -1.15, 1.2, 1.12, 0.42, 0.9, 0.03], [0.4, -4.4, 0, 0.9, 0.3, 1.4, 0], null, null] },
+  { key: 'bowl', model: 'spiceBowl', poses: [[0.1, -2.35, -0.4, 0.62, 0.32, 0, 0], null, [0.15, -1.15, 1.2, 1.12, 0.42, 0.9, 0.03], null, null, [0.75, 0.75, -1.6, 0.5, 0.4, 0, 0]] },
   { key: 'saffron', model: 'saffron', spin: 0.12, poses: [[0.62, 1.85, 0.3, 0.42, 0.5, 0, 0.3], null, [0.1, 1.62, 0.4, 0.95, 0.35, 1, 0.12], null, null, null] },
-  { key: 'pistA', model: 'pistachio', spin: 0.3, poses: [[-0.62, -0.75, 1.9, 0.16, 0.3, 0.4, 0.8], null, null, null, [0.35, -1.75, 2.2, 0.27, 0.4, 0.3, 1.1], null] },
-  { key: 'pistB', model: 'pistachio', spin: -0.25, poses: [[0.75, -1.7, 1.8, 0.17, 0.8, 1, -0.4], null, null, null, [1, -1.95, 1.6, 0.26, 0.2, -0.5, -0.7], null] },
+  { key: 'pistA', model: 'pistachio', spin: 0.3, poses: [[-0.62, -0.75, 1.9, 0.16, 0.3, 0.4, 0.8], null, null, null, [0.35, -1.75, 2.2, 0.27, 0.4, 0.3, 1.1], [1.55, -1.75, 1.6, 0.16, 0.4, 0.4, 1.1]] },
+  { key: 'pistB', model: 'pistachio', spin: -0.25, poses: [[0.75, -1.7, 1.8, 0.17, 0.8, 1, -0.4], null, null, null, [1, -1.95, 1.6, 0.26, 0.2, -0.5, -0.7], [-0.15, 1.9, -0.2, 0.15, 0.5, 1, 0.4]] },
   { key: 'pistC', model: 'pistachio', spin: 0.2, poses: [[2.6, -0.95, 0.2, 0.17, 0.1, 0.2, 0.2], null, null, null, [-0.1, 1.55, 0.5, 0.27, 0.9, 0.8, 0.5], null] },
   { key: 'pistD', model: 'pistachio', spin: -0.2, poses: [[-2.2, 1.1, 0.1, 0.16, 0.6, 0.4, 0.2], null, null, null, [1.95, 0.55, 1.2, 0.25, 0.3, 0.9, 2], null] },
-  { key: 'lemon', model: 'lemon', poses: [null, null, null, [1.7, 0.35, 0.6, 0.78, 0.1, -0.25, 0.2], null, null] },
+  { key: 'lemon', model: 'lemon', poses: [null, null, null, [1.7, 0.35, 0.6, 0.78, 0.1, -0.25, 0.2], null, [2.05, -1.35, 0.8, 0.46, 0.1, -0.3, 0.2]] },
   { key: 'tomato', model: 'tomato', spin: 0.12, poses: [null, null, null, [-1.6, -0.35, 0.4, 0.72, 0.35, 0.4, 0.18], null, null] },
-  { key: 'baklava', model: 'baklava', poses: [null, null, null, null, [-0.45, 0.15, 0.7, 1.04, 0.42, 0.35, 0.03], null] },
-  { key: 'linen', model: 'linen', poses: [[0.2, -1.25, -2.4, 0.95, -0.35, 0.05, 0.16], [0, -4.4, -4, 1, -0.4, 0.2, 0], null, null, [0.1, -1.5, -2, 0.95, -0.4, -0.2, -0.1], null] },
+  { key: 'baklava', model: 'baklava', poses: [null, null, null, null, [-0.45, 0.15, 0.7, 1.04, 0.42, 0.35, 0.03], [0.75, -0.75, 1.1, 0.72, 0.4, 0.5, 0.03]] },
+  { key: 'linen', model: 'linen', poses: [[0.2, -1.25, -2.4, 0.95, -0.35, 0.05, 0.16], null, null, null, [0.1, -1.5, -2, 0.95, -0.4, -0.2, -0.1], [0.2, -1.35, -2.3, 0.95, -0.35, -0.1, 0.12]] },
 ];
 const FAR = (seed: number): NonNullable<Pose> => { const a = seed * 2.4; return [Math.cos(a) * 6.5, Math.sin(a) * 5 - 0.5, -5, 0.001, a, a, a]; };
 // background centre, background edge, key light, per arrangement
@@ -46,8 +46,8 @@ export const SCENES = MOOD.length;
 const Backdrop = { v: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,.9999,1.);}',
   f: `varying vec2 u;uniform vec3 a,b;uniform vec2 c;uniform float t,s,asp;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
   void main(){vec2 p=(u-c)*vec2(asp,1.);float d=length(p)/max(.75,asp*.52);vec3 k=mix(a,b,smoothstep(0.,1.25,d));
-  vec2 q=(u-vec2(-.08,1.12))*vec2(asp,1.);float an=atan(q.y,q.x);float beam=smoothstep(.55,.0,abs(an+.62))*(.55+.45*sin(an*38.+t*.12)*sin(an*17.-t*.09));k+=s*beam*vec3(.16,.12,.06)*smoothstep(2.4,.2,length(q));
-  k+=(h(u*900.+t)-.5)*.014;gl_FragColor=vec4(k,1.);
+  vec2 q=(u-vec2(-.08,1.12))*vec2(asp,1.);float an=atan(q.y,q.x);float beam=smoothstep(.55,.0,abs(an+.62))*(.55+.45*sin(an*38.+t*.12)*sin(an*17.-t*.09));k+=s*beam*vec3(.085,.062,.024)*smoothstep(2.4,.2,length(q));
+  k+=(h(gl_FragCoord.xy)-.5)*.008;gl_FragColor=vec4(k,1.);
   #include <colorspace_fragment>
   }` };
 const Dust = { v: `attribute vec4 r;uniform float t,p,px;varying float o;varying vec3 col;uniform float spice;
@@ -107,8 +107,8 @@ function World({ progress, rtl, lite, still, turn, onReady }: JourneyProps) {
     const x = clamp(p.current, 0, SCENES - 1.0001), i = Math.floor(x), f = x - i, wide = size.width / size.height > 1.05;
     const { o, v, w } = tmp;
     // On wide screens the objects sit beside the text; on phones above it.
-    const ox = wide ? (rtl ? -1 : 1) * clamp((size.width / size.height) * 1.12, 0.9, 1.95) : 0, oy = wide ? 0 : 1.02, fit = wide ? clamp(size.width / size.height / 1.45, 0.74, 1) : clamp((size.width / size.height) * 1.16, 0.44, 0.82);
-    world.root.position.set(ox, oy, 0); world.root.scale.setScalar(fit); world.root.rotation.set(eased.current.y * -0.07, eased.current.x * 0.12 + spin.current, 0);
+    const ox = wide ? (rtl ? -1 : 1) * clamp((size.width / size.height) * 1.2, 0.9, 2.15) : 0, oy = wide ? -0.08 : 1.02, full = clamp(Math.min(x, 5 - x) < 1 ? 1 - Math.min(x, 5 - x) : 0), fit = wide ? clamp(size.width / size.height / 1.5, 0.74, 1) : clamp((size.width / size.height) * mix(1.2, 0.93, full), 0.4, 0.8);
+    world.root.position.set(ox, oy + (wide ? 0 : full * 0.5), 0); world.root.scale.setScalar(fit); world.root.rotation.set(eased.current.y * -0.07, eased.current.x * 0.12 + spin.current, 0);
     v.set(eased.current.x * 3.6 - ox, eased.current.y * 2.6 - oy, 1.5);
     for (const a of world.actors) {
       const A = a.poses[i] ?? FAR(a.seed), B = a.poses[i + 1] ?? FAR(a.seed);
@@ -122,7 +122,7 @@ function World({ progress, rtl, lite, still, turn, onReady }: JourneyProps) {
     }
     for (const s of world.swarms) {
       const k = mix(s.show[i], s.show[i + 1], f * f * (3 - 2 * f)); s.m.visible = k > 0.01; if (!s.m.visible) continue;
-      s.items.forEach((q, n) => { const z = q.r; o.position.set(q.h.x * (0.55 + 0.45 * k) + Math.sin(t * 0.3 + z) * 0.14, q.h.y + Math.sin(t * 0.42 + z * 2) * 0.16, q.h.z + Math.cos(t * 0.26 + z) * 0.14); o.rotation.set(t * 0.2 + z, t * 0.26 + z * 2, z); o.scale.setScalar(s.s * q.k * k); o.updateMatrix(); s.m.setMatrixAt(n, o.matrix); }); s.m.instanceMatrix.needsUpdate = true;
+      s.items.forEach((q, n) => { const z = q.r; o.position.set((wide ? q.h.x * 0.78 + (rtl ? -0.35 : 0.35) : q.h.x) * (0.55 + 0.45 * k) + Math.sin(t * 0.3 + z) * 0.14, q.h.y + Math.sin(t * 0.42 + z * 2) * 0.16, q.h.z + Math.cos(t * 0.26 + z) * 0.14); o.rotation.set(t * 0.2 + z, t * 0.26 + z * 2, z); o.scale.setScalar(s.s * q.k * k); o.updateMatrix(); s.m.setMatrixAt(n, o.matrix); }); s.m.instanceMatrix.needsUpdate = true;
     }
     const near = (n: number, r = 0.75) => clamp(1 - Math.abs(x - n) / r), b = world.back.uniforms;
     world.dust.uniforms.t.value = t + 20; world.dust.uniforms.spice.value = near(2); world.dust.uniforms.px.value = gl.getPixelRatio(); world.steam.uniforms.t.value = t + 3; world.steam.uniforms.k.value = near(4, 0.8);
