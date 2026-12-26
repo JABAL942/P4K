@@ -3,6 +3,9 @@
 @import '@fontsource-variable/manrope';
 @import '@fontsource-variable/noto-naskh-arabic';
 @import '@fontsource-variable/noto-sans-arabic';
+/* Calligraphic headings: Ruqaa for Arabic, Nastaliq for Persian. Enlarged to match the Latin letters beside them. */
+@font-face { font-family: 'Parisa Ruqaa'; font-display: swap; font-weight: 400; size-adjust: 122%; src: url('../../node_modules/@fontsource/aref-ruqaa/files/aref-ruqaa-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Parisa Nastaliq'; font-display: swap; font-weight: 400; size-adjust: 104%; src: url('../../node_modules/@fontsource/gulzar/files/gulzar-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
 @source '../';
 
 @theme {
@@ -14,14 +17,15 @@
 }
 :root { --bar: 0px; --pad: clamp(1.15rem, 4.6vw, 5rem); --ink: #151815; --soft: #4d554d; --line: #cdc1a6; --goldink: #7a5a1c; color-scheme: light; }
 @media (max-width: 860px) { :root { --bar: calc(4.1rem + env(safe-area-inset-bottom, 0px)); } }
-[dir='rtl'] { --font-display: 'Noto Naskh Arabic Variable', 'Bodoni Moda Variable', serif; --font-sans: 'Noto Sans Arabic Variable', 'Manrope Variable', sans-serif; }
+[dir='rtl'] { --font-display: 'Parisa Ruqaa', 'Noto Naskh Arabic Variable', 'Bodoni Moda Variable', serif; --font-sans: 'Noto Sans Arabic Variable', 'Manrope Variable', sans-serif; }
+[lang='fa'] { --font-display: 'Parisa Nastaliq', 'Noto Naskh Arabic Variable', 'Bodoni Moda Variable', serif; }
 
 @layer base {
   html { background: var(--color-forest); -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
   body { margin: 0; font-family: var(--font-sans); color: var(--ink); background: var(--color-ivory); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   [dir='rtl'] body, body[dir='rtl'] { line-height: 1.8; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 420; line-height: 1.06; letter-spacing: -.018em; text-wrap: balance; }
-  [dir='rtl'] :is(h1, h2, h3) { font-weight: 500; line-height: 1.38; letter-spacing: 0; }
+  [dir='rtl'] :is(h1, h2, h3) { font-weight: 400; line-height: 1.42; letter-spacing: 0; } [lang='fa'] :is(h1, h2, h3) { line-height: 1.75; }
   h1 { font-size: clamp(2.7rem, 6vw, 5.4rem); } h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); } h3 { font-size: 1.5rem; line-height: 1.2; }
   [dir='rtl'] h1 { font-size: clamp(2.4rem, 5.2vw, 4.6rem); } [dir='rtl'] h2 { font-size: clamp(2rem, 3.9vw, 3.4rem); }
   p { text-wrap: pretty; } a { color: inherit; } button { cursor: pointer; } img { max-width: 100%; }
@@ -60,7 +64,7 @@
   .langs { position: relative; } .langs > button { display: flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: 0 .5rem; background: none; border: 0; color: inherit; font-weight: 600; font-size: .92rem; }
   .langs ul { position: absolute; inset-inline-end: 0; top: calc(100% + .3rem); min-width: 10rem; margin: 0; padding: .4rem; list-style: none; background: var(--color-ivory); color: var(--ink); box-shadow: 0 18px 50px rgb(0 0 0 / .35); } .langs li button { display: block; width: 100%; padding: .6rem .8rem; text-align: start; background: none; border: 0; font-size: 1rem; } .langs li button:hover, .langs li button[aria-current] { background: var(--color-cream); }
   .sheet { position: fixed; inset: 0; z-index: 60; overflow: auto; padding: 1rem var(--pad) calc(2rem + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; }
-  .sheet nav a { display: block; font: 420 clamp(2rem, 9vw, 3.1rem)/1.15 var(--font-display); text-decoration: none; padding: .5rem 0; } [dir='rtl'] .sheet nav a { font-weight: 500; line-height: 1.45; }
+  .sheet nav a { display: block; font: 420 clamp(2rem, 9vw, 3.1rem)/1.15 var(--font-display); text-decoration: none; padding: .5rem 0; } [dir='rtl'] .sheet nav a { font-weight: 400; line-height: 1.45; } [lang='fa'] .sheet nav a { line-height: 1.7; padding: .2rem 0; }
   .tabs { display: none; } @media (max-width: 860px) { .tabs { position: fixed; z-index: 45; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: env(safe-area-inset-bottom, 0); background: var(--color-forest); color: var(--color-ivory); box-shadow: 0 -1px 0 rgb(198 161 91 / .35); } }
   .tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; height: 4.1rem; padding: 0 .15rem; font-size: .75rem; font-weight: 500; line-height: 1.15; text-align: center; text-decoration: none; position: relative; } .tabs a[aria-current] { color: var(--color-champagne); }
   .count { position: absolute; top: .35rem; inset-inline-start: calc(50% + .35rem); min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; display: grid; place-items: center; background: var(--color-gold); color: #14251c; font-size: .72rem; font-weight: 700; border-radius: 1rem; }
@@ -91,7 +95,7 @@
 
   /* photo tiles */
   .shot { container-type: inline-size; position: relative; display: block; overflow: hidden; background: var(--color-cream); } .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .word { display: grid; place-items: center; width: 100%; height: 100%; padding: 8%; background: var(--color-emerald); color: var(--color-champagne); font: 500 min(3.4rem, 19cqi)/1.35 'Noto Naskh Arabic Variable', 'Bodoni Moda Variable', serif; text-align: center; } .word.latin { font-size: min(2.8rem, 13.5cqi); font-family: 'Bodoni Moda Variable', serif; line-height: 1.1; font-weight: 420; }
+  .word { display: grid; place-items: center; width: 100%; height: 100%; padding: 8%; background: var(--color-emerald); color: var(--color-champagne); font: 400 min(3.4rem, 19cqi)/1.5 'Parisa Ruqaa', 'Noto Naskh Arabic Variable', 'Bodoni Moda Variable', serif; text-align: center; } .word.latin { font-size: min(2.8rem, 13.5cqi); font-family: 'Bodoni Moda Variable', serif; line-height: 1.1; font-weight: 420; }
   .goods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.2rem clamp(.8rem, 1.8vw, 2rem); } @media (min-width: 760px) { .goods { grid-template-columns: repeat(3, 1fr); } } @media (min-width: 1100px) { .goods { grid-template-columns: repeat(4, 1fr); } }
   .good { position: relative; display: flex; flex-direction: column; } .good .shot { aspect-ratio: 4/5; } .good h3 { font-size: clamp(1.15rem, 1.6vw, 1.45rem); margin-top: .9rem; } .good h3 a { text-decoration: none; } .good h3 a::after { content: ''; position: absolute; inset: 0; } .good p { font-size: .94rem; margin-top: .3rem; } .good .link, .good .round { position: relative; z-index: 1; } .good .shot img { transition: transform 1s var(--ease-out); } .good:hover .shot img { transform: scale(1.05); }
   .good .foot { margin-top: auto; padding-top: .5rem; } .good .foot button { min-height: 2.75rem; border: 0; padding: 0; font-size: .95rem; text-align: start; } .good .round { position: absolute; top: .4rem; inset-inline-end: .4rem; background: var(--color-ivory); color: var(--color-pomegranate); }
