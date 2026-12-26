@@ -23,8 +23,8 @@ The dashboard demo is at `/dashboard` and is not linked from the public site. It
 | `src/content/site.ts` | Brand configuration: address, phone, hours, links |
 | `src/content/catalog.ts` | Departments, products and countries, in four languages |
 | `src/content/recipes.ts`, `offers.ts`, `ui.ts` | Recipes, demo campaigns, interface text |
-| `src/three/` | Scroll film player, product turntables, globe |
-| `public/film/`, `public/img/` | Rendered film: camera moves as frames, plus a seamless 8 second clip of floating food for each stop; product photographs and turntables |
+| `src/three/` | Live scroll journey (`Live.tsx` engine, `cast.ts` arrangements), product turntables, globe |
+| `public/film/`, `public/img/` | Rendered ingredients: one sheet of angles each (`a-*`), empty backgrounds (`plate*`), resting pictures for devices without WebGL; product photographs and turntables |
 | `studio/` | Blender and photo-grading scripts that made those pictures. Kept for reference: the paths inside point to the original work folder |
 | `src/screens/`, `src/ui/` | Pages and shared interface |
 | `src/dashboard/` | Dashboard demo |

@@ -13,12 +13,14 @@ def one(n):
         if len(sys.argv)<2: raise SystemExit('missing '+n)
         return None
     w,h=Image.open(f[0]).size;k=min(1,1000/h);w2,h2=round(w*k),round(h*k);N=m['n'];cols=min(range(1,N+1),key=lambda c:(max(c*w2,math.ceil(N/c)*h2),c));rows=math.ceil(N/cols);S=Image.new('RGBA',(cols*w2,rows*h2))
-    for i,p in enumerate(f): S.paste(grade(Image.open(p).convert('RGBA').resize((w2,h2),3)),(i%cols*w2,i//cols*h2))
+    ext=[]
+    for i,p in enumerate(f):
+        im=grade(Image.open(p).convert('RGBA').resize((w2,h2),3));S.paste(im,(i%cols*w2,i//cols*h2));b=im.getchannel('A').point(lambda v:255*(v>110)).getbbox() or (0,0,w2,h2);ext+=[round(b[0]/w2,3),round(b[1]/h2,3),round(b[2]/w2,3),round(b[3]/h2,3)]
     S.save(f'{P}a-{n}.webp',quality=84,alpha_quality=92,method=5);r=lambda v:round(v,4);print(n,S.size,os.path.getsize(f'{P}a-{n}.webp')//1024,'KB',flush=True)
-    return f"  {n}: {{ n: {N}, cols: {cols}, rows: {rows}, full: {str(m['full']).lower()}, a0: {r(m['a0'])}, arc: {r(m['arc'])}, x0: {r(m['x0'])}, x1: {r(m['x1'])}, y0: {r(m['y0'])}, y1: {r(m['y1'])}, round: {ROUND.get(n,0)} }},"
+    return f"  {n}: {{ n: {N}, cols: {cols}, rows: {rows}, full: {str(m['full']).lower()}, a0: {r(m['a0'])}, arc: {r(m['arc'])}, x0: {r(m['x0'])}, x1: {r(m['x1'])}, y0: {r(m['y0'])}, y1: {r(m['y1'])}, round: {ROUND.get(n,0)}, ext: {json.dumps(ext,separators=(',',':'))} }},"
 names=sorted(os.path.basename(p)[:-5] for p in glob.glob(C+'*.json'))
 with ThreadPoolExecutor(2) as x: out=[o for o in x.map(one,names) if o]
-open(TS,'w').write("/* Written by studio/atlas.py: one sheet of angles per ingredient, sizes in scene units. */\nexport type Sprite = { n: number; cols: number; rows: number; full: boolean; a0: number; arc: number; x0: number; x1: number; y0: number; y1: number; round: number };\nconst all = {\n"+'\n'.join(out)+"\n};\nexport type SpriteName = keyof typeof all;\nexport const SPRITES: Record<SpriteName, Sprite> = all;\n")
+open(TS,'w').write("/* Written by studio/atlas.py: one sheet of angles per ingredient, sizes in scene units. */\nexport type Sprite = { n: number; cols: number; rows: number; full: boolean; a0: number; arc: number; x0: number; x1: number; y0: number; y1: number; round: number; /* outline of each angle, left top right bottom */ ext: number[] };\nconst all = {\n"+'\n'.join(out)+"\n};\nexport type SpriteName = keyof typeof all;\nexport const SPRITES: Record<SpriteName, Sprite> = all;\n")
 def plates():
     """Backgrounds: the empty set, out of focus."""
     from PIL import ImageFilter

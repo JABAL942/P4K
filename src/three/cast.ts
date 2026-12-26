@@ -24,7 +24,7 @@ export const CAST: Actor[] = [
   { key: 'paprika', art: 'bowlp', poses: [null, null, [1.95, -1.75, 0, 0.74, 0.1, 0.08], null, null, null] },
   { key: 'cumin', art: 'bowlc', poses: [null, null, [-1.75, -0.95, -0.4, 0.74, -0.2, -0.08], null, null, null] },
   { key: 'saffron', art: 'saffron', spin: 0.12, poses: [[0.62, 1.85, 0.3, 0.42, 0, 0.3], null, [0.1, 1.62, 0.4, 0.95, 1, 0.12], null, null, null] },
-  { key: 'pistA', art: 'pist2', spin: 0.3, poses: [[-0.62, -0.75, 1.9, 0.16, 0.4, 0.8], null, null, null, [0.35, -1.75, 2.2, 0.27, 0.3, 1.1], [1.55, -1.75, 1.6, 0.16, 0.4, 1.1]] },
+  { key: 'pistA', art: 'pist2', spin: 0.3, poses: [[-1.0, -1.5, 1.4, 0.17, 0.4, 0.8], null, null, null, [0.35, -1.75, 2.2, 0.27, 0.3, 1.1], [1.55, -1.75, 1.6, 0.16, 0.4, 1.1]] },
   { key: 'pistB', art: 'pist', spin: -0.25, poses: [[0.75, -1.7, 1.8, 0.17, 1, -0.4], null, null, null, [1, -1.95, 1.6, 0.26, -0.5, -0.7], [-0.15, 1.9, -0.2, 0.15, 1, 0.4]] },
   { key: 'pistC', art: 'pist2', spin: 0.2, poses: [[2.6, -0.95, 0.2, 0.17, 0.2, 0.2], null, null, null, [-0.1, 1.55, 0.5, 0.27, 0.8, 0.5], null] },
   { key: 'pistD', art: 'pist', spin: -0.2, poses: [[-2.2, 1.1, 0.1, 0.16, 0.4, 0.2], null, null, null, [1.95, 0.55, 1.2, 0.25, 0.9, 2], null] },

@@ -19,11 +19,11 @@ void main(){vec2 v=vec2(u.x,1.-u.y);vec2 p=(v-vec2(.5,.6))/s+vec2(.5,.6)+m;if(fl
 vec3 c=mix(texture(a,p).rgb,texture(b,p).rgb,f);vec2 q=(vec2(flip>.5?1.-u.x:u.x,u.y)-vec2(-.08,1.12))*vec2(asp,1.);float an=atan(q.y,q.x);
 c+=beam*smoothstep(.55,.0,abs(an+.62))*(.55+.45*sin(an*38.+t*.12)*sin(an*17.-t*.09))*vec3(.10,.075,.032)*smoothstep(2.4,.2,length(q));
 c*=1.-.34*smoothstep(.45,1.25,length((u-.5)*vec2(1.2,1.15)));c+=(h(gl_FragCoord.xy+fract(t))-.5)*.02;o=vec4(c,1.);}`;
-// A sprite cell shows one angle; two neighbours are blended, and round things slide along their own surface so the turn stays sharp.
+// A sprite cell shows one angle; two neighbours are blended with their outlines matched, and round things slide along their own surface so the turn stays sharp.
 const ART_V = HEAD + 'in vec2 p;out vec2 u;uniform vec4 box;uniform vec3 at;uniform vec2 rot,proj;void main(){u=p*.5+.5;vec2 q=mix(box.xy,box.zw,u);q=vec2(q.x*rot.x-q.y*rot.y,q.x*rot.y+q.y*rot.x);gl_Position=vec4((at.xy+q)*proj,0.,at.z);}';
-const ART_F = HEAD + `in vec2 u;out vec4 o;uniform sampler2D a;uniform vec4 cell;uniform vec2 ab;uniform float f,round,alpha,blur;uniform vec3 tint;
-vec4 g(float k,float dx){vec2 c=vec2(clamp(u.x+dx,.004,.996),1.-u.y);return texture(a,(vec2(mod(k,cell.x),floor(k/cell.x))+clamp(c,.004,.996))*cell.zw,blur);}
-void main(){float x=(u.x-.5)*2.;float d=round*sqrt(max(0.,1.-x*x))*.5;vec4 c=mix(g(ab.x,-d*f),g(ab.y,d*(1.-f)),round>0.?f:smoothstep(.2,.8,f));if(c.a<.004)discard;o=vec4(c.rgb*tint,c.a)*alpha;}`;
+const ART_F = HEAD + `in vec2 u;out vec4 o;uniform sampler2D a;uniform vec4 cell,ea,eb;uniform vec2 ab;uniform float f,round,alpha,blur;uniform vec3 tint;
+vec4 g(float k,vec4 e,vec2 q,float dx){vec2 c=e.xy+q*(e.zw-e.xy);c.x+=dx*(e.z-e.x);if(c.x<.0||c.y<.0||c.x>1.||c.y>1.)return vec4(0.);return texture(a,(vec2(mod(k,cell.x),floor(k/cell.x))+clamp(c,.004,.996))*cell.zw,blur);}
+void main(){vec4 e=mix(ea,eb,f);vec2 q=(vec2(u.x,1.-u.y)-e.xy)/(e.zw-e.xy);float x=q.x*2.-1.;float d=round*sqrt(max(0.,1.-x*x))*.5;vec4 c=mix(g(ab.x,ea,q,-d*f),g(ab.y,eb,q,d*(1.-f)),smoothstep(.22,.78,f));if(c.a<.004)discard;o=vec4(c.rgb*tint,c.a)*alpha;}`;
 const DUST_V = HEAD + `in vec3 pos;in vec4 r;uniform float t,px,spice;uniform vec4 root;uniform vec2 proj;out float k;out vec3 col;
 void main(){vec3 q=pos;float w=t*(.05+r.x*.08);q.x+=sin(w*3.+r.y*6.3)*.5;q.y=mod(q.y+w*2.2+3.6,7.2)-3.6;q.z+=cos(w*2.+r.z*6.3)*.4;
 float a=r.y*6.28+t*.16*(.4+r.x)+q.y*.7,rad=.7+r.z*2.8;vec3 sw=vec3(cos(a)*rad,q.y*.75+sin(a*2.)*.25,sin(a)*rad*.8+.4);float on=spice*step(.25,r.w);q=mix(q,sw,on);
@@ -113,7 +113,7 @@ export default function Live({ base, progress, turn, tops, rtl, lite, active, on
       };
       const sprite = (name: SpriteName, q: number[], s: number, roll: number, turnTo: number, alpha: number, blur: number) => {
         const m = SPRITES[name], tex = maps.get(name); if (!tex) return; const a = alpha * clamp((now - (born.get(name) ?? now)) / 500 + (ready && now - began < 600 ? 1 : 0)), g = m.full ? ((((turnTo - m.a0) / TAU) % 1) + 1) % 1 * m.n : m.n > 1 ? clamp((turnTo - m.a0) / m.arc) * (m.n - 1) : 0, A = Math.min(Math.floor(g), m.n - 1), B = m.full ? (A + 1) % m.n : Math.min(A + 1, m.n - 1);
-        gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(art.u('box'), m.x0 * s, m.y0 * s, m.x1 * s, m.y1 * s); gl.uniform3f(art.u('at'), q[0], q[1], q[2]); gl.uniform2f(art.u('rot'), Math.cos(roll), Math.sin(roll)); gl.uniform4f(art.u('cell'), m.cols, 0, 1 / m.cols, 1 / m.rows); gl.uniform2f(art.u('ab'), A, B); gl.uniform1f(art.u('f'), g - A); gl.uniform1f(art.u('round'), (m.round * TAU) / m.n); gl.uniform1f(art.u('alpha'), a); gl.uniform1f(art.u('blur'), blur); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(art.u('box'), m.x0 * s, m.y0 * s, m.x1 * s, m.y1 * s); gl.uniform3f(art.u('at'), q[0], q[1], q[2]); gl.uniform2f(art.u('rot'), Math.cos(roll), Math.sin(roll)); gl.uniform4f(art.u('cell'), m.cols, 0, 1 / m.cols, 1 / m.rows); gl.uniform2f(art.u('ab'), A, B); const ea = A * 4, eb = B * 4, x = m.ext; gl.uniform4f(art.u('ea'), x[ea], x[ea + 1], x[ea + 2], x[ea + 3]); gl.uniform4f(art.u('eb'), x[eb], x[eb + 1], x[eb + 2], x[eb + 3]); gl.uniform1f(art.u('f'), g - A); gl.uniform1f(art.u('round'), (m.round * TAU) / m.n); gl.uniform1f(art.u('alpha'), a); gl.uniform1f(art.u('blur'), blur); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
       actors.forEach((a, n) => {
         const A = a.poses[i] ?? FAR(n), B = a.poses[i + 1] ?? FAR(n), lag = 0.16 * ((n * 0.37) % 1), e0 = clamp((f - lag) / 0.84), e = e0 * e0 * e0 * (e0 * (e0 * 6 - 15) + 10), s = mix(A[3], B[3], e), ph = n * 1.7; a.hit[2] = 0; if (s <= 0.02) { a.px = a.py = a.vx = a.vy = 0; if (mouse.held === n) release(false); return; }
