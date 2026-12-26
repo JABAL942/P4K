@@ -9,7 +9,10 @@ export default function SpinViewer({ src, still, onReady }: { src: string; still
   useEffect(() => {
     const c = canvas.current!, g = c.getContext('2d'); if (!sheet || !g) return; const w = sheet.naturalWidth / COLS, h = sheet.naturalHeight / COLS; c.width = w; c.height = h; let raf = 0;
     const cell = (k: number) => { const f = ((k % N) + N) % N; g.drawImage(sheet, (f % COLS) * w, Math.floor(f / COLS) * h, w, h, 0, 0, w, h); };
-    const draw = () => { if (!hold.current) { pos.current += speed.current; speed.current *= 0.975; } const k = Math.floor(pos.current), f = pos.current - k; g.globalAlpha = 1; cell(k); if (f > 0.02) { g.globalAlpha = f; cell(k + 1); } raf = requestAnimationFrame(draw); };
+    const draw = () => { if (!hold.current) { pos.current += speed.current; speed.current *= 0.975; }
+      // Come to rest on a whole photograph, so edges are never doubled.
+      if (Math.abs(speed.current) < 0.04) pos.current += (Math.round(pos.current) - pos.current) * 0.12;
+      const k = Math.floor(pos.current), f = pos.current - k; g.globalAlpha = 1; cell(k); if (f > 0.02) { g.globalAlpha = f; cell(k + 1); } raf = requestAnimationFrame(draw); };
     draw(); return () => cancelAnimationFrame(raf);
   }, [sheet]);
   const down = (e: PointerEvent) => { hold.current = { x: e.clientX, at: pos.current, t: e.timeStamp }; speed.current = 0; e.currentTarget.setPointerCapture(e.pointerId); };
