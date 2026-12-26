@@ -4,19 +4,19 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { A, useNav, useStore, useText } from '@/lib/app';
 import { Boundary, canWebGL, isLite, isStill } from '@/three/Boundary';
-import { frameUrl, STEP } from '@/three/frames';
+import { stillUrl } from '@/three/frames';
 import { address } from '@/content/site';
 import type { UIKey } from '@/content/ui';
 import { DirLink, OpenBadge, useVisible } from './bits';
 
-const Film = lazy(() => import('@/three/Film'));
+const Live = lazy(() => import('@/three/Live'));
 const BEATS: { h: UIKey; p?: UIKey; c: UIKey; to: string }[] = [{ h: 's1h', p: 's1p', c: 's1c', to: '/departments/oils' }, { h: 's2h', p: 's2p', c: 's2c', to: '/departments/spices' }, { h: 's3h', p: 's3p', c: 's3c', to: '/departments/produce' }, { h: 's4h', p: 's4p', c: 's4c', to: '/departments/sweets' }];
 const HOLD = 0.65; // share of a screen each scene rests before the next one arrives
 
 export function JourneySection() {
   const { t, l, rtl } = useText(), { edits } = useStore(), { base } = useNav();
   const root = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), progress = useRef(0), turn = useRef(0), tops = useRef<number[]>([]), grab = useRef<{ x: number; from: number } | null>(null);
-  const [mode, setMode] = useState<{ gl: boolean; lite: boolean; still: boolean } | null>(null), [ready, setReady] = useState(false), shown = useCallback(() => setReady(true), []), [scene, setScene] = useState(0), visible = useVisible(root, '0px');
+  const [mode, setMode] = useState<{ gl: boolean; lite: boolean; still: boolean } | null>(null), [ready, setReady] = useState(false), shown = useCallback(() => setReady(true), []), lost = useCallback(() => { setReady(false); setMode((m) => m && { ...m, gl: false }); }, []), [scene, setScene] = useState(0), visible = useVisible(root, '0px');
   useEffect(() => { const start = () => setMode({ gl: canWebGL(), lite: isLite(), still: isStill() }); const n = setTimeout(start, 60); return () => clearTimeout(n); }, []);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -35,15 +35,15 @@ export function JourneySection() {
     }, root);
     return () => ctx.revert();
   }, []);
-  const down = (e: PointerEvent) => { if (!(e.target as Element).closest('a,button')) grab.current = { x: e.clientX, from: turn.current }; };
-  const move = (e: PointerEvent) => { if (grab.current) turn.current = grab.current.from + (e.clientX - grab.current.x) * 0.006; };
+  const down = (e: PointerEvent) => { if (!(e.target as Element).closest('a,button') && !root.current?.dataset.held) grab.current = { x: e.clientX, from: turn.current }; };
+  const move = (e: PointerEvent) => { if (grab.current && !root.current?.dataset.held) turn.current = grab.current.from + (e.clientX - grab.current.x) * 0.006; };
   const up = () => { grab.current = null; };
-  const slides = <>{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className={'still' + (scene === i ? ' on' : '')}><picture><source media="(max-aspect-ratio: 105/100)" srcSet={frameUrl(base, i * STEP, true, rtl)} /><img className={rtl ? 'flip' : undefined} src={frameUrl(base, i * STEP, false, rtl)} alt="" loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} /></picture></div>)}</>;
+  const slides = <>{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className={'still' + (scene === i ? ' on' : '')}><picture><source media="(max-aspect-ratio: 105/100)" srcSet={stillUrl(base, i, true)} /><img src={stillUrl(base, i, false, rtl)} alt="" loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} /></picture></div>)}</>;
   return (
     <section ref={root} className="journey dark" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
       <div className="stage" ref={stage} data-ready={ready || undefined}>
         {slides}
-        {mode?.gl && !mode.still && <Boundary fallback={null}><Suspense fallback={null}><div className={'live' + (ready ? ' on' : '')}><Film base={base} progress={progress} turn={turn} tops={tops} rtl={rtl} lite={mode.lite} active={visible} onReady={shown} /></div></Suspense></Boundary>}
+        {mode?.gl && !mode.still && <Boundary fallback={null}><Suspense fallback={null}><div className={'live' + (ready ? ' on' : '')}><Live base={base} progress={progress} turn={turn} tops={tops} rtl={rtl} lite={mode.lite} active={visible} onReady={shown} onLost={lost} /></div></Suspense></Boundary>}
         <div className="veil" />
       </div>
       <div className="beat" style={{ height: `${(1 + HOLD) * 100}vh` }}><div className="wrap"><div className="copy">

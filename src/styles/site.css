@@ -70,12 +70,13 @@
   .count { position: absolute; top: .35rem; inset-inline-start: calc(50% + .35rem); min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; display: grid; place-items: center; background: var(--color-gold); color: #14251c; font-size: .72rem; font-weight: 700; border-radius: 1rem; }
 
   /* journey */
+  .journey[data-held] { user-select: none; -webkit-user-select: none; }
   .journey { position: relative; color: var(--color-ivory); background: var(--color-forest); touch-action: pan-y; }
   .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; margin-bottom: -100vh; margin-bottom: -100lvh; }
   .stage canvas { display: block; } .stage .live { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; } .stage .live.on { opacity: 1; }
-  .stage .still { position: absolute; inset: 0; opacity: 0; transition: opacity .9s; } .stage .still.on { opacity: 1; } .still img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 62%; } .still .flip { transform: scaleX(-1); }
+  .stage .still { position: absolute; inset: 0; opacity: 0; transition: opacity .9s; } .stage .still.on { opacity: 1; } .still img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 62%; }
   .stage .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(4 14 9 / .66), rgb(4 14 9 / .34) 32%, transparent 52%), linear-gradient(0deg, rgb(4 14 9 / .5), transparent 26%); } [dir='rtl'] .stage .veil { background: linear-gradient(270deg, rgb(4 14 9 / .66), rgb(4 14 9 / .34) 32%, transparent 52%), linear-gradient(0deg, rgb(4 14 9 / .5), transparent 26%); }
-  @media (max-aspect-ratio: 105/100) { .stage .veil, [dir='rtl'] .stage .veil { background: linear-gradient(0deg, #04130e 34%, transparent 62%); } .stage .live.on ~ .veil { opacity: 0; } .still img { height: 66%; object-position: 50% 50%; } .still .flip { transform: none; } }
+  @media (max-aspect-ratio: 105/100) { .stage .veil, [dir='rtl'] .stage .veil { background: linear-gradient(0deg, #04130e 34%, transparent 62%); } .stage .live.on ~ .veil { opacity: 0; } .still img { height: 66%; object-position: 50% 50%; } }
   .beat { height: 165vh; position: relative; pointer-events: none; } .beat:last-of-type { height: 100vh; }
   .beat > div { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
   .beat :is(a, button) { pointer-events: auto; } .beat .copy { width: min(44%, 40rem); text-shadow: 0 1px 24px rgb(4 14 9 / .55); } .beat .copy .btn { text-shadow: none; } .beat h2 { font-size: clamp(2.8rem, 6.4vw, 6.1rem); } [dir='rtl'] .beat h2 { font-size: clamp(2.4rem, 5.4vw, 5rem); } .beat h1 { font-size: clamp(2.6rem, 4.7vw, 5rem); } .beat .lead { max-width: 33ch; }

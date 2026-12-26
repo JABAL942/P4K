@@ -1,0 +1,30 @@
+export type Sprite = { n: number; cols: number; rows: number; full: boolean; a0: number; arc: number; x0: number; x1: number; y0: number; y1: number; round: number };
+const all = {
+  bottle: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.456, x1: 0.456, y0: -1.650, y1: 1.650, round: 0 },
+  pom: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.000, x1: 1.000, y0: -0.983, y1: 0.983, round: 0 },
+  half: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.925, x1: 0.925, y0: -0.873, y1: 0.873, round: 0 },
+  brancha: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.400, x1: 1.400, y0: -0.929, y1: 0.929, round: 0 },
+  branchb: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.400, x1: 1.400, y0: -0.933, y1: 0.933, round: 0 },
+  olives: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.973, x1: 0.973, y0: -1.000, y1: 1.000, round: 0 },
+  tea: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.175, x1: 1.175, y0: -1.144, y1: 1.144, round: 0 },
+  date: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.633, x1: 0.633, y0: -0.900, y1: 0.900, round: 0 },
+  date2: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.690, x1: 0.690, y0: -0.900, y1: 0.900, round: 0 },
+  mint: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.000, x1: 1.000, y0: -0.740, y1: 0.740, round: 0 },
+  cinnamon: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.448, x1: 0.448, y0: -1.050, y1: 1.050, round: 0 },
+  anise: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.800, x1: 0.800, y0: -0.736, y1: 0.736, round: 0 },
+  bowl: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.950, x1: 0.950, y0: -0.760, y1: 0.760, round: 0 },
+  bowlp: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.950, x1: 0.950, y0: -0.763, y1: 0.763, round: 0 },
+  bowlc: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.950, x1: 0.950, y0: -0.763, y1: 0.763, round: 0 },
+  saffron: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.950, x1: 0.950, y0: -0.602, y1: 0.602, round: 0 },
+  pist: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.712, x1: 0.712, y0: -0.875, y1: 0.875, round: 0 },
+  pist2: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.875, x1: 0.875, y0: -0.796, y1: 0.796, round: 0 },
+  lemon: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.751, x1: 0.751, y0: -1.000, y1: 1.000, round: 0 },
+  tomato: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.960, x1: 0.960, y0: -1.000, y1: 1.000, round: 0 },
+  baklava: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.250, x1: 1.250, y0: -0.842, y1: 0.842, round: 0 },
+  aril: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.000, x1: 1.000, y0: -0.864, y1: 0.864, round: 0 },
+  card: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.000, x1: 1.000, y0: -0.937, y1: 0.937, round: 0 },
+  thread: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -1.000, x1: 1.000, y0: -0.907, y1: 0.907, round: 0 },
+  thread2: { n: 1, cols: 1, rows: 1, full: false, a0: 0, arc: 1, x0: -0.997, x1: 0.997, y0: -1.000, y1: 1.000, round: 0 },
+};
+export type SpriteName = keyof typeof all;
+export const SPRITES: Record<SpriteName, Sprite> = all;
