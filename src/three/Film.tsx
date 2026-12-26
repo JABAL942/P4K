@@ -38,7 +38,7 @@ export default function Film({ base, progress, turn, tops, rtl, lite, active, on
 
     // Compressed frames stay in memory; only those near the playhead are decoded.
     let files = new Map<number, Blob>(), bitmaps = new Map<number, ImageBitmap>(), busy = new Set<number>(), run = 0, shown = [-1, -1], ready = false, p = progress.current ?? 0;
-    const order = [0, 16, 32, 48, 64, 80, ...Array.from({ length: 81 }, (_, i) => i).filter((i) => i % STEP)];
+    const order = Array.from({ length: LAST + 1 }, (_, i) => i).sort((a, b) => Number(a % STEP > 0) - Number(b % STEP > 0) || a - b);
     const load = () => {
       const mine = ++run, todo = [...order], here = Math.round(p) * STEP; todo.sort((a, b) => Number(b === here) - Number(a === here));
       files = new Map(); bitmaps.forEach((b) => b.close()); bitmaps = new Map(); busy = new Set(); shown = [-1, -1];
@@ -46,7 +46,8 @@ export default function Film({ base, progress, turn, tops, rtl, lite, active, on
       for (let i = 0; i < 5; i++) void next();
     };
     const decode = (f: number) => { const file = files.get(f), mine = run; if (!file || bitmaps.has(f) || busy.has(f) || busy.size > 3) return; busy.add(f); createImageBitmap(file).then((b) => { busy.delete(f); if (dead || mine !== run) return b.close(); bitmaps.set(f, b); wake.current(); }, () => busy.delete(f)); };
-    const nearest = (x: number) => { let best = -1; bitmaps.forEach((_, f) => { if (best < 0 || Math.abs(f - x) < Math.abs(best - x)) best = f; }); return best; };
+    // The closest frames on each side of the playhead; while frames are still arriving, scenes dissolve into each other.
+    const around = (from: Map<number, unknown>, x: number) => { let a = -1, b = -1; from.forEach((_, f) => { if (f <= x && f > a) a = f; if (f >= x && (b < 0 || f < b)) b = f; }); return [a < 0 ? b : a, b < 0 ? a : b]; };
     fetch(`${base}film/depth.webp`).then((r) => r.blob()).then((b) => createImageBitmap(b)).then((b) => { if (!dead) { upload(2, b); b.close(); wake.current(); } }).catch(() => {});
 
     const size = () => { const w = el.clientWidth, h = el.clientHeight, dpr = Math.min(devicePixelRatio || 1, lite ? 1.6 : 1.75); el.width = Math.round(w * dpr); el.height = Math.round(h * dpr); gl.viewport(0, 0, el.width, el.height); wide = w / h > 1.05; const d = wide + ''; if (d !== dir) { dir = d; load(); } wake.current(); };
@@ -56,16 +57,16 @@ export default function Film({ base, progress, turn, tops, rtl, lite, active, on
       raf = 0; if (dead) return; const dt = Math.min(0.05, (now - last) / 1000), t = now / 1000; last = now;
       p += ((progress.current ?? 0) - p) * (1 - Math.exp(-dt * 6)); spin += ((turn.current ?? 0) - spin) * (1 - Math.exp(-dt * 6)); for (const i of [0, 1]) eye[i] += (goal[i] - eye[i]) * (1 - Math.exp(-dt * 3.2));
       const x = Math.max(0, Math.min(LAST, p * STEP)), i = Math.min(LAST - 1, Math.floor(x)), move = Math.abs((progress.current ?? 0) - p) > 0.002;
-      [i, i + 1, Math.round(p) * STEP, i - 1, i + 2, i + 3, i - 2, i + 4, i - 3].forEach((f) => f >= 0 && f <= LAST && decode(f));
+      [...around(files, x), i, i + 1, Math.round(p) * STEP, i - 1, i + 2, i + 3, i - 2, i + 4, i - 3].forEach((f) => f >= 0 && f <= LAST && decode(f));
       if (bitmaps.size > 14) bitmaps.forEach((b, f) => { if (Math.abs(f - x) > 6 && f % STEP) { b.close(); bitmaps.delete(f); } });
-      const pair = bitmaps.has(i) && bitmaps.has(i + 1), A = pair ? i : nearest(x), B = pair ? i + 1 : A;
+      const [A, B] = around(bitmaps, x), blend = B > A ? (x - A) / (B - A) : 0;
       if (A >= 0) {
         if (shown[0] !== A) { upload(0, bitmaps.get(A)!); shown[0] = A; } if (shown[1] !== B) { upload(1, bitmaps.get(B)!); shown[1] = B; }
         const W = el.clientWidth, H = el.clientHeight, k = Math.min(4, Math.floor(p)), f = p - k, tall = tops.current ?? [], top = (tall[k] ?? 0.55) + ((tall[k + 1] ?? 0.55) - (tall[k] ?? 0.55)) * f * f * (3 - 2 * f);
         // Wide screens fill the frame; on phones the picture ends where the text begins.
         const ar = wide ? 16 / 9 : 8 / 9, box = wide ? H : H * (top + 0.05), zoom = 1.035 + 0.008 * Math.sin(t * 0.22), hh = Math.max(box, W / ar) * zoom, ww = hh * ar, fx = wide ? (rtl ? 0.36 : 0.64) : 0.5;
         const ox = Math.min(0, Math.max(W - ww, W * fx - ww * fx)), oy = wide ? (H - hh) * 0.62 : Math.min(0, (box - hh) * 0.72);
-        gl.uniform1f(U.f, pair ? x - i : 0); gl.uniform1f(U.fa, A); gl.uniform1f(U.fb, B); gl.uniform1f(U.t, t % 1000); gl.uniform1f(U.flip, wide && rtl ? 1 : 0); gl.uniform1f(U.narrow, wide ? 0 : 1); gl.uniform1f(U.end, wide ? 0 : top + 0.05);
+        gl.uniform1f(U.f, B - A > 2 ? blend * blend * (3 - 2 * blend) : blend); gl.uniform1f(U.fa, A); gl.uniform1f(U.fb, B); gl.uniform1f(U.t, t % 1000); gl.uniform1f(U.flip, wide && rtl ? 1 : 0); gl.uniform1f(U.narrow, wide ? 0 : 1); gl.uniform1f(U.end, wide ? 0 : top + 0.05);
         gl.uniform1f(U.steam, Math.max(0, 1 - Math.abs(p - 4) * 5)); gl.uniform2f(U.m, -(eye[0] * 0.030 + Math.max(-1, Math.min(1, spin)) * 0.045 + Math.sin(t * 0.31) * 0.006), -(eye[1] * 0.014 + Math.cos(t * 0.27) * 0.004)); gl.uniform2f(U.s, ww / W, hh / H); gl.uniform2f(U.o, ox / W, oy / H); gl.uniform2f(U.r, W, H);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (!ready) { ready = true; done.current(); }
