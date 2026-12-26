@@ -2,7 +2,7 @@
 import sys,os,glob,numpy as np
 from PIL import Image,ImageFilter
 from concurrent.futures import ThreadPoolExecutor
-C='/tmp/claude-0/s/978850542632/scratchpad/cine/';P='/home/user/P4K/public/'
+C='/tmp/claude-0/s/978850542632/scratchpad/cine/';P=os.environ.get('OUT','/home/user/P4K/public/')
 os.makedirs(P+'film',exist_ok=True)
 A=lambda im:np.asarray(im.convert('RGB'),np.float32)/255
 I=lambda a:Image.fromarray((np.clip(a,0,1)*255+.5).astype('uint8'))
@@ -39,7 +39,9 @@ def loops():
     """Floating scenes: 48 rendered moments become an 8 second, 30 fps seamless clip."""
     import subprocess,shutil
     for q in range(6):
+        if len(sys.argv)>2 and str(q) not in sys.argv[2]: continue
         if not os.path.exists(f'{C}fly{q}/47.png'): print('short',q);continue
+        J=[]
         for v in (['w','r'] if q in (0,1,5) else ['w']):
             d=f'{C}lp/{v}{q}/';shutil.rmtree(d,ignore_errors=True);os.makedirs(d)
             for f in range(48):
@@ -50,8 +52,14 @@ def loops():
                 if f==0 and v=='w': k.crop(CROP(k)).save(f'{P}film/n{q*16:02d}.webp',quality=82,method=5)
             mi='minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,trim=start=8:end=16,setpts=PTS-STARTPTS'
             for o,fl,crf in ([('w','',23),('n',',crop=640:720:518:0',22)] if v=='w' else [('r','',23)]):
-                subprocess.run(['ffmpeg','-y','-v','error','-stream_loop','2','-framerate','6','-i',d+'%02d.png','-vf',mi+fl,'-an','-c:v','libx264','-preset','slow','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',f'{P}film/loop-{o}{q}.mp4'],check=True)
+                J.append(['ffmpeg','-y','-v','error','-stream_loop','2','-framerate','6','-i',d+'%02d.png','-vf',mi+fl,'-an','-c:v','libx264','-preset','slow','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',f'{P}film/loop-{o}{q}.mp4'])
+        for r in [subprocess.Popen(j) for j in J]: assert r.wait()==0
         print('loop',q,flush=True)
+def depth():
+    """81 depth pictures in one 9 x 9 sheet. Softer where the camera rests, because things float there."""
+    g=Image.new('L',(1800,1008))
+    for f in range(81): u=min(f%16,16-f%16);g.paste(Image.open(f'{C}depth2/{f:02d}.png').convert('L').filter(ImageFilter.GaussianBlur({0:5,1:4}.get(u,2.6))),(f%9*200,f//9*112))
+    g.convert('RGB').save(P+'film/depth.webp',quality=82,method=5)
 def CROP(k): return (518,0,1158,720)
 def patched(im,base):
     w,h=im.size

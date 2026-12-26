@@ -121,6 +121,14 @@ def patch(p,labs,c,spp):
     flip(labs);render(p,W,H,spp,.6);flip(labs);r.use_border=False;open(p[:-4]+'.txt','w').write(f'{b[0]} {1-b[3]} {b[1]} {1-b[2]}')
 if __name__=='__main__':
     mode=sys.argv[1];s=None
+    if mode=='depth':   # how far away everything is, for the pointer parallax
+        exec(compile(PRE+HIDE+''.join(SC),'fly','exec'));_setup();c=camera((0,-5,1),(0,0,0));s=bpy.context.scene;pose(0)
+        m=bpy.data.materials.new('z');m.use_nodes=True;t=m.node_tree;t.nodes.clear();cd_=t.nodes.new('ShaderNodeCameraData');mr=t.nodes.new('ShaderNodeMapRange')
+        for k,v in ((1,4),(2,13),(3,1),(4,0)): mr.inputs[k].default_value=v
+        em=t.nodes.new('ShaderNodeEmission');o=t.nodes.new('ShaderNodeOutputMaterial');t.links.new(cd_.outputs['View Z Depth'],mr.inputs[0]);t.links.new(mr.outputs[0],em.inputs[0]);t.links.new(em.outputs[0],o.inputs[0]);bpy.context.view_layer.material_override=m
+        s.render.engine='CYCLES';s.cycles.samples=4;s.cycles.max_bounces=0;s.render.resolution_x=200;s.render.resolution_y=112;s.view_settings.view_transform='Raw';s.render.use_persistent_data=True;os.makedirs(S+'cine/depth2',exist_ok=True)
+        for f in range(81): aim(c,f/16);c.data.dof.use_dof=False;s.render.filepath=f'{S}cine/depth2/{f:02d}.png';bpy.ops.render.render(write_still=True)
+        print('DEPTH ok',flush=True);sys.exit()
     if mode=='move':
         exec(compile(PRE+HIDE+''.join(SC),'fly','exec'));_setup();c=camera((0,-5,1),(0,0,0));s=bpy.context.scene;pose(0);labs=labels()
         for f in range(-1,82):
