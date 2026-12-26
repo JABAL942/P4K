@@ -33,7 +33,7 @@ export function ProductArt({ p, eager }: { p: Product; eager?: boolean }) {
 }
 export function RecipeArt({ r, eager }: { r: Recipe; eager?: boolean }) {
   const { l } = useText();
-  return r.img ? <Photo n={r.img} alt={l(r.name)} eager={eager} /> : <span className="mosaic">{['chicken', 'sumac', 'flatbread', 'oil'].map((n) => <Photo key={n} n={n} eager={eager} />)}</span>;
+  return <Photo n={r.img} alt={l(r.name)} eager={eager} />;
 }
 export function AddButton({ id, plain }: { id: string; plain?: boolean }) {
   const { t } = useText(), s = useStore(), on = s.list.some((i) => i.id === id);

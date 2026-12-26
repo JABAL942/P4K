@@ -1,14 +1,14 @@
 'use client';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { A, useStore, useText } from '@/lib/app';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { A, useImg, useStore, useText } from '@/lib/app';
 import { COUNTRIES, DEPTS } from '@/content/catalog';
 import { searchProducts } from '@/lib/logic';
 import { AddButton, CallLink, DirLink, FavButton, Icon, Photo, ProductArt, ProductCard, RecipeCard, recipesFor } from '@/ui/bits';
-import { Boundary, canWebGL, isLite, isStill } from '@/three/Boundary';
+import { Boundary, isStill } from '@/three/Boundary';
 import type { Product } from '@/content/types';
 import { NotFound } from './Misc';
 
-const Viewer = lazy(() => import('@/three/ModelViewer'));
+const Viewer = lazy(() => import('@/three/SpinViewer'));
 export function Market() {
   const { t, l, num } = useText(), { products, track, deptName } = useStore(), [q, setQ] = useState(''), [dept, setDept] = useState(''), [country, setCountry] = useState('');
   const found = useMemo(() => searchProducts(products, q, dept, country), [products, q, dept, country]);
@@ -30,20 +30,20 @@ export function ProductView({ id }: { id: string }) {
   return p ? <Detail key={id} p={p} /> : <NotFound />;
 }
 function Detail({ p }: { p: Product }) {
-  const { t, l, sep } = useText(), { products, track, deptName } = useStore(), d = DEPTS.find((x) => x.id === p.dept)!, [mode, setMode] = useState<{ gl: boolean; lite: boolean; still: boolean } | null>(null), [solid, setSolid] = useState(true);
-  useEffect(() => { track('product:' + p.id); setMode({ gl: canWebGL(), lite: isLite(), still: isStill() }); }, [p.id, track]);
-  const show = p.model && mode?.gl && solid, more = products.filter((x) => x.dept === p.dept && x.id !== p.id && !x.hidden).slice(0, 4), dishes = recipesFor(p.id);
+  const { t, l, sep } = useText(), { products, track, deptName } = useStore(), d = DEPTS.find((x) => x.id === p.dept)!, img = useImg(), [still, setStill] = useState<boolean | null>(null), [solid, setSolid] = useState(true), [turning, setTurning] = useState(false), shown = useCallback(() => setTurning(true), []);
+  useEffect(() => { track('product:' + p.id); setStill(isStill()); }, [p.id, track]);
+  const show = p.spin && still !== null && solid, more = products.filter((x) => x.dept === p.dept && x.id !== p.id && !x.hidden).slice(0, 4), dishes = recipesFor(p.id);
   return (<div className="wrap pt-28 pb-28">
     <div className="grid gap-x-16 gap-y-10 lg:grid-cols-2 items-center">
       <div className="shot aspect-[4/5] max-h-[80vh] w-full">
-        {show ? <div className="absolute inset-0 cursor-grab" style={{ background: 'radial-gradient(circle at 50% 45%, #0f5a45, #052219)' }}><Boundary fallback={<ProductArt p={p} eager />}><Suspense fallback={null}><Viewer model={p.model!} lite={mode!.lite} still={mode!.still} /></Suspense></Boundary><p className="absolute bottom-4 inset-x-0 m-0 text-center text-ivory small pointer-events-none">{t('rotate')}</p></div> : <ProductArt p={p} eager />}
+        <ProductArt p={p} eager />{show && <Boundary fallback={null}><Suspense fallback={null}><Viewer src={img('spin-' + p.id)} still={still} onReady={shown} /></Suspense></Boundary>}{show && turning && <p className="absolute bottom-4 inset-x-0 m-0 text-center text-ivory small pointer-events-none">{t('rotate')}</p>}
       </div>
       <div>
         <p className="m-0"><A to={`/departments/${d.id}`} className="link">{l(deptName(d))}</A></p>
         <div className="flex items-start justify-between gap-4 mt-3"><h1>{l(p.name)}</h1><span className="mt-2 text-pomegranate"><FavButton id={p.id} label={l(p.name)} /></span></div>
         <p className="lead soft mt-5 max-w-[46ch]!">{l(p.text)}</p>
         <div className="flex flex-wrap gap-3 mt-8"><AddButton id={p.id} /><CallLink><Icon n="phone" />{t('avail')}</CallLink><DirLink /></div>
-        {p.model && mode?.gl && p.img && <p className="mt-5"><button type="button" className="link min-h-11" onClick={() => setSolid(!solid)}>{solid ? t('viewPhoto') : t('view3d')}</button></p>}
+        {p.spin && still !== null && <p className="mt-5"><button type="button" className="link min-h-11" onClick={() => { setTurning(false); setSolid(!solid); }}>{solid ? t('viewPhoto') : t('view3d')}</button></p>}
         {d.note && <p className="mt-5 ps-4 border-s-2 border-pomegranate">{l(d.note)}</p>}
         <p className="small soft mt-5">{t('availNote')}</p>
         <p className="mt-8 mb-0 font-semibold">{t('cuisines')}</p><p className="soft mt-1">{COUNTRIES.filter((c) => p.from.includes(c.id)).map((c) => l(c.name)).join(sep)}</p>

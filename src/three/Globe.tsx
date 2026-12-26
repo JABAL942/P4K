@@ -54,5 +54,5 @@ function World({ places, active, drag, still, lite }: { places: Place[]; active:
   return (<><group ref={g}><primitive object={w.root} /></group><primitive object={w.air} /></>);
 }
 export default function Globe(props: { places: Place[]; active: string; drag: RefObject<{ x: number; y: number; t: number }>; still: boolean; lite: boolean; visible: boolean }) {
-  return (<Canvas aria-hidden="true" frameloop={props.visible ? 'always' : 'never'} dpr={[1, props.lite ? 1.5 : 2]} camera={{ position: [0, 0, 7.4], fov: 38 }}><Studio res={64} /><directionalLight position={[-4, 3, 5]} intensity={1.8} color="#ffe2b0" /><World {...props} /></Canvas>);
+  return (<Canvas aria-hidden="true" frameloop={props.visible ? 'always' : 'never'} dpr={[1, props.lite ? 1.5 : 2]} camera={{ position: [0, 0, 7.4], fov: 38 }}><Studio /><directionalLight position={[-4, 3, 5]} intensity={1.8} color="#ffe2b0" /><World {...props} /></Canvas>);
 }
