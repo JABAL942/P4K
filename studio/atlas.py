@@ -19,3 +19,10 @@ def one(n):
 names=sorted(os.path.basename(p)[:-5] for p in glob.glob(C+'*.json'))
 with ThreadPoolExecutor(2) as x: out=[o for o in x.map(one,names) if o]
 open(TS,'w').write("/* Written by studio/atlas.py: one sheet of angles per ingredient, sizes in scene units. */\nexport type Sprite = { n: number; cols: number; rows: number; full: boolean; a0: number; arc: number; x0: number; x1: number; y0: number; y1: number; round: number };\nconst all = {\n"+'\n'.join(out)+"\n};\nexport type SpriteName = keyof typeof all;\nexport const SPRITES: Record<SpriteName, Sprite> = all;\n")
+def plates():
+    """Backgrounds: the empty set, out of focus."""
+    from PIL import ImageFilter
+    for q in range(6):
+        im=Image.open(f'{C}../plate/{q}.png').convert('RGB').resize((1280,720),3).filter(ImageFilter.GaussianBlur(3));a=np.asarray(im,np.float32)/255;a=a+np.random.default_rng(q).normal(0,.004,a.shape)
+        Image.fromarray((np.clip(a,0,1)*255+.5).astype('uint8')).save(f'{P}plate{q}.webp',quality=90,method=5)
+plates()
