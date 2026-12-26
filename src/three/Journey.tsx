@@ -60,9 +60,9 @@ const Steam = { v: 'varying vec2 u;uniform float t;void main(){u=uv;vec3 p=posit
   f: `varying vec2 u;uniform float t,k;float h(vec2 p){return fract(sin(dot(p,vec2(41.,289.)))*45758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   void main(){float s=n(vec2(u.x*4.,u.y*3.-t*.55))*.6+n(vec2(u.x*9.,u.y*6.-t*.9))*.4;float a=smoothstep(.42,.78,s)*smoothstep(0.,.18,u.y)*smoothstep(1.,.35,u.y)*smoothstep(.5,.12,abs(u.x-.5));gl_FragColor=vec4(1.,.97,.9,a*k*.34);}` };
 
-export type JourneyProps = { progress: RefObject<number>; rtl: boolean; lite: boolean; still: boolean; turn: RefObject<number>; onReady: () => void };
+export type JourneyProps = { progress: RefObject<number>; rtl: boolean; lite: boolean; still: boolean; turn: RefObject<number>; tops: RefObject<number[]>; onReady: () => void };
 
-function World({ progress, rtl, lite, still, turn, onReady }: JourneyProps) {
+function World({ progress, rtl, lite, still, turn, tops, onReady }: JourneyProps) {
   const { size, gl, invalidate } = useThree();
   const pointer = useRef(new THREE.Vector2()), eased = useRef(new THREE.Vector2()), p = useRef(progress.current ?? 0), spin = useRef(0), key = useRef<THREE.DirectionalLight>(null), ready = useRef(false);
 
@@ -107,8 +107,9 @@ function World({ progress, rtl, lite, still, turn, onReady }: JourneyProps) {
     const x = clamp(p.current, 0, SCENES - 1.0001), i = Math.floor(x), f = x - i, wide = size.width / size.height > 1.05;
     const { o, v, w } = tmp;
     // On wide screens the objects sit beside the text; on phones above it.
-    const ox = wide ? (rtl ? -1 : 1) * clamp((size.width / size.height) * 1.2, 0.9, 2.15) : 0, oy = wide ? -0.08 : 1.02, full = clamp(Math.min(x, 5 - x) < 1 ? 1 - Math.min(x, 5 - x) : 0), fit = wide ? clamp(size.width / size.height / 1.5, 0.74, 1) : clamp((size.width / size.height) * mix(1.2, 0.93, full), 0.4, 0.8);
-    world.root.position.set(ox, oy + (wide ? 0 : full * 0.5), 0); world.root.scale.setScalar(fit); world.root.rotation.set(eased.current.y * -0.07, eased.current.x * 0.12 + spin.current, 0);
+    const tall = tops.current ?? [], top = mix(tall[i] ?? 0.55, tall[i + 1] ?? 0.55, f * f * (3 - 2 * f)), sky = 72 / size.height, room = Math.max(0.16, top - sky) * 5.67, full = 5.67 * (0.5 - (sky + top) / 2);
+    const ox = wide ? (rtl ? -1 : 1) * clamp((size.width / size.height) * 1.2, 0.9, 2.15) : 0, oy = wide ? -0.08 : full, fit = wide ? clamp(size.width / size.height / 1.5, 0.74, 1) : Math.min(room / 4.9, (size.width / size.height) * 1.3, 0.85);
+    world.root.position.set(ox, oy, 0); world.root.scale.setScalar(fit); world.root.rotation.set(eased.current.y * -0.07, eased.current.x * 0.12 + spin.current, 0);
     v.set(eased.current.x * 3.6 - ox, eased.current.y * 2.6 - oy, 1.5);
     for (const a of world.actors) {
       const A = a.poses[i] ?? FAR(a.seed), B = a.poses[i + 1] ?? FAR(a.seed);

@@ -19,7 +19,7 @@ export function Offers() {
   return <div className="rows">{list.map((o) => <article key={o.id} className="offer">
     <div><p className="text-goldink m-0 font-semibold" style={{ color: 'var(--goldink)' }}>{l(CAMPAIGNS[o.campaign])}</p><h3 className="mt-1 text-[1.8rem]!">{l(o.title)}</h3></div>
     <div><p className="m-0">{l(o.text)}</p>{o.price && <p className="m-0 mt-1 font-bold num" dir="ltr">{o.price}</p>}<p className="soft small mt-1 mb-2">{o.start > today ? `${t('from')} ${f.date(o.start)}` : `${t('until')} ${f.date(o.end)}`}</p>{o.demo && <span className="demo">{t('demo')}</span>}</div>
-    <div className="pics">{o.products.map((id) => products.find((p) => p.id === id)).filter((p) => p && !p.hidden).map((p) => <A key={p!.id} to={`/market/${p!.id}`} className="shot [&_.word]:text-lg!" aria-label={l(p!.name)}><ProductArt p={p!} /></A>)}</div>
+    <div className="pics">{o.products.map((id) => products.find((p) => p.id === id)).filter((p) => p && !p.hidden).map((p) => <A key={p!.id} to={`/market/${p!.id}`} className="shot" aria-label={l(p!.name)}><ProductArt p={p!} /></A>)}</div>
   </article>)}</div>;
 }
 

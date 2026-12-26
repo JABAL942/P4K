@@ -17,7 +17,7 @@ export function A({ to, onClick, ...p }: { to: string } & AnchorHTMLAttributes<H
 }
 export function useText() {
   const { lang } = useNav();
-  return useMemo(() => ({ t: (k: UIKey) => pick(UI[k], lang), l: (x: L4) => pick(x, lang), lang, rtl: isRtl(lang), num: (n: number) => new Intl.NumberFormat(LOCALE[lang]).format(n), digits: (s: string) => (lang === 'fa' ? s.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]) : s) }), [lang]);
+  return useMemo(() => ({ t: (k: UIKey) => pick(UI[k], lang), l: (x: L4) => pick(x, lang), lang, rtl: isRtl(lang), sep: isRtl(lang) ? '، ' : ', ', num: (n: number) => new Intl.NumberFormat(LOCALE[lang]).format(n), digits: (s: string) => (lang === 'fa' ? s.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]) : s) }), [lang]);
 }
 export const LOCALE: Record<Lang, string> = { en: 'en-US', ar: 'ar-u-nu-latn', fa: 'fa-IR', tr: 'tr-TR' };
 export const useImg = () => { const { base } = useNav(); return useCallback((n: string) => (n.startsWith('data:') ? n : `${base}img/${n}.webp`), [base]); };

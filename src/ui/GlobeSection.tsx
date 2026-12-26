@@ -26,7 +26,7 @@ export function GlobeSection({ page }: { page?: boolean }) {
         <AnimatePresence mode="wait" initial={false}><motion.div key={id} aria-live="polite" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.28 }} className="mt-8 min-h-[25rem]">
           <h3 className="text-3xl!">{l(c.name)}</h3><p className="lead mt-3 max-w-[52ch]!">{l(c.text)}</p>
           <p className="mt-7 mb-3 soft">{t('inKitchen')}</p>
-          <ul className="grid grid-cols-4 gap-3 list-none p-0 m-0 max-w-[34rem]">{goods.map((p) => <li key={p.id}><A to={`/market/${p.id}`} className="no-underline text-[.88rem] leading-snug block"><span className="shot aspect-square mb-2 [&_.word]:text-[1.1rem]!"><ProductArt p={p} /></span>{l(p.name)}</A></li>)}</ul>
+          <ul className="grid grid-cols-4 gap-3 list-none p-0 m-0 max-w-[34rem]">{goods.map((p) => <li key={p.id}><A to={`/market/${p.id}`} className="no-underline text-[.88rem] leading-snug block"><span className="shot aspect-square mb-2"><ProductArt p={p} /></span>{l(p.name)}</A></li>)}</ul>
           {dishes.length > 0 && <div className="flex flex-wrap gap-x-8 gap-y-3 mt-7">{dishes.map((r) => <A key={r.id} to={`/recipes/${r.id}`} className="flex items-center gap-3 no-underline"><span className="shot w-14 h-14"><RecipeArt r={r} /></span><span className="link">{l(r.name)}</span></A>)}</div>}
         </motion.div></AnimatePresence>
         <p className="small soft mt-8">{t('inspire')}</p>

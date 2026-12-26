@@ -30,7 +30,7 @@ export function ProductView({ id }: { id: string }) {
   return p ? <Detail key={id} p={p} /> : <NotFound />;
 }
 function Detail({ p }: { p: Product }) {
-  const { t, l } = useText(), { products, track, deptName } = useStore(), d = DEPTS.find((x) => x.id === p.dept)!, [mode, setMode] = useState<{ gl: boolean; lite: boolean; still: boolean } | null>(null), [solid, setSolid] = useState(true);
+  const { t, l, sep } = useText(), { products, track, deptName } = useStore(), d = DEPTS.find((x) => x.id === p.dept)!, [mode, setMode] = useState<{ gl: boolean; lite: boolean; still: boolean } | null>(null), [solid, setSolid] = useState(true);
   useEffect(() => { track('product:' + p.id); setMode({ gl: canWebGL(), lite: isLite(), still: isStill() }); }, [p.id, track]);
   const show = p.model && mode?.gl && solid, more = products.filter((x) => x.dept === p.dept && x.id !== p.id && !x.hidden).slice(0, 4), dishes = recipesFor(p.id);
   return (<div className="wrap pt-28 pb-28">
@@ -46,7 +46,7 @@ function Detail({ p }: { p: Product }) {
         {p.model && mode?.gl && p.img && <p className="mt-5"><button type="button" className="link min-h-11" onClick={() => setSolid(!solid)}>{solid ? t('viewPhoto') : t('view3d')}</button></p>}
         {d.note && <p className="mt-5 ps-4 border-s-2 border-pomegranate">{l(d.note)}</p>}
         <p className="small soft mt-5">{t('availNote')}</p>
-        <p className="mt-8 mb-0 font-semibold">{t('cuisines')}</p><p className="soft mt-1">{COUNTRIES.filter((c) => p.from.includes(c.id)).map((c) => l(c.name)).join(l([', ', '، ', '، ', ', ']))}</p>
+        <p className="mt-8 mb-0 font-semibold">{t('cuisines')}</p><p className="soft mt-1">{COUNTRIES.filter((c) => p.from.includes(c.id)).map((c) => l(c.name)).join(sep)}</p>
       </div>
     </div>
     {dishes.length > 0 && <section className="mt-24"><h2 className="text-[2.4rem]! mb-8">{t('usedIn')}</h2><div className="goods">{dishes.slice(0, 4).map((r) => <RecipeCard key={r.id} r={r} />)}</div></section>}

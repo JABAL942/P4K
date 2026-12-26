@@ -48,8 +48,8 @@ export function ProductCard({ p }: { p: Product }) {
   return <article className="good"><A to={`/market/${p.id}`} className="shot" tabIndex={-1} aria-hidden="true"><ProductArt p={p} /></A><FavButton id={p.id} label={l(p.name)} /><h3><A to={`/market/${p.id}`}>{l(p.name)}</A></h3><p className="soft">{l(p.text)}</p><div className="foot"><AddButton id={p.id} plain /></div></article>;
 }
 export function RecipeCard({ r }: { r: Recipe }) {
-  const { l, t, num } = useText();
-  return <A to={`/recipes/${r.id}`} className="dish"><span className="shot"><RecipeArt r={r} /></span><h3>{l(r.name)}</h3><p className="soft small">{num(r.prep + r.cook)} {t('min')}, {t(`l${r.level}`)}</p></A>;
+  const { l, t, num, sep } = useText();
+  return <A to={`/recipes/${r.id}`} className="dish"><span className="shot"><RecipeArt r={r} /></span><h3>{l(r.name)}</h3><p className="soft small">{num(r.prep + r.cook)} {t('min')}{sep}{t(`l${r.level}`)}</p></A>;
 }
 export function Bay({ d }: { d: Dept }) {
   const { l } = useText(), { deptName } = useStore();
@@ -69,10 +69,10 @@ export function useClock() {
   return now;
 }
 export function OpenBadge() {
-  const { t } = useText(), { hours } = useStore(), f = useTime(), now = useClock();
+  const { t, sep } = useText(), { hours } = useStore(), f = useTime(), now = useClock();
   if (!now) return <span className="state" style={{ visibility: 'hidden' }}>{t('closedNow')}</span>;
   const s = openState(hours, now, SITE.timezone);
-  return <span className={'state' + (s.open ? ' open' : '')}>{s.open ? `${t('openNow')}, ${t('until2')} ${f.time(s.at)}` : `${t('closedNow')}${s.at ? `, ${t('opens')} ${s.nextDay !== s.day ? f.day(s.nextDay!) + ' ' : ''}${f.time(s.at)}` : ''}`}</span>;
+  return <span className={'state' + (s.open ? ' open' : '')}>{s.open ? `${t('openNow')}${sep}${t('until2')} ${f.time(s.at)}` : `${t('closedNow')}${s.at ? `${sep}${t('opens')} ${s.nextDay !== s.day ? f.day(s.nextDay!) + ' ' : ''}${f.time(s.at)}` : ''}`}</span>;
 }
 export const useToday = () => { const now = useClock(); return now ? storeNow(now, SITE.timezone).date : null; };
 export const Out = ({ href, ...p }: { href: string } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} target="_blank" rel="noopener noreferrer" {...p} />;
