@@ -11,7 +11,8 @@ for me in {o.data for o in labs}:
     for u in me.uv_layers[0].data: u.uv=(1-u.uv[0],u.uv[1])
 s.render.use_motion_blur=True;s.render.motion_blur_shutter=.45;s.render.use_border=True;s.render.use_crop_to_border=False;s.render.film_transparent=False;s.render.resolution_x=1440;s.render.resolution_y=810
 print('labels',len(labs),flush=True)
-for f in [i*n for i in (0,1,5)]+[f for f in range(81) if (f<=26 or f>=70) and f%n]:
+for f in [i*n for i in (0,1,5)]+[] if 'stops' in sys.argv else [i*n for i in (0,1,5)]+[f for f in range(81) if (f<=26 or f>=70) and f%n]:
+    if os.path.exists(f'{S}cine/rtl/{f:02d}.txt'): continue
     s.frame_set(f+10);X=[];Y=[]
     for g in(-.3,.3):
         s.frame_set(f+10,subframe=0);bpy.context.view_layer.update()
