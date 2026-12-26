@@ -27,12 +27,41 @@ MAP={}
 def prod():
     for p in glob.glob(C+'prod/*.ok'): n=os.path.basename(p)[:-3];I(finish(A(Image.open(p[:-2]+'png')),.3)).save(f'{P}img/{n}.webp',quality=86,method=5);print(n,end=' ')
 def spin():
+    """36 rendered angles, motion-interpolated to 72 and laid out 9 x 8."""
+    import subprocess,shutil
     for n in {os.path.basename(p).rsplit('-',1)[0] for p in glob.glob(C+'spin/*.png')}:
-        fs=sorted(glob.glob(f'{C}spin/{n}-*.png'))
-        if len(fs)<36: print('short',n,len(fs));continue
-        g=Image.new('RGB',(6*480,6*600))
-        for i,p in enumerate(fs): g.paste(I(finish(A(Image.open(p)),.3)),(i%6*480,i//6*600))
+        d=f'{C}spin72/{n}/';shutil.rmtree(d,ignore_errors=True);os.makedirs(d)
+        subprocess.run(['ffmpeg','-y','-v','error','-stream_loop','2','-framerate','10','-i',f'{C}spin/{n}-%02d.png','-vf','minterpolate=fps=20:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1','-start_number','0',d+'%03d.png'],check=True)
+        g=Image.new('RGB',(9*420,8*525))
+        for i in range(72): g.paste(I(finish(A(Image.open(f'{d}{i+72:03d}.png').resize((420,525),3)),.3)),(i%9*420,i//9*525))
         g.save(f'{P}img/spin-{n}.webp',quality=78,method=5);print(n,end=' ')
+def loops():
+    """Floating scenes: 48 rendered moments become an 8 second, 30 fps seamless clip."""
+    import subprocess,shutil
+    for q in range(6):
+        if not os.path.exists(f'{C}fly{q}/47.png'): print('short',q);continue
+        for v in (['w','r'] if q in (0,1,5) else ['w']):
+            d=f'{C}lp/{v}{q}/';shutil.rmtree(d,ignore_errors=True);os.makedirs(d)
+            for f in range(48):
+                im=Image.open(f'{C}fly{q}/{f:02d}.png').convert('RGB')
+                if v=='r': im=patched(im,f'{C}fly{q}r/{f:02d}')
+                k=I(finish(A(im)));k.save(f'{d}{f:02d}.png')
+                if f==0: k.save(f'{P}film/{v}{q*16:02d}.webp',quality=84,method=5)
+                if f==0 and v=='w': k.crop(CROP(k)).save(f'{P}film/n{q*16:02d}.webp',quality=82,method=5)
+            mi='minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,trim=start=8:end=16,setpts=PTS-STARTPTS'
+            for o,fl,crf in ([('w','',23),('n',',crop=640:720:518:0',22)] if v=='w' else [('r','',23)]):
+                subprocess.run(['ffmpeg','-y','-v','error','-stream_loop','2','-framerate','6','-i',d+'%02d.png','-vf',mi+fl,'-an','-c:v','libx264','-preset','slow','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',f'{P}film/loop-{o}{q}.mp4'],check=True)
+        print('loop',q,flush=True)
+def CROP(k): return (518,0,1158,720)
+def patched(im,base):
+    w,h=im.size
+    if not os.path.exists(base+'.txt'): return im
+    b=Image.open(base+'.png').convert('RGB');x0,y0,x1,y1=[float(v) for v in open(base+'.txt').read().split()];m=Image.new('L',(w,h),0);e=9;m.paste(255,(0 if x0<=0 else round(x0*w)+e,0 if y0<=0 else round(y0*h)+e,w if x1>=1 else round(x1*w)-e,h if y1>=1 else round(y1*h)-e));return Image.composite(b,im,m.filter(ImageFilter.GaussianBlur(4)))
+def move():
+    """Camera moves between the scenes."""
+    for p in sorted(glob.glob(C+'move/*.png')):
+        f=int(os.path.basename(p)[:2]);im=Image.open(p).convert('RGB');k=I(finish(A(im)));k.save(f'{P}film/w{f:02d}.webp',quality=76,method=5);k.crop(CROP(k)).save(f'{P}film/n{f:02d}.webp',quality=74,method=5)
+        if f<=26 or f>=70: I(finish(A(patched(im,f'{C}mover/{f:02d}')))).save(f'{P}film/r{f:02d}.webp',quality=76,method=5)
 def grade(src,dst,target=.30):
     """One look for every photograph: deeper, warmer light, faint green shadows, soft edges."""
     a=A(Image.open(src));lum=a@np.array([.3,.59,.11],np.float32);m=float(lum.mean());g=np.clip(np.log(target)/np.log(max(m,.05)),.92,2.1);a=a**g
