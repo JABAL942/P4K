@@ -1,4 +1,6 @@
+import { allowance, limitReached } from "./billing";
 import type { Store } from "./storage";
+import type { Telegram } from "./telegram";
 import type { Env, Lang, OutMessage } from "./types";
 import { cleanText, escapeHtml, parseTarget, redactPersonal } from "./validate";
 
@@ -80,8 +82,7 @@ const TXT = {
     mid: "🟡 عمر الحساب أقل من سنة",
     note: "الدولة تقديرية وقد لا تكون دقيقة. هذه بيانات عامة ولا تكفي للحكم على أحد.",
     hidden: "[محذوف]", open: "فتح الحساب", copy: "نسخ المعرّف", report: "🛡️ تجهيز بلاغ عن حساب", home: "🏠 القائمة",
-    left: (n: number) => `المتبقي لك اليوم: ${n}`,
-    limit: "انتهت عمليات البحث المجانية لليوم. تتجدد عند منتصف الليل بتوقيت UTC.",
+    left: (n: number) => `المتبقي لك: ${n}`,
     invalid: "أرسل يوزر تيك توك واحداً مثل <code>@username</code> أو رابط الحساب.",
     errors: {
       missing: "لم أجد هذا الحساب. تأكد من كتابة اليوزر.",
@@ -99,8 +100,7 @@ const TXT = {
     mid: "🟡 Account is less than a year old",
     note: "The country is an estimate and may be wrong. This is public data and is not enough to judge anyone.",
     hidden: "[removed]", open: "Open account", copy: "Copy ID", report: "🛡️ Prepare an account report", home: "🏠 Menu",
-    left: (n: number) => `Left today: ${n}`,
-    limit: "You have used today's free lookups. They renew at midnight UTC.",
+    left: (n: number) => `Lookups left: ${n}`,
     invalid: "Send one TikTok username such as <code>@username</code>, or a profile link.",
     errors: {
       missing: "I could not find that account. Please check the username.",
@@ -161,13 +161,10 @@ export function renderProfile(p: Profile, lang: Lang, now: number, left: number 
   };
 }
 
-export const freePerDay = (env: Env): number => {
-  const n = Number(env.FREE_LOOKUPS_PER_DAY);
-  return Number.isInteger(n) && n >= 0 ? n : 1;
-};
-
 /** `code` is set only for problems the owner should know about. */
-export async function runLookup(input: string, userId: number, unlimited: boolean, env: Env, store: Store, lang: Lang, now: number): Promise<{ out: OutMessage; code?: string }> {
+export async function runLookup(
+  input: string, userId: number, unlimited: boolean, env: Env, store: Store, tg: Telegram, lang: Lang, now: number,
+): Promise<{ out: OutMessage; code?: string }> {
   const t = TXT[lang];
   const plain = (text: string): OutMessage => ({ text, keyboard: [[{ text: t.home, callback_data: "m:home" }]] });
   const handle = parseHandle(input);
@@ -175,18 +172,20 @@ export async function runLookup(input: string, userId: number, unlimited: boolea
   const key = env.SCRAPECREATORS_KEY?.trim();
   if (!key) return { out: plain(t.errors.disabled), code: "lookup_disabled" };
 
-  const max = freePerDay(env);
-  const day = Math.floor(now / DAY);
-  // Repeats within a few hours come from the cache, cost nothing and are not counted.
-  const cached = await store.cached<Profile>(handle, now);
-  if (cached) return { out: renderProfile(cached, lang, now, unlimited ? null : Math.max(0, max - (await store.used(userId, day)))) };
-
   let left: number | null = null;
+  let scope = "";
   if (!unlimited) {
-    const used = await store.take(userId, day, max);
-    if (used === null) return { out: plain(t.limit) };
-    left = max - used;
+    const sub = await store.subscription(userId, now);
+    const a = allowance(sub, env);
+    scope = a.scope;
+    const used = await store.take(userId, scope, a.day, a.max);
+    if (used === null) return { out: await limitReached(sub, env, tg, lang) };
+    left = a.max - used;
   }
+  // Repeats within a few hours come from the cache and cost no credits.
+  const cached = await store.cached<Profile>(handle, now);
+  if (cached) return { out: renderProfile(cached, lang, now, left) };
+
   const r = await fetchProfile(key, handle);
   if (r.credits !== undefined) await store.set("credits", String(r.credits));
   if (r.ok) {
@@ -195,6 +194,6 @@ export async function runLookup(input: string, userId: number, unlimited: boolea
   }
   // The provider charges for unknown accounts, so those still count.
   if (r.error === "missing") return { out: plain(`${t.errors.missing}${left === null ? "" : `\n\n${t.left(left)}`}`) };
-  if (!unlimited) await store.refund(userId, day);
+  if (!unlimited) await store.refund(userId, scope);
   return { out: plain(t.errors[r.error]), code: `lookup_${r.error}` };
 }

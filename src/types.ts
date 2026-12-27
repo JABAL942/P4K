@@ -8,7 +8,14 @@ export interface Env {
   EXPECTED_BOT_USERNAME?: string;
   /** TikTok data provider. Without it lookups answer "not enabled". */
   SCRAPECREATORS_KEY?: string;
-  FREE_LOOKUPS_PER_DAY?: string;
+  /** Free lookups per person, in total. */
+  FREE_LOOKUPS?: string;
+  /** Lookups per paid 30 days, price in Stars, and the approximate dollar price shown. */
+  SUB_LOOKUPS?: string;
+  SUB_STARS?: string;
+  SUB_USD?: string;
+  /** Public Telegram username for payment problems. Sales stay off without it. */
+  SUPPORT_USERNAME?: string;
   /** Optional override, e.g. https://vito-shield.example.workers.dev */
   PUBLIC_ORIGIN?: string;
 }

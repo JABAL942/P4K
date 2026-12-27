@@ -1,3 +1,4 @@
+import type { BillingAction } from "./billing";
 import { CATEGORIES, CATEGORY_KEYS, LINKS, LINK_LABELS, SECTION_LABEL, TYPES, TYPE_KEYS, sectionUrl, type LinkKey } from "./catalog";
 import { randomId } from "./crypto";
 import { buildDraft, buildSummary, isComplete, type Complete } from "./draft";
@@ -23,6 +24,7 @@ export interface Outcome {
   forget?: boolean;
   /** Account to look up; done by the caller because it needs I/O. */
   lookup?: string;
+  billing?: BillingAction;
 }
 
 const chunk = <X>(items: X[], n: number): X[][] =>
@@ -36,6 +38,7 @@ export function menuKeyboard(lang: Lang, session: Session | null): Keyboard {
   return [
     ...(session ? [[{ text: t.mResume, callback_data: `s:${session.sid}:resume`, style: "success" } as Button]] : []),
     [{ text: t.mInfo, callback_data: "m:info", style: "primary" }],
+    b(t.mSub, "sub"),
     b(t.mNew, "new"),
     b(t.mLive, "live"), b(t.mVideo, "video"), b(t.mAccount, "account"), b(t.mCm, "cm"), b(t.mGuide, "guide"),
     b(t.mSettings, "settings"), b(t.mHelp, "help"),
@@ -269,6 +272,9 @@ export function reduce(ctx: Context, input: Input): Outcome {
         const name = escapeHtml([...cleanText(ctx.firstName).replace(/\n/g, " ")].slice(0, 40).join("")) || (lang === "ar" ? "بك" : "there");
         return reply(session, menu(t.welcome(name)));
       }
+      case "subscribe":
+      case "subscription": return { ...reply(session), billing: "view" };
+      case "paysupport": return { ...reply(session), billing: "support" };
       case "info": {
         const arg = text.replace(/^\S+\s*/, "");
         return arg ? { ...reply(session), lookup: arg } : reply(session, { text: session ? t.askInfoBusy : t.askInfo, keyboard: [homeRow(lang)] });
@@ -313,8 +319,10 @@ export function reduce(ctx: Context, input: Input): Outcome {
   if (scope === "g" && CATEGORY_KEYS.includes(a as Category)) {
     return reply(session, { ...guideDetail(lang, a as Category), edit: true });
   }
+  if (scope === "p" && (a === "cancel" || a === "resume")) return { ...reply(session), billing: a };
   if (scope === "m") {
     switch (a) {
+      case "sub": return { ...reply(session), billing: "view" };
       case "home": return reply(session, { ...menu(t.menu), edit: true });
       case "info": return reply(session, { text: session ? t.askInfoBusy : t.askInfo, keyboard: [homeRow(lang)], edit: true });
       case "new": return start({}, false);

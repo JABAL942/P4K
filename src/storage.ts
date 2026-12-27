@@ -1,3 +1,4 @@
+import type { Subscription } from "./billing";
 import { Vault } from "./crypto";
 import type { Lang, Session } from "./types";
 
@@ -14,6 +15,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS prefs (uid TEXT PRIMARY KEY, lang TEXT NOT NULL, set_at INTEGER NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS lookups (k TEXT PRIMARY KEY, day INTEGER NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS subs (k TEXT PRIMARY KEY, data TEXT NOT NULL, expires_at INTEGER NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS profiles (k TEXT PRIMARY KEY, data TEXT NOT NULL, expires_at INTEGER NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS stats (key TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID`,
 ];
@@ -32,7 +34,7 @@ export interface UserState {
   paused: boolean;
 }
 
-export type StatKey = "updates" | "reports_started" | "drafts" | "lookups" | "errors" | `err:${string}`;
+export type StatKey = "updates" | "reports_started" | "drafts" | "lookups" | "payments" | "errors" | `err:${string}`;
 
 export class Store {
   constructor(private db: D1Database, private vault: Vault) {}
@@ -116,19 +118,19 @@ export class Store {
         this.db.prepare("DELETE FROM users WHERE expires_at <= ?").bind(now),
         this.db.prepare("DELETE FROM prefs WHERE set_at <= ?").bind(now - PREF_TTL),
         this.db.prepare("DELETE FROM lookups WHERE day < ?").bind(Math.floor(now / 86_400_000)),
+        this.db.prepare("DELETE FROM subs WHERE expires_at <= ?").bind(now),
         this.db.prepare("DELETE FROM profiles WHERE expires_at <= ?").bind(now),
       ]),
     );
   }
 
-  // Daily allowance. The key differs per day, so days cannot be linked, and it
-  // survives /delete, which would otherwise reset the limit.
-  private quotaKey = (userId: number, day: number) => this.vault.tag(`quota:${day}:${userId}`);
+  // Lookup allowance. It survives /delete, which would otherwise reset the limit.
+  private quotaKey = (userId: number, scope: string) => this.vault.tag(`quota:${scope}:${userId}`);
 
-  /** Takes one lookup and returns the number used today, or null when none is left. */
-  async take(userId: number, day: number, max: number): Promise<number | null> {
+  /** Takes one lookup and returns the number used, or null when none is left. */
+  async take(userId: number, scope: string, day: number, max: number): Promise<number | null> {
     if (max < 1) return null;
-    const k = await this.quotaKey(userId, day);
+    const k = await this.quotaKey(userId, scope);
     return this.run(() =>
       this.db
         .prepare("INSERT INTO lookups (k, day, n) VALUES (?1, ?2, 1) ON CONFLICT (k) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n")
@@ -136,13 +138,41 @@ export class Store {
     );
   }
 
-  async refund(userId: number, day: number) {
-    await this.db.prepare("UPDATE lookups SET n = n - 1 WHERE k = ? AND n > 0").bind(await this.quotaKey(userId, day)).run();
+  async refund(userId: number, scope: string) {
+    await this.db.prepare("UPDATE lookups SET n = n - 1 WHERE k = ? AND n > 0").bind(await this.quotaKey(userId, scope)).run();
   }
 
-  async used(userId: number, day: number): Promise<number> {
-    const k = await this.quotaKey(userId, day);
+  async used(userId: number, scope: string): Promise<number> {
+    const k = await this.quotaKey(userId, scope);
     return (await this.run(() => this.db.prepare("SELECT n FROM lookups WHERE k = ?").bind(k).first<number>("n"))) ?? 0;
+  }
+
+  /** The current paid subscription. Encrypted like everything else. */
+  async subscription(userId: number, now: number): Promise<Subscription | null> {
+    const k = await this.vault.tag(`sub:${userId}`);
+    const data = await this.run(() => this.db.prepare("SELECT data FROM subs WHERE k = ? AND expires_at > ?").bind(k, now).first<string>("data"));
+    if (!data) return null;
+    const sub = await this.vault.open<Subscription>(data, k);
+    if (!sub) throw new Error("unreadable subscription");
+    return sub;
+  }
+
+  async saveSubscription(userId: number, sub: Subscription) {
+    const k = await this.vault.tag(`sub:${userId}`);
+    const data = await this.vault.seal(sub, k);
+    await this.run(() =>
+      this.db.prepare("INSERT INTO subs (k, data, expires_at) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET data = excluded.data, expires_at = excluded.expires_at")
+        .bind(k, data, sub.expires).run(),
+    );
+  }
+
+  async dropSubscription(userId: number) {
+    const k = await this.vault.tag(`sub:${userId}`);
+    await this.run(() => this.db.prepare("DELETE FROM subs WHERE k = ?").bind(k).run());
+  }
+
+  async subscribers(now: number): Promise<number> {
+    return (await this.run(() => this.db.prepare("SELECT COUNT(*) AS n FROM subs WHERE expires_at > ?").bind(now).first<number>("n"))) ?? 0;
   }
 
   /** Looked-up profiles, encrypted and not linked to whoever asked. */

@@ -36,7 +36,7 @@ export class FakeTelegram {
       if (custom instanceof Error) throw custom;
       if (custom) return custom;
       if (method === "setWebhook") this.webhook = { ...this.webhook, url: body.url };
-      const result = method === "getMe" ? { username: this.username } : method === "getWebhookInfo" ? this.webhook : true;
+      const result = method === "getMe" ? { username: this.username } : method === "getWebhookInfo" ? this.webhook : method === "createInvoiceLink" ? "https://t.me/$demo" : true;
       return Response.json({ ok: true, result });
     });
   }
@@ -92,5 +92,5 @@ export class Person {
 }
 
 export async function wipeDb() {
-  for (const t of ["users", "prefs", "config", "stats", "lookups", "profiles"]) await env.DB.prepare(`DROP TABLE IF EXISTS ${t}`).run();
+  for (const t of ["users", "prefs", "config", "stats", "lookups", "profiles", "subs"]) await env.DB.prepare(`DROP TABLE IF EXISTS ${t}`).run();
 }

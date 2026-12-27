@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseHandle } from "../src/lookup";
-import { FakeTelegram, OWNER, Person, cron, env, nextId, post, textUpdate, wipeDb } from "./helpers";
+import { FakeTelegram, OWNER, Person, cron, env, nextId, post, tapUpdate, textUpdate, wipeDb } from "./helpers";
 
 let tg: FakeTelegram;
 let logs: string[];
@@ -36,7 +36,7 @@ describe("account lookup", () => {
     const p = new Person(tg, 1);
     await p.say("@demo.user");
     const text = p.screen.text;
-    for (const x of ["الأردن", "🇯🇴", "104,641", "2019-03-03", "2026-09-07", "لا يظهر تعديل", "&lt;b&gt;Demo", "المتبقي لك اليوم: 2"]) expect(text).toContain(x);
+    for (const x of ["الأردن", "🇯🇴", "104,641", "2019-03-03", "2026-09-07", "لا يظهر تعديل", "&lt;b&gt;Demo", "المتبقي لك: 9"]) expect(text).toContain(x);
     expect(text).not.toContain("example.com");
     expect(text).not.toContain("1970");
     await p.say("/language");
@@ -44,26 +44,27 @@ describe("account lookup", () => {
     await p.say("demo.user");
     expect(p.screen.text).toContain("Jordan");
   });
-  it("serves repeats from an encrypted cache without counting them", async () => {
+  it("serves repeats from an encrypted cache", async () => {
     await new Person(tg, 1).say("demo.user");
     const other = new Person(tg, 2);
     await other.say("@DEMO.user");
     expect(tg.lookups).toEqual(["profile:demo.user", "profile/region:demo.user"]);
-    expect(other.screen.text).toContain("المتبقي لك اليوم: 3");
+    expect(other.screen.text).toContain("المتبقي لك: 9");
     const dump = JSON.stringify([(await env.DB.prepare("SELECT * FROM profiles").all()).results, (await env.DB.prepare("SELECT * FROM lookups").all()).results]);
     expect(dump).not.toMatch(/demo|7000000000000000001/i);
     expect(logs.join()).not.toMatch(/demo/i);
     await cron(Date.now() + 7 * 3_600_000);
     expect((await env.DB.prepare("SELECT * FROM profiles").all()).results).toHaveLength(0);
   });
-  it("enforces the daily limit even in parallel and after /delete; the owner is exempt", async () => {
+  it("enforces the free limit even in parallel and after /delete; the owner is exempt", async () => {
     const p = new Person(tg, 1);
     await p.say("/start");
-    await Promise.all(["aaa", "bbb", "ccc", "ddd", "eee"].map((h) => p.say(h)));
-    expect(tg.lookups.filter((x) => x.startsWith("profile:"))).toHaveLength(3);
+    for (const b of [0, 4, 8]) await Promise.all([0, 1, 2, 3].map((i) => p.say(`user${b + i}`)));
+    expect(tg.lookups.filter((x) => x.startsWith("profile:"))).toHaveLength(10);
+    await cron(Date.now() + 40 * 86_400_000);
     await p.say("/delete");
     await p.say("fff");
-    expect(p.screen.text).toContain("انتهت عمليات البحث");
+    expect(p.screen.text).toContain("انتهت عمليات البحث المجانية (10)");
     const o = new Person(tg, OWNER);
     for (const h of ["g11", "g22", "g33", "g44"]) await o.say(h);
     expect(o.screen.text).toContain("104,641");
@@ -75,7 +76,7 @@ describe("account lookup", () => {
     tg.provider = () => Response.json({ success: true, account_deactivated: true });
     await p.say("ghost1");
     expect(p.screen.text).toContain("لم أجد هذا الحساب");
-    expect(p.screen.text).toContain("اليوم: 2");
+    expect(p.screen.text).toContain("المتبقي لك: 9");
     tg.provider = () => new Response("oops", { status: 500 });
     await p.say("demo1");
     expect(p.screen.text).toContain("لم تُحسب");
@@ -85,7 +86,7 @@ describe("account lookup", () => {
     tg.provider = (path, h) => (path === "profile/region" ? new Response("", { status: 500 }) : reply()(path, h));
     await p.say("demo3");
     expect(p.screen.text).toContain("🌍 الدولة: غير متوفر");
-    expect(p.screen.text).toContain("اليوم: 1");
+    expect(p.screen.text).toContain("المتبقي لك: 8");
   });
   it("says so when no key is configured", async () => {
     await post(textUpdate(1, "demo.user"), undefined, { ...env, SCRAPECREATORS_KEY: undefined });
@@ -109,5 +110,97 @@ describe("account lookup", () => {
     await Promise.all([post(u), post(u)]);
     expect(tg.lookups).toHaveLength(2);
     expect(tg.messages).toHaveLength(1);
+  });
+});
+
+const shop = { ...env, SUPPORT_USERNAME: "demo_support", FREE_LOOKUPS: "1", SUB_LOOKUPS: "2" };
+const say = (user: number, text: string, e = shop) => post(textUpdate(user, text), undefined, e);
+const tap = (user: number, data: string) => post(tapUpdate(user, data), undefined, shop);
+const pay = (user: number, charge: string, days: number, kind = "successful_payment", id = nextId()) => {
+  const u: any = textUpdate(user, "", id);
+  delete u.message.text;
+  u.message[kind] = {
+    currency: "XTR", total_amount: 200, invoice_payload: "sub-v1", telegram_payment_charge_id: charge,
+    subscription_expiration_date: Math.floor(Date.now() / 1000) + days * 86_400,
+  };
+  return post(u, undefined, shop);
+};
+
+describe("subscription", () => {
+  it("offers a 30-day Stars subscription when free lookups run out", async () => {
+    await say(1, "demo1");
+    await say(1, "demo2");
+    expect(tg.last.text).toContain("200 نجمة");
+    expect(tg.last.text).toContain("$3.99");
+    expect(tg.last.reply_markup.inline_keyboard[0][0].url).toBe("https://t.me/$demo");
+    expect(tg.calls.find((c) => c.method === "createInvoiceLink")!.body).toMatchObject({ currency: "XTR", subscription_period: 2592000, prices: [{ amount: 200 }] });
+  });
+  it("sells nothing without a support contact or an owner", async () => {
+    for (const e of [{ ...shop, SUPPORT_USERNAME: "" }, { ...shop, OWNER_ID: undefined }]) {
+      await say(1, "/subscribe", e);
+      expect(tg.last.text).toContain("غير متاح بعد");
+    }
+    expect(tg.calls.some((c) => c.method === "createInvoiceLink")).toBe(false);
+  });
+  it("approves only its own checkout", async () => {
+    const q = (invoice_payload: string) => post({ update_id: nextId(), pre_checkout_query: { id: "q", from: { id: 1 }, currency: "XTR", total_amount: 200, invoice_payload } });
+    await q("sub-v1");
+    expect(tg.calls.at(-1)).toMatchObject({ method: "answerPreCheckoutQuery", body: { ok: true } });
+    await q("other");
+    expect(tg.calls.at(-1)!.body.ok).toBe(false);
+  });
+  it("activates once, counts per period, renews, and expires", async () => {
+    await say(1, "demo1");
+    const id = nextId();
+    await pay(1, "charge-one", 30, "successful_payment", id);
+    await pay(1, "charge-one", 30, "successful_payment", id);
+    expect(tg.messages.filter((m) => m.body.text.includes("شكراً"))).toHaveLength(1);
+    await say(1, "demo2");
+    await say(1, "demo3");
+    expect(tg.last.text).toContain("المتبقي لك: 0");
+    await say(1, "demo4");
+    expect(tg.last.text).toContain("لهذا الشهر");
+    await say(1, "/delete");
+    await pay(1, "charge-two", 60);
+    await say(1, "demo4");
+    expect(tg.last.text).toContain("المتبقي لك: 1");
+    expect(JSON.stringify((await env.DB.prepare("SELECT * FROM subs").all()).results)).not.toContain("charge");
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 61 * 86_400_000 });
+    await say(1, "demo5");
+    expect(tg.last.text).toContain("انتهت عمليات البحث المجانية");
+  });
+  it("cancels and resumes renewal while keeping access", async () => {
+    await pay(1, "charge-one", 30);
+    await say(1, "/subscription");
+    expect(tg.last.text).toContain("اشتراكك فعّال");
+    await tap(1, "p:cancel");
+    expect(tg.last.text).toContain("أُلغي التجديد");
+    expect(tg.calls.find((c) => c.method === "editUserStarSubscription")!.body).toEqual({ user_id: 1, telegram_payment_charge_id: "charge-one", is_canceled: true });
+    await say(1, "demo1");
+    expect(tg.last.text).toContain("104,641");
+    await tap(1, "p:resume");
+    expect(tg.last.text).toContain("اشتراكك فعّال");
+  });
+  it("lets only the owner refund, using the code from /paysupport", async () => {
+    await pay(1, "charge-one", 30);
+    await say(1, "/paysupport");
+    expect(tg.last.text).toContain("@demo_support");
+    const code = tg.last.text.match(/<code>(.+)<\/code>/)![1];
+    await say(2, `/refund ${code}`);
+    expect(tg.last.text).toContain("لا أعرف هذا الأمر");
+    await say(OWNER, `/refund ${code}`);
+    expect(tg.calls.filter((c) => c.method === "refundStarPayment").map((c) => c.body)).toEqual([{ user_id: 1, telegram_payment_charge_id: "charge-one" }]);
+    await say(1, "/subscription");
+    expect(tg.last.text).toContain("200 نجمة");
+  });
+  it("ends access when Telegram reports a refund, and asks for redelivery if a payment cannot be saved", async () => {
+    await pay(1, "charge-one", 30);
+    await pay(1, "charge-one", 30, "refunded_payment");
+    await say(1, "/subscription");
+    expect(tg.last.text).toContain("200 نجمة");
+    const broken = { ...shop, DB: { prepare() { throw new Error("quota"); }, batch() { throw new Error("quota"); } } as any };
+    const u: any = textUpdate(3, "");
+    u.message.successful_payment = { currency: "XTR", total_amount: 200, invoice_payload: "sub-v1", telegram_payment_charge_id: "x" };
+    expect((await post(u, undefined, broken)).status).toBe(503);
   });
 });

@@ -15,7 +15,7 @@ export function adminAction(input: string, isCallback: boolean, userId: number, 
 
 export async function runAdmin(action: AdminAction, store: Store, tg: Telegram, edit: boolean): Promise<OutMessage> {
   if (action !== "status") await store.set("paused", action === "pause" ? "1" : "0");
-  const [paused, credits, stats, info] = await Promise.all([store.get("paused"), store.get("credits"), store.stats(), tg.call<WebhookInfo>("getWebhookInfo")]);
+  const [paused, credits, subs, stats, info] = await Promise.all([store.get("paused"), store.get("credits"), store.subscribers(Date.now()), store.stats(), tg.call<WebhookInfo>("getWebhookInfo")]);
   const n = (k: string) => (stats[k] ?? 0).toLocaleString("en-US");
   const kinds = Object.entries(stats).filter(([k]) => k.startsWith("err:")).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const w = info.ok ? info.result : null;
@@ -39,6 +39,7 @@ export async function runAdmin(action: AdminAction, store: Store, tg: Telegram, 
       "",
       `الاستخدامات: ${n("updates")}`,
       `عمليات بحث: ${n("lookups")}`,
+      `مشتركون الآن: ${subs}`,
       `رصيد البحث المتبقي: ${credits ?? "غير معروف"}`,
       `بلاغات بدأت: ${n("reports_started")}`,
       `مسودات اكتملت: ${n("drafts")}`,

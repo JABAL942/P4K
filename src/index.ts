@@ -1,4 +1,5 @@
 import { adminAction, runAdmin } from "./admin";
+import { answerCheckout, recordPayment, refund, refundedText, runBilling, type Payment } from "./billing";
 import { Vault, secureEqual } from "./crypto";
 import { reduce, type Input, type Outcome } from "./flow";
 import { WEBHOOK_PATH, cleanEnv, configIssue, fingerprint, readSetup, syncWebhook, validOwner, type SetupIssue, type WebhookInfo } from "./health";
@@ -24,11 +25,12 @@ function getStore(env: Env): Promise<Store> {
 
 interface TgUser { id: number; is_bot?: boolean; first_name?: string }
 interface TgChat { id: number; type: string }
-interface TgMessage { message_id: number; from?: TgUser; chat: TgChat; text?: string }
+interface TgMessage { message_id: number; from?: TgUser; chat: TgChat; text?: string; successful_payment?: Payment; refunded_payment?: Payment }
 interface Update {
   update_id: number;
   message?: TgMessage;
   callback_query?: { id: string; from: TgUser; message?: { message_id: number; chat: TgChat }; data?: string };
+  pre_checkout_query?: { id: string; from: TgUser & { language_code?: string }; currency: string; invoice_payload: string };
   my_chat_member?: { chat: TgChat; from: TgUser; new_chat_member: { status: string } };
 }
 
@@ -37,6 +39,11 @@ const busyNotices = new Map<number, number>();
 
 /** Resolves to false when Telegram should deliver the update again. */
 async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionContext): Promise<boolean> {
+  if (u.pre_checkout_query) {
+    // Telegram waits only seconds for this answer, so storage is not touched.
+    await answerCheckout(u.pre_checkout_query, tg, u.pre_checkout_query.from.language_code?.startsWith("en") ? "en" : "ar");
+    return true;
+  }
   const chat = u.message?.chat ?? u.callback_query?.message?.chat ?? u.my_chat_member?.chat;
   if (!chat) return true;
   if (chat.type !== "private") {
@@ -51,6 +58,29 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
   }
   const from = u.message?.from ?? u.callback_query?.from;
   if (!from || from.is_bot || from.id !== chat.id) return true;
+
+  const paid = u.message?.successful_payment;
+  const refunded = u.message?.refunded_payment;
+  if (paid || refunded) {
+    // Handled even while paused. A storage failure makes Telegram deliver it again.
+    try {
+      const now = Date.now();
+      const { lang } = await store.load(from.id, now);
+      if (refunded) {
+        const sub = await store.subscription(from.id, now);
+        if (sub?.charge === refunded.telegram_payment_charge_id) await store.dropSubscription(from.id);
+        await tg.send(chat.id, refundedText(lang ?? "ar").text);
+        return true;
+      }
+      const thanks = await recordPayment(paid!, from.id, store, lang ?? "ar", now);
+      if (thanks) await tg.send(chat.id, thanks.text);
+      ctx.waitUntil(store.bump(["payments"]).catch(() => log("stats_failed")));
+      return true;
+    } catch {
+      log("error", "payment_storage");
+      return false;
+    }
+  }
 
   const cb = u.callback_query;
   const raw = cb ? (cb.data ?? "") : u.message!.text;
@@ -80,9 +110,10 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
       const t = T[lang];
       const admin = adminAction(raw ?? "", !!cb, from.id, env.OWNER_ID);
       const isOwner = env.OWNER_ID?.trim() === String(from.id);
+      const isRefund = isOwner && !cb && /^\/refund(?:@\w+)?(?:\s|$)/i.test(raw ?? "");
       let result: Outcome;
       if (count > RATE.max) result = { session: state.session, out: [{ text: t.slow }], stats: [] };
-      else if (admin) result = { session: state.session, out: [], stats: [] };
+      else if (admin || isRefund) result = { session: state.session, out: [], stats: [] };
       else if (state.paused && !isOwner) result = { session: state.session, out: [{ text: t.paused }], stats: [] };
       else result = reduce({ session: state.session, lang, firstName: from.first_name ?? "", userId: from.id, now }, input);
 
@@ -96,16 +127,18 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
       stats.push("updates", ...result.stats);
       if (result.lookup) {
         ctx.waitUntil(tg.call("sendChatAction", { chat_id: chat.id, action: "typing" }));
-        const r = await runLookup(result.lookup, from.id, isOwner, env, store, lang, now);
+        const r = await runLookup(result.lookup, from.id, isOwner, env, store, tg, lang, now);
         stats.push("lookups");
         if (r.code) fail(r.code);
         out.push(r.out);
       }
+      if (result.billing) out.push({ ...(await runBilling(result.billing, from.id, env, store, tg, lang, now)), edit: !!cb });
+      if (isRefund && count <= RATE.max) out.push(await refund(raw ?? "", store, tg));
       for (const [i, m] of out.entries()) {
         const r = await deliver(m);
         if (r.ok) continue;
         if (r.code !== 403) fail(`telegram_${r.kind}_${r.code}`); // 403: the user blocked the bot.
-        if (i === 0 && r.kind === "retry" && !result.lookup) {
+        if (i === 0 && r.kind === "retry" && !result.lookup && !result.billing && !isRefund) {
           // Nothing reached the user, so undo and let Telegram deliver again.
           const undone = await store.commit(
             { ...state, rev: state.rev + 1 },
