@@ -96,7 +96,7 @@ describe("account lookup", () => {
   it("does not confuse a report's username with a lookup", async () => {
     const p = new Person(tg, 1);
     await p.say("/start");
-    await p.tap("إنشاء بلاغ");
+    await p.tap("البلاغات");
     await p.tap("حساب");
     await p.tap("تنمر");
     await p.say("@demo.user");
@@ -105,6 +105,14 @@ describe("account lookup", () => {
     expect(p.screen.text).toContain("104,641");
     await p.say("شاهدت حساباً خيالياً يكرر عبارات مسيئة.");
     expect(p.screen.text).toContain("متى شاهدت");
+  });
+  it("looks up a username typed after only opening the reports list", async () => {
+    const p = new Person(tg, 1);
+    await p.say("/start");
+    await p.tap("البلاغات");
+    expect(p.buttons.map((b) => b.text).join()).toMatch(/بث.*فيديو.*حساب.*تعليق.*دليل/);
+    await p.say("demo.user");
+    expect(p.screen.text).toContain("104,641");
   });
   it("looks up a redelivered message once", async () => {
     const u = textUpdate(1, "demo.user", nextId());

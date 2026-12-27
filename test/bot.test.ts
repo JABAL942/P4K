@@ -53,7 +53,7 @@ describe("menu and commands", () => {
     u.message.from.first_name = "<b>Ali</b>";
     await post(u);
     expect(tg.last.text).toContain("&lt;b&gt;Ali");
-    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["m:info", "m:sub", "m:new", "m:settings"]);
+    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["m:info", "m:sub", "m:reports", "m:settings"]);
     expect(tg.last.link_preview_options.is_disabled).toBe(true);
   });
   it("every menu button and every nested button answers", async () => {

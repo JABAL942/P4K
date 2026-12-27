@@ -36,9 +36,9 @@ export function menuKeyboard(lang: Lang, session: Session | null): Keyboard {
   const t = T[lang];
   const b = (text: string, data: string): Button[] => [{ text, callback_data: `m:${data}` }];
   return [
-    ...(session ? [[{ text: t.mResume, callback_data: `s:${session.sid}:resume`, style: "success" } as Button]] : []),
+    ...(session?.type || session?.sub ? [[{ text: t.mResume, callback_data: `s:${session.sid}:resume`, style: "success" } as Button]] : []),
     [{ text: t.mInfo, callback_data: "m:info", style: "primary" }],
-    b(t.mSub, "sub"), b(t.mNew, "new"), b(t.mSettings, "settings"),
+    b(t.mSub, "sub"), b(t.mNew, "reports"), b(t.mSettings, "settings"),
   ];
 }
 
@@ -52,7 +52,7 @@ function settingsView(lang: Lang, head = ""): OutMessage {
     text: head + t.settings,
     keyboard: [
       [{ text: "🇸🇦 العربية", callback_data: "l:ar" }, { text: "🇬🇧 English", callback_data: "l:en" }],
-      [{ text: t.mHelp, callback_data: "m:help" }, { text: t.mGuide, callback_data: "m:guide" }],
+      [{ text: t.mHelp, callback_data: "m:help" }],
       [{ text: t.privacyBtn, callback_data: "m:privacy" }],
       [{ text: t.deleteBtn, callback_data: "m:delete", style: "danger" }],
       homeRow(lang),
@@ -142,6 +142,7 @@ export function renderStep(s: Session, lang: Lang, head = ""): OutMessage {
       return view(t.askType, [
         ...(["live", "video", "account"] as const).map((k) => [cb(`${TYPES[k].icon} ${TYPES[k].name[lang]}`, `type.${k}`)]),
         [cb(lang === "ar" ? "💬 تعليق أو رسالة" : "💬 Comment or message", "type.cm")],
+        [{ text: t.mGuide, callback_data: "m:guide" }],
       ]);
     case "sub":
       return view(t.askSub, (["comment", "livecomment", "dm"] as const).map((k) => [cb(`${TYPES[k].icon} ${TYPES[k].name[lang]}`, `sub.${k}`)]));
@@ -288,6 +289,8 @@ export function reduce(ctx: Context, input: Input): Outcome {
       default: return reply(session, { text: t.unknownCmd });
     }
     if (!session) return parseHandle(text) ? { ...reply(null), lookup: text } : reply(null, menu(t.noSession, null));
+    // Only the reports list was opened, so a username still means a lookup.
+    if (!session.type && !session.sub && parseHandle(text)) return { ...reply(null), lookup: text };
     switch (session.step) {
       case "target": {
         const r = parseTarget(text, session.type!);
@@ -323,6 +326,7 @@ export function reduce(ctx: Context, input: Input): Outcome {
       case "sub": return { ...reply(session), billing: "view" };
       case "home": return reply(session, { ...menu(t.menu), edit: true });
       case "info": return reply(session, { text: session ? t.askInfoBusy : t.askInfo, keyboard: [homeRow(lang)], edit: true });
+      case "reports": return start({}, true);
       case "new": return start({}, false);
       case "live": case "video": case "account": return start({ type: a }, true);
       case "cm": return start({ sub: true }, true);
