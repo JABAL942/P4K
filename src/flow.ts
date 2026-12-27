@@ -1,4 +1,4 @@
-import { CATEGORIES, CATEGORY_KEYS, LINKS, LINK_LABELS, TYPES, TYPE_KEYS, type LinkKey } from "./catalog";
+import { CATEGORIES, CATEGORY_KEYS, LINKS, LINK_LABELS, SECTION_LABEL, TYPES, TYPE_KEYS, sectionUrl, type LinkKey } from "./catalog";
 import { randomId } from "./crypto";
 import { buildDraft, buildSummary, isComplete, type Complete } from "./draft";
 import { T } from "./i18n";
@@ -40,6 +40,7 @@ export function menuKeyboard(lang: Lang, session: Session | null): Keyboard {
 
 const homeRow = (lang: Lang): Button[] => [{ text: T[lang].home, callback_data: "m:home" }];
 const linkRows = (keys: LinkKey[], lang: Lang): Keyboard => keys.map((k) => [{ text: LINK_LABELS[k][lang], url: LINKS[k] }]);
+const ruleRow = (cat: Category, lang: Lang): Button[] => [{ text: SECTION_LABEL[lang], url: sectionUrl(CATEGORIES[cat].section, lang) }];
 
 function settingsView(lang: Lang, head = ""): OutMessage {
   const t = T[lang];
@@ -65,7 +66,7 @@ function guideDetail(lang: Lang, cat: Category): OutMessage {
   const safety = c.safety ? `\n\n${t[c.safety]}` : "";
   return {
     text: `${c.icon} <b>${c.name[lang]}</b>\n\n${c.tip[lang]}${safety}\n\n${t.disclaimer}`,
-    keyboard: [...linkRows(c.links, lang), [{ text: t.back, callback_data: "m:guide" }, ...homeRow(lang)]],
+    keyboard: [...linkRows(c.links, lang), ruleRow(cat, lang), [{ text: t.back, callback_data: "m:guide" }, ...homeRow(lang)]],
   };
 }
 
@@ -143,7 +144,7 @@ export function renderStep(s: Session, lang: Lang, head = ""): OutMessage {
       return view(t.askCat, CATEGORY_KEYS.map((k) => [cb(`${CATEGORIES[k].icon} ${CATEGORIES[k].name[lang]}`, `cat.${k}`)]));
     case "urgent": {
       const c = CATEGORIES[s.cat!];
-      return view(t[c.safety!], [...linkRows(c.links.filter((l) => l !== "guidelines"), lang), [cb(t.understood, "ack", "primary")]]);
+      return view(t[c.safety!], [...linkRows(c.links, lang), [cb(t.understood, "ack", "primary")]]);
     }
     case "role": {
       const ip = s.cat === "ip";
@@ -224,6 +225,7 @@ function renderDraft(s: Complete, draftLang: Lang, lang: Lang): OutMessage[] {
       keyboard: [
         ...(s.cat === "ip" ? [] : [[{ text: t.officialSteps, url: type.page }]]),
         ...linkRows(cat.links, lang),
+        ruleRow(s.cat, lang),
         [cb(draftLang === "ar" ? "📝 English draft" : "📝 مسودة عربية", `draft.${draftLang === "ar" ? "en" : "ar"}`), cb(t.edit, "edit")],
         [cb(t.wipe, "wipe", "danger")],
         [{ text: t.another, callback_data: "m:new" }, ...homeRow(lang)],

@@ -137,6 +137,7 @@ describe("report flow", () => {
     await p.tap("الآن");
     await p.tap("English draft");
     expect(tg.messages.at(-2)!.body.text).toContain("UTC");
+    expect(p.buttons.some((b) => b.url?.startsWith("https://www.tiktok.com/safety/ar/policies-and-engagement/"))).toBe(true);
     if (cat === "ip") expect(p.buttons.some((b) => b.url?.includes("/legal/report/Copyright"))).toBe(true);
   });
   it("handles account, LIVE and message reports with a username", async () => {
