@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vito-shield",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  // Only the *.workers.dev address is used: no custom domain or route is touched.
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  // No database_id on purpose: wrangler creates the D1 database on the first
+  // deploy and keeps it linked afterwards. Tables are created by the Worker.
+  "d1_databases": [{ "binding": "DB", "database_name": "vito-shield-db" }],
+  "vars": {
+    // Public values only. BOT_TOKEN, WEBHOOK_SECRET and OWNER_ID are Secrets.
+    "EXPECTED_BOT_USERNAME": "VitoShieldSupportBot"
+  },
+  // Invocation logs would record request metadata, so they stay off.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  }
+}

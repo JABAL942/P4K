@@ -1,0 +1,4 @@
+# Local development only. Never put real values in this file.
+BOT_TOKEN=""
+WEBHOOK_SECRET=""
+OWNER_ID=""

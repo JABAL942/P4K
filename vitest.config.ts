@@ -1,0 +1,13 @@
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [
+    cloudflareTest({
+      wrangler: { configPath: "./wrangler.jsonc" },
+      // Fictional values. No test reaches the real Telegram or TikTok.
+      miniflare: { bindings: { BOT_TOKEN: "111:TEST-TOKEN", WEBHOOK_SECRET: "test-secret-0123456789", OWNER_ID: "9000" } },
+    }),
+  ],
+  test: { include: ["test/**/*.test.ts"] },
+});

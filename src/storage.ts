@@ -1,0 +1,143 @@
+import { Vault } from "./crypto";
+import type { Lang, Session } from "./types";
+
+export const SESSION_TTL = 15 * 60_000;
+export const RATE = { window: 60_000, max: 30 } as const;
+const PREF_TTL = 180 * 86_400_000;
+const RECENT_MAX = 30;
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (
+     uid TEXT PRIMARY KEY, rev INTEGER NOT NULL, win_start INTEGER NOT NULL, win_count INTEGER NOT NULL,
+     recent TEXT NOT NULL, data TEXT, expires_at INTEGER NOT NULL) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS prefs (uid TEXT PRIMARY KEY, lang TEXT NOT NULL, set_at INTEGER NOT NULL) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS stats (key TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID`,
+];
+
+interface Row { rev: number; win_start: number; win_count: number; recent: string; data: string | null; expires_at: number }
+
+export interface UserState {
+  uid: string;
+  /** 0 means there is no row yet. */
+  rev: number;
+  winStart: number;
+  winCount: number;
+  recent: number[];
+  session: Session | null;
+  lang: Lang | null;
+  paused: boolean;
+}
+
+export type StatKey = "updates" | "reports_started" | "drafts" | "errors" | `err:${string}`;
+
+export class Store {
+  constructor(private db: D1Database, private vault: Vault) {}
+
+  static migrate(db: D1Database) {
+    return db.batch(SCHEMA.map((s) => db.prepare(s)));
+  }
+
+  /** Creates the tables the first time any query finds them missing. */
+  private async run<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (e) {
+      if (!/no such table/i.test(String((e as Error)?.message))) throw e;
+      await Store.migrate(this.db);
+      return fn();
+    }
+  }
+
+  async load(userId: number, now: number): Promise<UserState> {
+    const uid = await this.vault.tag(`user:${userId}`);
+    const [u, p, c] = await this.run(() =>
+      this.db.batch([
+        this.db.prepare("SELECT rev, win_start, win_count, recent, data, expires_at FROM users WHERE uid = ?").bind(uid),
+        this.db.prepare("SELECT lang FROM prefs WHERE uid = ?").bind(uid),
+        this.db.prepare("SELECT value FROM config WHERE key = 'paused'"),
+      ]),
+    );
+    const row = u!.results[0] as Row | undefined;
+    const live = row && row.expires_at > now;
+    return {
+      uid,
+      rev: row?.rev ?? 0,
+      winStart: row?.win_start ?? 0,
+      winCount: row?.win_count ?? 0,
+      recent: row ? (JSON.parse(row.recent) as number[]) : [],
+      session: live && row.data ? await this.vault.open<Session>(row.data, uid) : null,
+      lang: ((p!.results[0] as { lang: Lang } | undefined)?.lang) ?? null,
+      paused: (c!.results[0] as { value: string } | undefined)?.value === "1",
+    };
+  }
+
+  /**
+   * Writes only if nobody changed the row since it was loaded, which keeps two
+   * parallel or duplicated updates from both being handled.
+   */
+  async commit(s: UserState, next: { session: Session | null; recent: number[]; winStart: number; winCount: number }, now: number): Promise<boolean> {
+    const data = next.session ? await this.vault.seal(next.session, s.uid) : null;
+    const r = await this.run(() =>
+      this.db
+        .prepare(
+          `INSERT INTO users (uid, rev, win_start, win_count, recent, data, expires_at) VALUES (?1, ?2 + 1, ?3, ?4, ?5, ?6, ?7)
+           ON CONFLICT (uid) DO UPDATE SET rev = excluded.rev, win_start = excluded.win_start, win_count = excluded.win_count,
+             recent = excluded.recent, data = excluded.data, expires_at = excluded.expires_at
+           WHERE users.rev = ?2`,
+        )
+        .bind(s.uid, s.rev, next.winStart, next.winCount, JSON.stringify(next.recent.slice(-RECENT_MAX)), data, now + SESSION_TTL)
+        .run(),
+    );
+    return r.meta.changes > 0;
+  }
+
+  async setLang(uid: string, lang: Lang, now: number) {
+    await this.db
+      .prepare("INSERT INTO prefs (uid, lang, set_at) VALUES (?, ?, ?) ON CONFLICT (uid) DO UPDATE SET lang = excluded.lang, set_at = excluded.set_at")
+      .bind(uid, lang, now).run();
+  }
+
+  async clearLang(uid: string) {
+    await this.db.prepare("DELETE FROM prefs WHERE uid = ?").bind(uid).run();
+  }
+
+  async forget(userId: number) {
+    const uid = await this.vault.tag(`user:${userId}`);
+    await this.run(() => this.db.batch(["users", "prefs"].map((t) => this.db.prepare(`DELETE FROM ${t} WHERE uid = ?`).bind(uid))));
+  }
+
+  async purge(now: number) {
+    await this.run(() =>
+      this.db.batch([
+        this.db.prepare("DELETE FROM users WHERE expires_at <= ?").bind(now),
+        this.db.prepare("DELETE FROM prefs WHERE set_at <= ?").bind(now - PREF_TTL),
+      ]),
+    );
+  }
+
+  async bump(keys: StatKey[]) {
+    if (!keys.length) return;
+    const sql = "INSERT INTO stats (key, n) VALUES (?, 1) ON CONFLICT (key) DO UPDATE SET n = n + 1";
+    await this.run(() => this.db.batch(keys.map((k) => this.db.prepare(sql).bind(k))));
+  }
+
+  async stats(): Promise<Record<string, number>> {
+    const r = await this.run(() => this.db.prepare("SELECT key, n FROM stats").all<{ key: string; n: number }>());
+    return Object.fromEntries(r.results.map((x) => [x.key, x.n]));
+  }
+
+  async get(key: string): Promise<string | null> {
+    return (await this.run(() => this.db.prepare("SELECT value FROM config WHERE key = ?").bind(key).first<string>("value"))) ?? null;
+  }
+
+  async set(key: string, value: string) {
+    await this.run(() =>
+      this.db.prepare("INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").bind(key, value).run(),
+    );
+  }
+
+  tag(v: string) {
+    return this.vault.tag(v);
+  }
+}
