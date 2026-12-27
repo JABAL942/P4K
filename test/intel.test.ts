@@ -197,7 +197,10 @@ describe("reports", () => {
     expect(p.screen.text).toContain("حسابين مختلفين");
     await p.say("demo2");
     for (const x of ["@demo1", "@demo2", "الخلاصة", "متقاربان", "التقارير المتبقية: 1"]) expect(p.screen.text).toContain(x);
+    // The same comparison again today is free.
     await p.say("/compare demo1 demo2");
+    expect(p.screen.text).toContain("الخلاصة");
+    await p.say("/compare demo1 demo3");
     expect(p.screen.text).toContain("استخدمت كل تقارير باقتك");
     await p.say("/score demo1");
     for (const x of ["/ 100", "65%", "مؤشرات الجمهور (10%): <b>غير متوفر</b>", "التقارير المتبقية: 0"]) expect(p.screen.text).toContain(x);
@@ -223,6 +226,53 @@ describe("reports", () => {
     await person(OWNER).say("/score demo1");
     expect(tg.last.text).toContain("غير متاحة");
     expect(tg.lookups).toHaveLength(0);
+  });
+});
+
+describe("wording and layout", () => {
+  it("never points at a purchase while nothing is for sale", async () => {
+    const p = person(1);
+    for (const say of ["/score demo1", "/compare demo1 demo2", "/watch demo1", "/watch"]) {
+      await p.say(say);
+      expect(p.screen.text).toContain("ستفتح قريباً");
+      expect(p.screen.text).not.toMatch(/شراء|⭐/);
+    }
+    await configure({ payments: "live" });
+    await p.say("/score demo1");
+    expect(p.screen.text).toContain("شراء واحدة");
+  });
+  it("answers text it cannot read without talking about reports", async () => {
+    await person(1).say("شو هذا البوت");
+    expect(tg.last.text).toContain("لم أفهم");
+    expect(tg.last.text).not.toContain("بلاغ قيد");
+  });
+  it("keeps usernames, scores and changes in reading order in Arabic", async () => {
+    const o = person(OWNER);
+    await o.say("/score demo1");
+    expect(o.screen.raw).toMatch(/\u2066\d+ \/ 100\u2069/);
+    await o.say("/watch demo1");
+    expect(o.screen.raw).toContain("\u2066@demo1\u2069");
+    await o.say("/growth demo1");
+    expect(o.screen.text).toContain("المتابعة شغالة");
+  });
+  it("does not count the same account or report twice in a day", async () => {
+    const p = person(1);
+    for (let i = 0; i < 3; i++) {
+      await p.say("demo1");
+      expect(p.screen.text).toContain("المتبقي اليوم: 2");
+      await p.say("/analyze demo1");
+      expect(p.screen.text).toContain("3,500");
+    }
+    expect(tg.lookups).toHaveLength(3);
+    await p.say("/analyze demo2");
+    expect(p.screen.text).toContain("ستفتح قريباً");
+  });
+  it("answers the region button with the region only", async () => {
+    const p = person(1);
+    await p.tapData("v:region");
+    await p.say("demo1");
+    expect(p.screen.text).toContain("الأردن");
+    expect(p.screen.text).not.toContain("104,641");
   });
 });
 

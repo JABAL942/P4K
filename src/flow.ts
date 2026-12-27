@@ -4,6 +4,7 @@ import { buildDraft, buildSummary, isComplete, type Complete } from "./draft";
 import { T } from "./i18n";
 import { parseHandle } from "./provider";
 import { menuKeyboard as menuFor } from "./render";
+import { tr } from "./text";
 import type { StatKey } from "./storage";
 import type { Button, Category, ContentType, Keyboard, Lang, OutMessage, Role, Session, Step, UiLang } from "./types";
 import { LIMITS, cleanText, escapeHtml, hasPersonal, len, parseTarget, redactPersonal } from "./validate";
@@ -248,7 +249,7 @@ export function reduce(ctx: Context, input: Input): Outcome {
       case "myid": return reply(session, { text: t.myId(ctx.userId) });
       default: return reply(session, { text: t.unknownCmd });
     }
-    if (!session) return parseHandle(text) ? { ...reply(null), lookup: text } : reply(null, menu(t.noSession, null));
+    if (!session) return parseHandle(text) ? { ...reply(null), lookup: text } : reply(null, menu(tr(ctx.ui, "notUnderstood"), null));
     // Only the reports list was opened, so a username still means a lookup.
     if (!session.type && !session.sub && parseHandle(text)) return { ...reply(null), lookup: text };
     switch (session.step) {

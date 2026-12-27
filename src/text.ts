@@ -70,6 +70,13 @@ const S = {
   growthNone: ["لا يوجد سجل نمو لهذا الحساب بعد. يبدأ السجل من يوم إضافته لقائمة المتابعة، ولا يمكن استرجاع ما قبله.", "There is no growth history for this account yet. History starts the day it joins your watchlist and cannot be recovered for earlier dates.", "Pas encore d'historique pour ce compte. Il commence le jour de l'ajout au suivi ; les dates antérieures ne sont pas récupérables."],
   leftReports: ["التقارير المتبقية: {0}", "Reports left: {0}", "Rapports restants : {0}"],
   trialUsed: ["🎁 هذه كانت تجربتك المجانية.", "🎁 That was your free trial.", "🎁 C'était votre essai gratuit."],
+  lockedSoon: ["🔒 <b>{0}</b>\n\nهذه الخدمة ضمن الباقات المدفوعة، وستفتح قريباً.\n\nبدون دفع: ادعُ 5 أصدقاء واحصل على تقرير مجاني.", "🔒 <b>{0}</b>\n\nThis is part of the paid plans, which open soon.\n\nWithout paying: invite 5 friends to earn a free report.", "🔒 <b>{0}</b>\n\nInclus dans les abonnements payants, bientôt disponibles.\n\nSans payer : invitez 5 amis pour obtenir un rapport gratuit."],
+  soon: ["🔒 <b>{0}</b>\n\nهذه الخدمة ضمن الباقات المدفوعة، وستفتح قريباً.", "🔒 <b>{0}</b>\n\nThis is part of the paid plans, which open soon.", "🔒 <b>{0}</b>\n\nInclus dans les abonnements payants, bientôt disponibles."],
+  notUnderstood: ["لم أفهم الرسالة. أرسل يوزر تيك توك مثل <code>username</code>، أو اختر خدمة:", "I did not understand that. Send a TikTok username such as <code>username</code>, or choose a service:", "Je n'ai pas compris. Envoyez un nom d'utilisateur TikTok comme <code>username</code>, ou choisissez un service :"],
+  watchThis: ["👁 تابع هذا الحساب", "👁 Monitor account", "👁 Suivre ce compte"],
+  growthStarted: ["✅ المتابعة شغالة منذ {0}، وتظهر أول مقارنة بعد الفحص القادم.", "✅ Monitoring has been on since {0}. The first comparison appears after the next check.", "✅ Suivi actif depuis le {0}. La première comparaison apparaîtra après la prochaine vérification."],
+  followersTitle: ["المتابعون", "Followers", "Abonnés"], dayWord: ["يوم", "days", "jours"],
+  confLow: ["منخفضة", "Low", "Faible"], confMid: ["متوسطة", "Medium", "Moyenne"], confHigh: ["مرتفعة", "High", "Élevée"],
   locked: ["🔒 <b>{0}</b>\n\nهذه الخدمة ضمن الباقات المدفوعة، أو كعملية شراء واحدة.", "🔒 <b>{0}</b>\n\nThis is part of the paid plans, or available as a one-time purchase.", "🔒 <b>{0}</b>\n\nInclus dans les abonnements payants ou disponible à l'achat unique."],
   spent: ["🔒 استخدمت كل تقارير باقتك. تتجدد في {0}.", "🔒 You have used all reports in your plan. They renew on {0}.", "🔒 Vous avez utilisé tous vos rapports. Renouvellement le {0}."],
   buyOne: ["شراء مرة واحدة · {0} ⭐", "Buy once · {0} ⭐", "Achat unique · {0} ⭐"], seePlans: ["💎 شاهد الباقات", "💎 See plans", "💎 Voir les abonnements"],
@@ -84,7 +91,7 @@ const S = {
   payBtn: ["⭐ ادفع {0} نجمة", "⭐ Pay {0} Stars", "⭐ Payer {0} Stars"], subscribeBtn: ["{0} · {1} ⭐ / 30 يوماً", "{0} · {1} ⭐ / 30 days", "{0} · {1} ⭐ / 30 jours"],
   closed: ["🛠 المدفوعات غير مفتوحة بعد.", "🛠 Payments are not open yet.", "🛠 Les paiements ne sont pas encore ouverts."],
   payFailed: ["تعذر فتح صفحة الدفع الآن. حاول بعد قليل.", "I could not open the payment page. Please try again shortly.", "Impossible d'ouvrir la page de paiement. Réessayez bientôt."],
-  planLine: ["• {0} فحص يومياً\n• {1} تقرير متقدم كل 30 يوماً\n• متابعة {2} حساب\n• سجل {3} يوماً", "• {0} scans a day\n• {1} advanced reports per 30 days\n• {2} monitored accounts\n• {3} days of history", "• {0} scans par jour\n• {1} rapports avancés par 30 jours\n• {2} comptes suivis\n• {3} jours d'historique"],
+  planLine: ["• الفحوصات يومياً: {0}\n• التقارير المتقدمة كل 30 يوماً: {1}\n• الحسابات المتابَعة: {2}\n• سجل النمو: {3} يوماً", "• {0} scans a day\n• {1} advanced reports per 30 days\n• {2} monitored accounts\n• {3} days of history", "• {0} scans par jour\n• {1} rapports avancés par 30 jours\n• {2} comptes suivis\n• {3} jours d'historique"],
   freeLine: ["• {0} فحوصات يومياً\n• تجربة تحليل متقدم واحدة", "• {0} scans a day\n• {1} advanced analysis trial", "• {0} scans par jour\n• {1} essai d'analyse avancée"],
   plansFoot: ["المقارنة والتحليل الكامل يُحسبان بتقريرين. يتجدد الاشتراك تلقائياً كل 30 يوماً ويمكن إلغاؤه في أي وقت.", "A comparison or complete analysis counts as two reports. Renews automatically every 30 days, cancel any time.", "Une comparaison ou une analyse complète compte pour deux rapports. Renouvellement automatique tous les 30 jours, annulable à tout moment."],
   current: ["باقتك: <b>{0}</b>", "Your plan: <b>{0}</b>", "Votre formule : <b>{0}</b>"], renews: ["تتجدد في {0}", "Renews on {0}", "Renouvellement le {0}"], ends: ["تنتهي في {0} ولن تتجدد", "Ends on {0}, no renewal", "Se termine le {0}, sans renouvellement"],
@@ -123,6 +130,11 @@ const S = {
 export type Key = keyof typeof S;
 const at = { ar: 0, en: 1, fr: 2 } as const;
 export const tr = (ui: UiLang, key: Key, ...args: (string | number)[]): string =>
-  S[key][at[ui]]!.replace(/\{(\d)\}/g, (m, i) => (args[Number(i)] === undefined ? m : String(args[Number(i)])));
+  isolateNames(ui, S[key][at[ui]]!.replace(/\{(\d)\}/g, (m, i) => (args[Number(i)] === undefined ? m : String(args[Number(i)]))));
+
+/** Keeps "36 / 100", "+4%" and "9 → 10" in reading order inside Arabic text. */
+export const ltr = (s: string): string => `\u2066${s}\u2069`;
+/** Without this the @ jumps to the other side of the name in Arabic sentences. */
+const isolateNames = (ui: UiLang, s: string) => (ui === "ar" ? s.replace(/(?<![\w/>])@[A-Za-z0-9_.]*[A-Za-z0-9_]/g, ltr) : s);
 /** For tests: every text in every language. */
 export const allTexts = (): Record<string, readonly string[]> => S;

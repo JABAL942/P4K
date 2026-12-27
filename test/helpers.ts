@@ -32,6 +32,8 @@ export class FakeTelegram {
       const method = url.pathname.split("/").pop()!;
       const body: any = init.body instanceof FormData ? { document: await init.body.get("document").text() } : JSON.parse(init.body);
       if (method === "sendPhoto") body.text = body.caption;
+      // Direction marks are checked separately; without them expectations stay readable.
+      if (body.text) [body.raw, body.text] = [body.text, body.text.replace(/[\u2066\u2069\u200E]/g, "")];
       this.calls.push({ method, body });
       const custom = this.responder(method, body, this.calls.filter((c) => c.method === method).length);
       if (custom instanceof Error) throw custom;

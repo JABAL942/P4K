@@ -1,4 +1,4 @@
-import { entitlement } from "./billing";
+import { canPay, entitlement } from "./billing";
 import type { Config } from "./config";
 import type { Ctx } from "./context";
 import { Provider, type Profile } from "./provider";
@@ -43,13 +43,20 @@ export async function startWatch(c: Ctx, handle: string, p: Profile, o: { until:
 export async function watchView(c: Ctx): Promise<OutMessage> {
   const list = await c.store.watches(c.uid);
   const limit = c.cfg.plans[c.owner ? "business" : c.ent.plan].watch;
+  // Without a plan there is nothing to add to, so say that before asking for a username.
+  if (!limit && !list.length) {
+    const open = canPay(c);
+    return plain(c.ui, `${tr(c.ui, open ? "locked" : "soon", tr(c.ui, "watch"))}\n\n${tr(c.ui, "incMonitor7")}`, [
+      ...(open ? [[{ text: tr(c.ui, "monitor7"), callback_data: "w:add" }]] : []), [{ text: tr(c.ui, "seePlans"), callback_data: "v:plans" }],
+    ]);
+  }
   const rows: Keyboard = list.map((w) => [
     { text: `📈 @${w.data.handle}`, callback_data: `r:growth:${w.data.handle}` }, { text: "🗑️", callback_data: `w:del:${w.data.handle}` },
   ]);
   const settings: Keyboard = list.length
     ? [[{ text: tr(c.ui, "watchHour", c.person?.hour ?? 9), callback_data: "w:hour" }, { text: tr(c.ui, "watchFreq", tr(c.ui, c.person?.weekly ? "everyWeek" : "everyDay")), callback_data: "w:freq" }]]
     : [];
-  return { text: tr(c.ui, "watchHead", list.length, limit), keyboard: [...rows, [{ text: tr(c.ui, "watchAdd"), callback_data: "w:add" }], ...settings, homeRow(c.ui)] };
+  return { text: tr(c.ui, "watchHead", list.length, Math.max(limit, list.length)), keyboard: [...rows, [{ text: tr(c.ui, "watchAdd"), callback_data: "w:add" }], ...settings, homeRow(c.ui)] };
 }
 
 export async function changeWatch(c: Ctx, action: string, handle: string): Promise<OutMessage> {

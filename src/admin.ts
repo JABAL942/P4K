@@ -2,6 +2,7 @@ import { PLAN_IDS, applySetting, type Config, type PlanId } from "./config";
 import type { WebhookInfo } from "./health";
 import { int } from "./render";
 import type { Store } from "./storage";
+import { ltr } from "./text";
 import type { Telegram } from "./telegram";
 import type { Keyboard, OutMessage } from "./types";
 import { escapeHtml } from "./validate";
@@ -41,7 +42,7 @@ const TABS: Keyboard = [
   [{ text: "⚙️ الأسعار والميزات", callback_data: "a:settings" }, { text: "📤 تصدير", callback_data: "a:export" }],
 ];
 const rate = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : "لا بيانات");
-const usd = (n: number) => `$${n.toFixed(2)}`;
+const usd = (n: number) => ltr(`${n < 0 ? "-" : ""}$${Math.abs(n).toFixed(2)}`);
 
 export interface Period { stars: number; refunded: number; credits: number; dataCost: number; hosting: number; profit: number }
 

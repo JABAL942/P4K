@@ -3,7 +3,7 @@ import { canPay, invoice, locked, plansView, productPayload, parsePayload } from
 import { PLAN_IDS, type Flag, type Product } from "./config";
 import { FOREVER, type Ctx } from "./context";
 import type { Failure } from "./provider";
-import { day, plain, profileCard, renderGrowth, renderReport, type Loaded, type ReportService } from "./render";
+import { day, plain, profileCard, regionCard, renderGrowth, renderReport, type Loaded, type ReportService } from "./render";
 import type { Payment } from "./storage";
 import { tr, type Key } from "./text";
 import type { OutMessage, Service } from "./types";
@@ -27,15 +27,22 @@ const problem = (c: Ctx, e: Failure): OutMessage => {
   return plain(c.ui, tr(c.ui, e === "missing" ? "missing" : "busy"));
 };
 
+// Opening the same thing again on the same day is not counted twice.
+const seenScope = (c: Ctx, svc: string, handles: string[]) => `seen:${Math.floor(c.now / DAY)}:${svc}:${handles.join(":")}`;
+const seen = async (c: Ctx, svc: string, handles: string[]) => (await c.store.used(c.userId, seenScope(c, svc, handles))) > 0;
+const markSeen = (c: Ctx, svc: string, handles: string[]) => c.store.take(c.userId, seenScope(c, svc, handles), Math.floor(c.now / DAY), 1);
+
 // ----------------------------------------------------------------- scan
 
-export async function scan(c: Ctx, handle: string): Promise<OutMessage> {
+export async function scan(c: Ctx, handle: string, svc: "scan" | "region" = "scan"): Promise<OutMessage> {
   const today = Math.floor(c.now / DAY);
   const scope = `scan:${today}`;
   const max = c.cfg.plans[c.ent.plan].scans;
   let left: number | null = null;
   let bonus = false;
-  if (!c.owner) {
+  const again = !c.owner && (await seen(c, "scan", [handle]));
+  if (again) left = Math.max(0, max - (await c.store.used(c.userId, scope)));
+  else if (!c.owner) {
     const used = await c.store.take(c.userId, scope, today, max);
     if (used !== null) left = max - used;
     else if (await c.store.spendBonus(c.uid, "scans", 1)) [left, bonus] = [0, true];
@@ -45,10 +52,11 @@ export async function scan(c: Ctx, handle: string): Promise<OutMessage> {
   if (typeof p === "string") {
     c.stats.push("scan_failed");
     // The data source charges for unknown accounts, so only its own failures are given back.
-    if (p === "failed" && !c.owner) await (bonus ? c.store.addBonus(c.uid, "scans", 1) : c.store.refund(c.userId, scope));
+    if (p === "failed" && !c.owner && !again) await (bonus ? c.store.addBonus(c.uid, "scans", 1) : c.store.refund(c.userId, scope));
     return problem(c, p);
   }
   c.stats.push("lookups");
+  if (!c.owner && !again) await markSeen(c, "scan", [handle]);
   if (c.person?.ref_by && !c.person.qualified && c.cfg.flags.referrals) {
     if (await c.store.qualify(c.uid, c.person.ref_by, c.cfg.referralMonthlyCap, c.now)) c.stats.push("referrals");
   }
@@ -57,18 +65,23 @@ export async function scan(c: Ctx, handle: string): Promise<OutMessage> {
     `<i>${tr(c.ui, "refreshed", new Date(c.now).toISOString().slice(0, 16).replace("T", " "))}${left === null ? "" : ` · ${tr(c.ui, "scansLeft", left)}`}</i>`,
   ].join("\n");
   // Asked for last, so that unknown accounts cost one credit instead of two.
-  return profileCard(p, await c.provider.region(handle), c.ui, c.now, foot);
+  const region = await c.provider.region(handle);
+  return svc === "region" ? regionCard(p, region, c.ui, foot) : profileCard(p, region, c.ui, c.now, foot);
 }
 
 // -------------------------------------------------------------- reports
 
 /** This person's own monitoring history of an account, within the plan's window. */
 async function historyOf(c: Ctx, handle: string): Promise<Snapshot[]> {
+  return (await monitored(c, handle))?.snaps ?? [];
+}
+
+async function monitored(c: Ctx, handle: string): Promise<{ since: number; snaps: Snapshot[] } | null> {
   const id = await c.store.watchId(c.userId, handle);
   const w = (await c.store.watches(c.uid)).find((x) => x.id === id);
-  if (!w) return [];
+  if (!w) return null;
   const days = c.owner ? 180 : Math.max(c.cfg.plans[c.ent.plan].history, 7);
-  return c.store.history(handle, Math.max(w.since, Math.floor(c.now / DAY) - days));
+  return { since: w.since, snaps: await c.store.history(handle, Math.max(w.since, Math.floor(c.now / DAY) - days)) };
 }
 
 async function load(c: Ctx, handle: string): Promise<Loaded | Failure> {
@@ -92,6 +105,13 @@ async function produce(c: Ctx, svc: ReportService, handles: string[], foot = "")
   return "text" in r ? { ok: true, out: r } : { ok: false, out: plain(c.ui, tr(c.ui, "insufficient", escapeHtml(r.handle), r.count, MIN_SAMPLE)) };
 }
 
+/** While nothing can be bought, says so instead of pointing at a purchase. */
+const lockedView = (c: Ctx, product: Product, handles: string[], name: Key): OutMessage => {
+  // Earned reports cover the single ones only.
+  const earnable = c.cfg.flags.referrals && product !== "monitor7" && costOf(product) === 1;
+  return locked(c, product, handles, `${tr(c.ui, canPay(c) ? "locked" : earnable ? "lockedSoon" : "soon", tr(c.ui, name))}\n\n${tr(c.ui, INCLUDES[product])}`);
+};
+
 type Charge = { undo: () => Promise<unknown>; foot: string } | { deny: OutMessage };
 
 /** Plan allowance first, then earned extras, then the one-time trial. */
@@ -113,7 +133,7 @@ async function charge(c: Ctx, svc: ReportService, handles: string[]): Promise<Ch
   if (svc === "advanced" && (await c.store.take(c.userId, "analysis", FOREVER, c.cfg.trial)) !== null) {
     return { undo: () => c.store.refund(c.userId, "analysis"), foot: tr(c.ui, "trialUsed") };
   }
-  return { deny: locked(c, svc, handles, `${tr(c.ui, "locked", tr(c.ui, svc))}\n\n${tr(c.ui, INCLUDES[svc])}`) };
+  return { deny: lockedView(c, svc, handles, svc) };
 }
 
 const unpaid = (c: Ctx) => c.store.take(c.userId, `unpaid:${Math.floor(c.now / DAY)}`, Math.floor(c.now / DAY), UNPAID_MAX);
@@ -122,10 +142,14 @@ const tooMany = async (c: Ctx) => !c.owner && (await c.store.used(c.userId, `unp
 async function report(c: Ctx, svc: ReportService, handles: string[]): Promise<OutMessage> {
   if (!c.cfg.flags[FLAG[svc]]) return plain(c.ui, tr(c.ui, "off"));
   if (await tooMany(c)) return plain(c.ui, tr(c.ui, "guard"));
-  const paid = await charge(c, svc, handles);
+  const again = !c.owner && (await seen(c, svc, handles));
+  const paid: Charge = again ? { undo: async () => {}, foot: "" } : await charge(c, svc, handles);
   if ("deny" in paid) return paid.deny;
   const r = await produce(c, svc, handles, paid.foot);
-  if (r.ok) c.stats.push("insights");
+  if (r.ok) {
+    c.stats.push("insights");
+    if (!c.owner && !again) await markSeen(c, svc, handles);
+  }
   else {
     await paid.undo();
     if (!c.owner) await unpaid(c);
@@ -137,9 +161,12 @@ export async function runService(c: Ctx, svc: Service, handles: string[]): Promi
   const h = handles[0]!;
   switch (svc) {
     case "scan":
-    case "region": return scan(c, h);
+    case "region": return scan(c, h, svc);
     case "watch": return watch(c, h);
-    case "growth": return renderGrowth(h, await historyOf(c, h), c.ui);
+    case "growth": {
+      const m = await monitored(c, h);
+      return renderGrowth(h, m?.snaps ?? [], c.ui, m?.since ?? null);
+    }
     default: return report(c, svc, handles);
   }
 }
@@ -147,7 +174,7 @@ export async function runService(c: Ctx, svc: Service, handles: string[]): Promi
 async function watch(c: Ctx, handle: string): Promise<OutMessage> {
   if (!c.cfg.flags.watch) return plain(c.ui, tr(c.ui, "off"));
   const limit = c.owner ? PLAN_IDS.reduce((m, p) => Math.max(m, c.cfg.plans[p].watch), 0) : c.cfg.plans[c.ent.plan].watch;
-  if (!limit) return locked(c, "monitor7", [handle], `${tr(c.ui, "locked", tr(c.ui, "watch"))}\n\n${tr(c.ui, INCLUDES.monitor7)}`);
+  if (!limit) return lockedView(c, "monitor7", [handle], "watch");
   if (await tooMany(c)) return plain(c.ui, tr(c.ui, "guard"));
   const p = await c.provider.profile(handle);
   if (typeof p === "string") {

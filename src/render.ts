@@ -1,7 +1,7 @@
 import { WEIGHTS, analyze, growth, score, sponsorship, type Analysis, type Part, type Snapshot, type Video } from "./analytics";
 import type { Config } from "./config";
 import type { Profile } from "./provider";
-import { tr, type Key } from "./text";
+import { ltr, tr, type Key } from "./text";
 import type { Button, Keyboard, OutMessage, Service, UiLang } from "./types";
 import { cleanText, escapeHtml, redactPersonal } from "./validate";
 
@@ -10,7 +10,7 @@ export interface Loaded { profile: Profile; videos: Video[]; snaps: Snapshot[] }
 
 export const int = (x: number) => Math.round(x).toLocaleString("en-US");
 const pct = (x: number) => (Math.abs(x) < 10 ? x.toFixed(1) : x.toFixed(0));
-const signed = (x: number) => `${x > 0 ? "+" : ""}${pct(x)}`;
+const signed = (x: number) => ltr(`${x > 0 ? "+" : ""}${pct(x)}%`);
 export const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const at = (h: string) => `@${escapeHtml(h)}`;
 const cut = (v: string, max: number) => [...v].slice(0, max).join("");
@@ -20,6 +20,7 @@ const row = (label: string, value: string) => `${label}: <b>${value}</b>`;
 
 export const homeRow = (ui: UiLang): Button[] => [{ text: tr(ui, "home"), callback_data: "m:home" }];
 export const run = (ui: UiLang, svc: Service, ...h: string[]): Button => ({ text: tr(ui, svc as Key), callback_data: `r:${svc}:${h.join(":")}` });
+const watchButton = (ui: UiLang, h: string): Button => ({ text: tr(ui, "watchThis"), callback_data: `r:watch:${h}` });
 export const plain = (ui: UiLang, text: string, rows: Keyboard = []): OutMessage => ({ text, keyboard: [...rows, homeRow(ui)] });
 
 function named(kind: "region" | "language", code: string, ui: UiLang): string {
@@ -77,7 +78,7 @@ export function profileCard(p: Profile, region: string, ui: UiLang, now: number,
     keyboard: [
       [{ ...run(ui, "advanced", p.handle), style: "primary" }, run(ui, "score", p.handle)],
       [{ text: tr(ui, "compare"), callback_data: `x:cmp:${p.handle}` }, run(ui, "value", p.handle)],
-      [run(ui, "watch", p.handle), { text: tr(ui, "openAccount"), url: `https://www.tiktok.com/@${p.handle}` }],
+      [watchButton(ui, p.handle), { text: tr(ui, "openAccount"), url: `https://www.tiktok.com/@${p.handle}` }],
       [{ text: tr(ui, "copyId"), copy_text: { text: p.id } }, ...homeRow(ui)],
     ],
   };
@@ -108,9 +109,9 @@ function advancedLines(d: Loaded, a: Analysis, ui: UiLang): string[] {
     row(`👁 ${tr(ui, "avgViews")}`, int(a.avgViews)), row(`🎯 ${tr(ui, "medViews")}`, int(a.medianViews)),
     ...engagementLines(a, ui),
     row(`🗓 ${tr(ui, "pace")}`, pace(a, ui)), row(`📏 ${tr(ui, "regular")}`, `${Math.round(a.regularity)}%`),
-    ...(a.trend === null ? [] : [row(`📈 ${tr(ui, "trend")}`, `${signed(a.trend)}%`)]),
-    ...(g ? [row(`👥 ${tr(ui, "pGrowth")}`, `${signed(g.percent)}% · ${g.days}d`)] : []),
-    ...(block === null ? [] : [row(`🕘 ${tr(ui, "bestTime")}`, `${String(block * 6).padStart(2, "0")}:00–${String(block * 6 + 6).padStart(2, "0")}:00 UTC`)]),
+    ...(a.trend === null ? [] : [row(`📈 ${tr(ui, "trend")}`, signed(a.trend))]),
+    ...(g ? [row(`👥 ${tr(ui, "pGrowth")}`, `${signed(g.percent)} · ${g.days} ${tr(ui, "dayWord")}`)] : []),
+    ...(block === null ? [] : [row(`🕘 ${tr(ui, "bestTime")}`, ltr(`${String(block * 6).padStart(2, "0")}:00–${String(block * 6 + 6).padStart(2, "0")}:00 UTC`))]),
     "",
     `🔥 <b>${tr(ui, "top")}</b>`,
     ...a.top.map((v, i) => `${i + 1}. <a href="https://www.tiktok.com/@${d.profile.handle}/video/${v.id}">${int(v.views)} ${tr(ui, "views")}</a> · ${day(v.at * 1000)}`),
@@ -126,7 +127,7 @@ const PART: Record<Part, Key> = { engagement: "pEngagement", growth: "pGrowth", 
 function scoreLines(d: Loaded, a: Analysis, ui: UiLang): string[] {
   const s = score(a, d.profile.followers, d.snaps);
   return [
-    `🏆 <b>${s.total === null ? tr(ui, "unknown") : `${s.total} / 100`}</b>`,
+    `🏆 <b>${s.total === null ? tr(ui, "unknown") : ltr(`${s.total} / 100`)}</b>`,
     ...(s.total === null ? [] : [bar(s.total)]),
     "",
     ...(Object.keys(WEIGHTS) as Part[]).map((k) => {
@@ -143,7 +144,7 @@ function valueLines(a: Analysis, cfg: Config, ui: UiLang): string[] {
   return [
     `💰 <b>${tr(ui, "perVideo")}</b>`,
     row(tr(ui, "low"), `$${int(v.low)}`), row(tr(ui, "mid"), `$${int(v.mid)}`), row(tr(ui, "high"), `$${int(v.high)}`),
-    row(tr(ui, "confidence"), tr(ui, ({ low: "low", medium: "mid", high: "high" } as const)[v.confidence])),
+    row(tr(ui, "confidence"), tr(ui, ({ low: "confLow", medium: "confMid", high: "confHigh" } as const)[v.confidence])),
     "",
     `<i>${tr(ui, "valueNote", cfg.cpm.low, cfg.cpm.mid, cfg.cpm.high, v.factor.toFixed(2))}</i>`,
   ];
@@ -158,17 +159,17 @@ function compareLines(x: Loaded, a: Analysis, y: Loaded, b: Analysis, ui: UiLang
     const won = p === null || q === null || p === q ? null : l! > r! ? 0 : 1;
     if (won !== null) wins[won].push(tr(ui, k));
     const cell = (h: string, v: number | null, i: number) => `${won === i ? "🏆" : "▫️"} ${at(h)}: ${v === null ? tr(ui, "unknown") : show(v)}`;
-    return [`<b>${icon} ${tr(ui, k)}</b>`, cell(x.profile.handle, p, 0), cell(y.profile.handle, q, 1)];
+    return [`<b>${`${icon} ${tr(ui, k)}`.trim()}</b>`, cell(x.profile.handle, p, 0), cell(y.profile.handle, q, 1)];
   };
   const body = [
-    ...line("👥", "followers", x.profile.followers, y.profile.followers, int),
+    ...line("👥", "followersTitle", x.profile.followers, y.profile.followers, int),
     ...line("👁", "avgViews", a.avgViews, b.avgViews, int),
     ...line("🎯", "medViews", a.medianViews, b.medianViews, int),
     ...line("💬", "erViews", a.engagementByViews, b.engagementByViews, (v) => `${pct(v)}%`),
     ...line("🗓", "pace", a.gap, b.gap, (v) => pace({ ...a, gap: v }, ui), true),
-    ...line("📈", "trend", a.trend, b.trend, (v) => `${signed(v)}%`),
-    ...line("🌱", "pGrowth", g[0]?.percent ?? null, g[1]?.percent ?? null, (v) => `${signed(v)}%`),
-    ...line("🏆", "score", s[0]!.total, s[1]!.total, String),
+    ...line("📈", "trend", a.trend, b.trend, signed),
+    ...line("🌱", "pGrowth", g[0]?.percent ?? null, g[1]?.percent ?? null, signed),
+    ...line("", "score", s[0]!.total, s[1]!.total, String),
   ];
   const why = [x, y].flatMap((d, i) => (wins[i]!.length ? [tr(ui, "leads", escapeHtml(d.profile.handle), wins[i]!.join("، ").replaceAll("، ", ui === "ar" ? "، " : ", "))] : []));
   return [...body, "", `📌 <b>${tr(ui, "why")}</b>`, `<blockquote>${(why.length ? why : [tr(ui, "tie")]).join("\n")}</blockquote>`];
@@ -195,7 +196,7 @@ export function renderReport(svc: ReportService, data: Loaded[], cfg: Config, ui
   };
   const next: Button[][] = svc === "compare"
     ? [[d!, e!].map((x) => ({ text: `📊 @${x.profile.handle}`, callback_data: `r:advanced:${x.profile.handle}` }))]
-    : [(["advanced", "score", "value"] as const).filter((x) => x !== svc && svc !== "bundle").map((x) => run(ui, x, h)), [run(ui, "watch", h), { text: tr(ui, "compare"), callback_data: `x:cmp:${h}` }]];
+    : [(["advanced", "score", "value"] as const).filter((x) => x !== svc && svc !== "bundle").map((x) => run(ui, x, h)), [watchButton(ui, h), { text: tr(ui, "compare"), callback_data: `x:cmp:${h}` }]];
   return {
     text: [
       `💎 <b>VITO INTEL</b> · ${tr(ui, svc)}`,
@@ -211,15 +212,27 @@ export function renderReport(svc: ReportService, data: Loaded[], cfg: Config, ui
   };
 }
 
-export function renderGrowth(handle: string, snaps: Snapshot[], ui: UiLang): OutMessage {
+export function renderGrowth(handle: string, snaps: Snapshot[], ui: UiLang, since: number | null): OutMessage {
   const g = growth(snaps);
   const head = `${tr(ui, "growth")} · <b>${at(handle)}</b>\n\n`;
-  if (!g) return plain(ui, head + tr(ui, "growthNone"), [[run(ui, "watch", handle)]]);
+  if (!g) return since === null ? plain(ui, head + tr(ui, "growthNone"), [[watchButton(ui, handle)]]) : plain(ui, head + tr(ui, "growthStarted", day(since * DAY)));
   const recent = snaps.slice(-10);
   const lo = Math.min(...recent.map((s) => s.followers));
   const hi = Math.max(...recent.map((s) => s.followers));
   const chart = recent.map((s) => `${day(s.day * DAY).slice(5)} ${"█".repeat(1 + Math.round(hi > lo ? ((s.followers - lo) / (hi - lo)) * 9 : 0)).padEnd(10)} ${int(s.followers)}`);
-  return plain(ui, `${head}${tr(ui, "growthFrom", g.days)}\n👥 ${int(g.from)} → <b>${int(g.to)}</b> (${signed(g.percent)}%)\n\n<pre>${chart.join("\n")}</pre>`);
+  return plain(ui, `${head}${tr(ui, "growthFrom", g.days)}\n👥 ${ltr(`${int(g.from)} → <b>${int(g.to)}</b>`)} (${signed(g.percent)})\n\n<pre>\u200E${chart.join("\n\u200E")}</pre>`);
+}
+
+/** Just the answer to "which country?", for the menu's region button. */
+export function regionCard(p: Profile, region: string, ui: UiLang, foot: string): OutMessage {
+  return {
+    text: [
+      `<code>${at(p.handle)}</code>`, "",
+      `${tr(ui, "region")}: <b>${region ? `${escapeHtml(named("region", region, ui))} ${flag(region)}` : tr(ui, "unknown")}</b>`, "",
+      `<i>${tr(ui, "regionNote")}</i>`, foot,
+    ].join("\n"),
+    keyboard: [[run(ui, "scan", p.handle)], homeRow(ui)],
+  };
 }
 
 export function menuKeyboard(ui: UiLang, resume?: string): Keyboard {

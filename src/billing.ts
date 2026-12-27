@@ -165,7 +165,8 @@ export function locked(c: Ctx, svc: Product, handles: string[], head: string): O
   const buy: Button[][] = canPay(c) && c.cfg.flags.products
     ? [[{ text: tr(c.ui, "buyOne", c.cfg.products[svc]), callback_data: `b:${svc}:${handles.join(":")}`, style: "primary" }]]
     : [];
-  return plain(c.ui, head, [...buy, [{ text: tr(c.ui, "seePlans"), callback_data: "v:plans" }]]);
+  const other: Button[][] = canPay(c) || !c.cfg.flags.referrals ? [] : [[{ text: tr(c.ui, "invite"), callback_data: "v:invite" }]];
+  return plain(c.ui, head, [...buy, ...other, [{ text: tr(c.ui, "seePlans"), callback_data: "v:plans" }]]);
 }
 
 export async function accountView(c: Ctx, head = ""): Promise<OutMessage> {
