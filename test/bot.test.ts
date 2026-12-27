@@ -157,7 +157,7 @@ describe("report flow", () => {
     await p.tap("فيديو");
     await p.tap("سبام");
     for (const [bad, msg] of [
-      ["hello", "غير صحيح"], ["https://tiktok.com.evil.example/@a/video/7300000000000000001", "ليس من tiktok.com"],
+      ["two words", "غير صحيح"], ["hello", "رابط الفيديو نفسه"], ["https://tiktok.com.evil.example/@a/video/7300000000000000001", "ليس من tiktok.com"],
       ["@demo_user", "رابط الفيديو نفسه"], [`${VIDEO} https://vm.tiktok.com/ZMabcdef1/`, "رابطاً واحداً"],
     ] as const) {
       await p.say(bad);

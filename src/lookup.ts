@@ -83,7 +83,7 @@ const TXT = {
     note: "الدولة تقديرية وقد لا تكون دقيقة. هذه بيانات عامة ولا تكفي للحكم على أحد.",
     hidden: "[محذوف]", open: "فتح الحساب", copy: "نسخ المعرّف", report: "🛡️ تجهيز بلاغ عن حساب", home: "🏠 القائمة",
     left: (n: number) => `المتبقي لك: ${n}`,
-    invalid: "أرسل يوزر تيك توك واحداً مثل <code>@username</code> أو رابط الحساب.",
+    invalid: "أرسل يوزر تيك توك واحداً مثل <code>username</code> أو رابط الحساب.",
     errors: {
       missing: "لم أجد هذا الحساب. تأكد من كتابة اليوزر.",
       credits: "خدمة البحث متوقفة مؤقتاً. حاول لاحقاً من فضلك.",
@@ -101,7 +101,7 @@ const TXT = {
     note: "The country is an estimate and may be wrong. This is public data and is not enough to judge anyone.",
     hidden: "[removed]", open: "Open account", copy: "Copy ID", report: "🛡️ Prepare an account report", home: "🏠 Menu",
     left: (n: number) => `Lookups left: ${n}`,
-    invalid: "Send one TikTok username such as <code>@username</code>, or a profile link.",
+    invalid: "Send one TikTok username such as <code>username</code>, or a profile link.",
     errors: {
       missing: "I could not find that account. Please check the username.",
       credits: "Lookups are paused for now. Please try again later.",

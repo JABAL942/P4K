@@ -74,7 +74,9 @@ export function parseTarget(input: string, type: ContentType): TargetResult {
   const text = cleanText(input);
   // TikTok's share sheet can add words around the link.
   const tokens = text.split(/\s+/).map((t) => t.replace(/^[("'«<]+|[)"'»>,،؛;!؟]+$/g, ""));
-  const links = [...new Set(tokens.filter((t) => /^[a-z][a-z0-9+.-]*:\/\//i.test(t) || /^[^\s/@]+\.[a-z]{2,}(\/|$)/i.test(t)))];
+  // "ahmad.ali" is a username, while "example.com" is a website.
+  const dotted = tokens.length === 1 && USERNAME.test(text) && !/\.(com|net|org|info|link|site|app|io|me|co|ru|xyz)$/i.test(text);
+  const links = dotted ? [] : [...new Set(tokens.filter((t) => /^[a-z][a-z0-9+.-]*:\/\//i.test(t) || /^[^\s/@]+\.[a-z]{2,}(\/|$)/i.test(t)))];
   if (links.length > 1) return fail("multiple");
 
   let p: Parsed;
@@ -82,9 +84,10 @@ export function parseTarget(input: string, type: ContentType): TargetResult {
     if (links[0]!.length > 2000) return fail("invalid");
     p = parseUrl(links[0]!);
   } else {
-    if (tokens.length !== 1 || !text.startsWith("@")) return fail("invalid");
-    if (!USERNAME.test(text.slice(1))) return fail("badUsername");
-    p = { kind: "account", value: text };
+    if (tokens.length !== 1) return fail("invalid");
+    const name = text.replace(/^@/, "");
+    if (!USERNAME.test(name)) return fail(text.startsWith("@") ? "badUsername" : "invalid");
+    p = { kind: "account", value: `@${name}` };
   }
   if (p.kind === "error") return fail(p.error);
   if (p.value.length > LIMITS.target) return fail("invalid");

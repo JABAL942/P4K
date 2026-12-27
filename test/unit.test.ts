@@ -81,3 +81,13 @@ describe("session encryption", () => {
     expect(await (await Vault.create("t", "other")).open(sealed, "u1")).toBeNull();
   });
 });
+
+describe("usernames without @", () => {
+  it("are accepted in reports and shown with @", () => {
+    expect(parseTarget("demo_user", "account")).toEqual({ ok: true, value: "@demo_user", shortLink: false });
+    expect(parseTarget("demo.user", "live")).toMatchObject({ ok: true, value: "@demo.user" });
+    expect(parseTarget("example.com", "account")).toMatchObject({ ok: false, error: "notTiktok" });
+    expect(parseTarget("two words", "account")).toMatchObject({ ok: false });
+    expect(parseTarget("demo_user", "video")).toMatchObject({ ok: false, error: "needVideo" });
+  });
+});
