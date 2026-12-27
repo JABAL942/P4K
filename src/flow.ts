@@ -3,6 +3,7 @@ import { CATEGORIES, CATEGORY_KEYS, LINKS, LINK_LABELS, SECTION_LABEL, TYPES, TY
 import { randomId } from "./crypto";
 import { buildDraft, buildSummary, isComplete, type Complete } from "./draft";
 import { T } from "./i18n";
+import { askPair, parsePair, type Insight } from "./insight";
 import { parseHandle } from "./lookup";
 import type { StatKey } from "./storage";
 import type { Button, Category, ContentType, Keyboard, Lang, OutMessage, Role, Session, Step } from "./types";
@@ -25,6 +26,7 @@ export interface Outcome {
   /** Account to look up; done by the caller because it needs I/O. */
   lookup?: string;
   billing?: BillingAction;
+  insight?: Insight;
 }
 
 const chunk = <X>(items: X[], n: number): X[][] =>
@@ -273,6 +275,10 @@ export function reduce(ctx: Context, input: Input): Outcome {
       }
       case "subscribe":
       case "subscription": return { ...reply(session), billing: "view" };
+      case "compare": {
+        const handles = parsePair(text.replace(/^\S+\s*/, ""));
+        return handles ? { ...reply(session), insight: { kind: "compare", handles } } : reply(session, askPair(lang));
+      }
       case "paysupport": return { ...reply(session), billing: "support" };
       case "info": {
         const arg = text.replace(/^\S+\s*/, "");
@@ -319,6 +325,10 @@ export function reduce(ctx: Context, input: Input): Outcome {
   }
   if (scope === "g" && CATEGORY_KEYS.includes(a as Category)) {
     return reply(session, { ...guideDetail(lang, a as Category), edit: true });
+  }
+  const handle = scope === "x" ? parseHandle(b) : null;
+  if (handle) {
+    return a === "an" ? { ...reply(session), insight: { kind: "analyze", handle } } : reply(session, askPair(lang, handle));
   }
   if (scope === "p" && (a === "cancel" || a === "resume")) return { ...reply(session), billing: a };
   if (scope === "m") {

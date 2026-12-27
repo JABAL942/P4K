@@ -34,7 +34,7 @@ export interface UserState {
   paused: boolean;
 }
 
-export type StatKey = "updates" | "reports_started" | "drafts" | "lookups" | "payments" | "errors" | `err:${string}`;
+export type StatKey = "updates" | "reports_started" | "drafts" | "lookups" | "insights" | "payments" | "errors" | `err:${string}`;
 
 export class Store {
   constructor(private db: D1Database, private vault: Vault) {}

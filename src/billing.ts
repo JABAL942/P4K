@@ -20,6 +20,7 @@ const whole = (v: string | undefined, fallback: number): number => {
 };
 export const plan = (env: Env) => ({
   free: whole(env.FREE_LOOKUPS, 10),
+  analyses: whole(env.FREE_ANALYSES, 1),
   monthly: whole(env.SUB_LOOKUPS, 300),
   stars: whole(env.SUB_STARS, 200),
   usd: env.SUB_USD ?? "3.99",
@@ -32,16 +33,16 @@ export const canSell = (env: Env): boolean => !!support(env) && validOwner(env.O
 const TXT = {
   ar: {
     title: "اشتراك VITO الشهري",
-    desc: (n: number) => `${n} عملية بحث عن حسابات تيك توك كل 30 يوماً. يتجدد تلقائياً ويمكن إلغاؤه في أي وقت.`,
+    desc: (n: number) => `${n} استخدام كل 30 يوماً: بحث عن الحسابات وتحليل الفيديوهات ومقارنة الحسابات. يتجدد تلقائياً ويمكن إلغاؤه في أي وقت.`,
     offer: (n: number, stars: number, usd: string) =>
-      `⭐ <b>الاشتراك الشهري</b>\n\n• ${n} عملية بحث كل 30 يوماً\n• السعر: <b>${stars} نجمة</b> (حوالي $${usd}، ويختلف قليلاً حسب جهازك وبلدك)\n• يتجدد تلقائياً كل 30 يوماً، وتلغيه متى شئت من /subscription\n\nكتابة البلاغات تبقى مجانية دائماً. المشاكل والاسترداد: /paysupport`,
+      `⭐ <b>الاشتراك الشهري</b>\n\n🔎 معلومات أي حساب ودولته\n📊 تحليل الفيديوهات مع نصائح\n⚔️ مقارنة حسابين\n\n• ${n} استخدام كل 30 يوماً (المقارنة باستخدامين)\n• السعر: <b>${stars} نجمة</b> (حوالي $${usd}، ويختلف قليلاً حسب جهازك وبلدك)\n• يتجدد تلقائياً كل 30 يوماً، وتلغيه متى شئت من /subscription\n\nكتابة البلاغات تبقى مجانية دائماً. المشاكل والاسترداد: /paysupport`,
     ended: (n: number) => `انتهت عمليات البحث المجانية (${n}).`,
-    monthEnded: (d: string) => `استخدمت كل عمليات البحث لهذا الشهر. تتجدد مع اشتراكك في ${d}.`,
+    monthEnded: (d: string) => `استخدمت كل رصيد اشتراكك لهذا الشهر. تتجدد مع اشتراكك في ${d}.`,
     soon: "الاشتراك غير متاح بعد. سيتوفر قريباً.",
     failed: "تعذر فتح صفحة الدفع الآن. حاول بعد قليل.",
     pay: (s: number) => `⭐ اشترك بـ ${s} نجمة`,
-    active: (d: string, left: number) => `✅ <b>اشتراكك فعّال</b>\n\nالمتبقي: ${left} عملية بحث\nيتجدد في: ${d}`,
-    canceled: (d: string, left: number) => `ℹ️ <b>أُلغي التجديد</b>\n\nيبقى اشتراكك فعّالاً حتى ${d}، ولن يُخصم منك شيء بعدها.\nالمتبقي: ${left} عملية بحث`,
+    active: (d: string, left: number) => `✅ <b>اشتراكك فعّال</b>\n\nالمتبقي: ${left} استخدام\nيتجدد في: ${d}`,
+    canceled: (d: string, left: number) => `ℹ️ <b>أُلغي التجديد</b>\n\nيبقى اشتراكك فعّالاً حتى ${d}، ولن يُخصم منك شيء بعدها.\nالمتبقي: ${left} استخدام`,
     cancel: "إلغاء التجديد", resume: "إعادة التجديد", cancelFailed: "تعذر تغيير الاشتراك الآن. حاول مجدداً، أو من تيليجرام: الإعدادات ← نجومي.",
     thanks: "🎉 <b>شكراً لك! اشتراكك فعّال الآن.</b>\n\nأرسل أي يوزر تيك توك. إدارة الاشتراك: /subscription",
     refunded: "تم استرداد المبلغ وانتهى الاشتراك.",
@@ -50,16 +51,16 @@ const TXT = {
   },
   en: {
     title: "VITO monthly subscription",
-    desc: (n: number) => `${n} TikTok account lookups every 30 days. Renews automatically, cancel any time.`,
+    desc: (n: number) => `${n} uses every 30 days: account lookups, video analysis and comparisons. Renews automatically, cancel any time.`,
     offer: (n: number, stars: number, usd: string) =>
-      `⭐ <b>Monthly subscription</b>\n\n• ${n} lookups every 30 days\n• Price: <b>${stars} Stars</b> (about $${usd}, varies a little by device and country)\n• Renews automatically every 30 days. Cancel any time in /subscription\n\nWriting reports is always free. Problems and refunds: /paysupport`,
+      `⭐ <b>Monthly subscription</b>\n\n🔎 Any account's info and country\n📊 Video analysis with tips\n⚔️ Compare two accounts\n\n• ${n} uses every 30 days (a comparison counts as two)\n• Price: <b>${stars} Stars</b> (about $${usd}, varies a little by device and country)\n• Renews automatically every 30 days. Cancel any time in /subscription\n\nWriting reports is always free. Problems and refunds: /paysupport`,
     ended: (n: number) => `You have used your ${n} free lookups.`,
-    monthEnded: (d: string) => `You have used all lookups for this month. They renew with your subscription on ${d}.`,
+    monthEnded: (d: string) => `You have used your whole allowance for this month. They renew with your subscription on ${d}.`,
     soon: "The subscription is not available yet. It is coming soon.",
     failed: "I could not open the payment page right now. Please try again shortly.",
     pay: (s: number) => `⭐ Subscribe for ${s} Stars`,
-    active: (d: string, left: number) => `✅ <b>Your subscription is active</b>\n\nLookups left: ${left}\nRenews on: ${d}`,
-    canceled: (d: string, left: number) => `ℹ️ <b>Renewal cancelled</b>\n\nYour subscription stays active until ${d}, and nothing is charged after that.\nLookups left: ${left}`,
+    active: (d: string, left: number) => `✅ <b>Your subscription is active</b>\n\nUses left: ${left}\nRenews on: ${d}`,
+    canceled: (d: string, left: number) => `ℹ️ <b>Renewal cancelled</b>\n\nYour subscription stays active until ${d}, and nothing is charged after that.\nUses left: ${left}`,
     cancel: "Cancel renewal", resume: "Resume renewal", cancelFailed: "I could not change the subscription right now. Try again, or use Telegram: Settings → My Stars.",
     thanks: "🎉 <b>Thank you! Your subscription is active.</b>\n\nSend any TikTok username. Manage it with /subscription",
     refunded: "Your payment was refunded and the subscription has ended.",

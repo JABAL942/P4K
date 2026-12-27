@@ -14,6 +14,7 @@
     // Public values only. BOT_TOKEN, WEBHOOK_SECRET, OWNER_ID and SCRAPECREATORS_KEY are Secrets.
     "EXPECTED_BOT_USERNAME": "VitoShieldSupportBot",
     "FREE_LOOKUPS": "10",
+    "FREE_ANALYSES": "1",
     "SUB_LOOKUPS": "300",
     "SUB_STARS": "200",
     "SUB_USD": "3.99",

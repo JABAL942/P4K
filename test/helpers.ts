@@ -31,6 +31,7 @@ export class FakeTelegram {
       if (url.host !== "api.telegram.org") throw new Error(`unexpected request to ${url.host}`);
       const method = url.pathname.split("/").pop()!;
       const body = JSON.parse(init.body);
+      if (method === "sendPhoto") body.text = body.caption;
       this.calls.push({ method, body });
       const custom = this.responder(method, body, this.calls.filter((c) => c.method === method).length);
       if (custom instanceof Error) throw custom;
@@ -41,7 +42,7 @@ export class FakeTelegram {
     });
   }
   get messages(): Call[] {
-    return this.calls.filter((c) => c.method === "sendMessage" || c.method === "editMessageText");
+    return this.calls.filter((c) => c.method === "sendPhoto" || c.method === "sendMessage" || c.method === "editMessageText");
   }
   get last(): any {
     return this.messages.at(-1)?.body;

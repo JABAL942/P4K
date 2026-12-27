@@ -3,7 +3,7 @@ import type { Telegram } from "./telegram";
 import type { Env } from "./types";
 
 export const WEBHOOK_PATH = "/webhook";
-const HOOK_VERSION = "4"; // Raise to re-apply webhook, commands and texts on the next check.
+const HOOK_VERSION = "5"; // Raise to re-apply webhook, commands and texts on the next check.
 export const ALLOWED_UPDATES = ["message", "callback_query", "pre_checkout_query", "my_chat_member"];
 
 export interface WebhookInfo { url: string; pending_update_count: number; last_error_date?: number; last_error_message?: string }
@@ -82,11 +82,11 @@ export async function readSetup(store: Store): Promise<Setup | null> {
 /** Command list and profile texts. Cosmetic, so failures are ignored. */
 async function describeBot(env: Env, tg: Telegram) {
   const ar = [
-    ["start", "القائمة الرئيسية"], ["info", "معلومات حساب تيك توك"], ["subscription", "الاشتراك الشهري"], ["paysupport", "مشاكل الدفع والاسترداد"], ["newreport", "إنشاء بلاغ جديد"], ["cancel", "إلغاء البلاغ الحالي"], ["language", "تغيير اللغة"],
+    ["start", "القائمة الرئيسية"], ["info", "معلومات حساب تيك توك"], ["compare", "مقارنة حسابين"], ["subscription", "الاشتراك الشهري"], ["paysupport", "مشاكل الدفع والاسترداد"], ["newreport", "إنشاء بلاغ جديد"], ["cancel", "إلغاء البلاغ الحالي"], ["language", "تغيير اللغة"],
     ["help", "المساعدة"], ["privacy", "سياسة الخصوصية"], ["delete", "حذف جلستي وبياناتي"],
   ];
   const en = [
-    ["start", "Main menu"], ["info", "TikTok account info"], ["subscription", "Monthly subscription"], ["paysupport", "Payment help and refunds"], ["newreport", "Create a new report"], ["cancel", "Cancel the current report"], ["language", "Change language"],
+    ["start", "Main menu"], ["info", "TikTok account info"], ["compare", "Compare two accounts"], ["subscription", "Monthly subscription"], ["paysupport", "Payment help and refunds"], ["newreport", "Create a new report"], ["cancel", "Cancel the current report"], ["language", "Change language"],
     ["help", "Help"], ["privacy", "Privacy policy"], ["delete", "Delete my session and data"],
   ];
   const admin = [["admin", "حالة الخدمة"], ["pause", "إيقاف مؤقت"], ["resume", "استئناف الاستقبال"], ["refund", "رد نجوم مشترك"]];

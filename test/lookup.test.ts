@@ -4,8 +4,11 @@ import { FakeTelegram, OWNER, Person, cron, env, nextId, post, tapUpdate, textUp
 
 let tg: FakeTelegram;
 let logs: string[];
+const VIDEOS = [[1000, 40], [2000, 60], [9000, 100]].map(([play_count, digg_count], i) => ({
+  aweme_id: `730000000000000000${i}`, create_time: 1790000000 + i * 864_000, statistics: { play_count, digg_count, comment_count: 0, share_count: 0 },
+}));
 const reply = (extra: object = {}) => (path: string, handle: string) =>
-  Response.json(path === "profile/region"
+  Response.json(path === "profile/videos" ? { success: true, credits_remaining: 49, aweme_list: VIDEOS } : path === "profile/region"
     ? { success: true, credits_remaining: 50, region: "JO" }
     : {
         success: true, credits_remaining: 51,
@@ -211,5 +214,62 @@ describe("subscription", () => {
     const u: any = textUpdate(3, "");
     u.message.successful_payment = { currency: "XTR", total_amount: 200, invoice_payload: "sub-v1", telegram_payment_charge_id: "x" };
     expect((await post(u, undefined, broken)).status).toBe(503);
+  });
+});
+
+describe("profile card, analysis and comparison", () => {
+  const AVATAR = "https://p16-common-sign.tiktokcdn-us.com/demo.jpeg?x=1";
+  const visible = (html: string) => html.replace(/<[^>]+>/g, "").length;
+
+  it("shows the picture, stays within the caption limit, and falls back to text", async () => {
+    tg.provider = reply({ avatarMedium: AVATAR, nickname: "ن".repeat(300), signature: "ب".repeat(900) });
+    await say(1, "demo1");
+    const photo = tg.calls.find((c) => c.method === "sendPhoto")!.body;
+    expect(photo.photo).toBe(AVATAR);
+    expect(visible(photo.caption)).toBeLessThan(1024);
+    expect(photo.caption).toContain("7 سنوات و");
+    tg.responder = (m) => (m === "sendPhoto" ? Response.json({ ok: false, description: "wrong file" }, { status: 400 }) : undefined);
+    await say(2, "demo1");
+    expect(tg.calls.filter((c) => c.method === "sendMessage")).toHaveLength(1);
+    expect(tg.last.text).toContain("104,641");
+  });
+  it("ignores pictures hosted elsewhere", async () => {
+    tg.provider = reply({ avatarMedium: "https://evil.example/tiktokcdn.com/x.jpeg" });
+    await say(1, "demo1");
+    expect(tg.calls.some((c) => c.method === "sendPhoto")).toBe(false);
+  });
+  it("gives one free analysis with correct numbers, then offers the subscription", async () => {
+    const p = new Person(tg, 1);
+    await say(1, "demo1");
+    await tap(1, p.button("حلّل").callback_data!);
+    for (const x of ["4,000", "2,000", "1.7%", "9,000", "4.5 أضعاف", "النشر متباعد"]) expect(p.screen.text).toContain(x);
+    expect(p.button("شاهد").url).toBe("https://www.tiktok.com/@demo1/video/7300000000000000002");
+    await tap(1, "x:an:demo2");
+    expect(p.screen.text).toContain("استخدمت التحليل المجاني");
+    expect(p.screen.text).toContain("200 نجمة");
+    expect(tg.lookups.filter((x) => x.startsWith("profile/videos"))).toEqual(["profile/videos:demo1"]);
+  });
+  it("keeps comparison for subscribers and counts it as two uses", async () => {
+    const p = new Person(tg, 1);
+    await tap(1, "x:cmp:demo1");
+    expect(p.screen.text).toContain("/compare demo1");
+    await say(1, "/compare demo1 @demo2");
+    expect(p.screen.text).toContain("للمشتركين");
+    expect(tg.lookups).toHaveLength(0);
+    await pay(1, "charge-one", 30);
+    await say(1, "/compare demo1 @demo2");
+    expect(p.screen.text).toContain("@demo2: 2,000");
+    expect(p.screen.text).toContain("المتبقي لك: 0");
+    expect(tg.lookups).toHaveLength(4);
+    await say(1, "/compare demo1");
+    expect(p.screen.text).toContain("أرسل الأمر");
+  });
+  it("returns the use when the provider fails, and handles accounts without videos", async () => {
+    tg.provider = (path, h) => (path === "profile/videos" ? new Response("", { status: 500 }) : reply()(path, h));
+    await tap(1, "x:an:demo1");
+    expect(tg.last.text).toContain("لم تُحسب");
+    tg.provider = (path, h) => (path === "profile/videos" ? Response.json({ success: true, aweme_list: [] }) : reply()(path, h));
+    await tap(1, "x:an:demo1");
+    expect(tg.last.text).toContain("لا توجد فيديوهات");
   });
 });

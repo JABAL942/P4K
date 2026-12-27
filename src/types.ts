@@ -10,6 +10,8 @@ export interface Env {
   SCRAPECREATORS_KEY?: string;
   /** Free lookups per person, in total. */
   FREE_LOOKUPS?: string;
+  /** Free video analyses per person, in total. */
+  FREE_ANALYSES?: string;
   /** Lookups per paid 30 days, price in Stars, and the approximate dollar price shown. */
   SUB_LOOKUPS?: string;
   SUB_STARS?: string;
@@ -59,6 +61,8 @@ export interface Button {
 export type Keyboard = Button[][];
 
 export interface OutMessage {
+  /** Sent as a photo with the text below it. */
+  photo?: string;
   text: string;
   keyboard?: Keyboard;
   /** Replace the message whose button was pressed instead of sending a new one. */

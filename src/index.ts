@@ -4,6 +4,7 @@ import { Vault, secureEqual } from "./crypto";
 import { reduce, type Input, type Outcome } from "./flow";
 import { WEBHOOK_PATH, cleanEnv, configIssue, fingerprint, readSetup, syncWebhook, validOwner, type SetupIssue, type WebhookInfo } from "./health";
 import { T } from "./i18n";
+import { runInsight } from "./insight";
 import { runLookup } from "./lookup";
 import { RATE, Store, type StatKey } from "./storage";
 import { Telegram, type ApiResult } from "./telegram";
@@ -87,8 +88,14 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
   const input: Input = cb ? { kind: "callback", data: raw! } : raw === undefined ? { kind: "media" } : { kind: "text", text: raw };
   if (cb) ctx.waitUntil(tg.call("answerCallbackQuery", { callback_query_id: cb.id }));
 
-  const deliver = (m: OutMessage): Promise<ApiResult> =>
-    m.edit && cb?.message ? tg.edit(chat.id, cb.message.message_id, m.text, m.keyboard) : tg.send(chat.id, m.text, m.keyboard);
+  const deliver = async (m: OutMessage): Promise<ApiResult> => {
+    if (m.photo) {
+      const r = await tg.photo(chat.id, m.photo, m.text, m.keyboard);
+      // Telegram could not load the picture: the text alone is still useful.
+      if (r.ok || r.kind !== "fatal" || r.code !== 400) return r;
+    }
+    return m.edit && cb?.message ? tg.edit(chat.id, cb.message.message_id, m.text, m.keyboard) : tg.send(chat.id, m.text, m.keyboard);
+  };
 
   const stats: StatKey[] = [];
   const fail = (code: string) => {
@@ -132,13 +139,20 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
         if (r.code) fail(r.code);
         out.push(r.out);
       }
+      if (result.insight) {
+        ctx.waitUntil(tg.call("sendChatAction", { chat_id: chat.id, action: "typing" }));
+        const r = await runInsight(result.insight, from.id, isOwner, env, store, tg, lang, now);
+        stats.push("insights");
+        if (r.code) fail(r.code);
+        out.push(r.out);
+      }
       if (result.billing) out.push({ ...(await runBilling(result.billing, from.id, env, store, tg, lang, now)), edit: !!cb });
       if (isRefund && count <= RATE.max) out.push(await refund(raw ?? "", store, tg));
       for (const [i, m] of out.entries()) {
         const r = await deliver(m);
         if (r.ok) continue;
         if (r.code !== 403) fail(`telegram_${r.kind}_${r.code}`); // 403: the user blocked the bot.
-        if (i === 0 && r.kind === "retry" && !result.lookup && !result.billing && !isRefund) {
+        if (i === 0 && r.kind === "retry" && !result.lookup && !result.insight && !result.billing && !isRefund) {
           // Nothing reached the user, so undo and let Telegram deliver again.
           const undone = await store.commit(
             { ...state, rev: state.rev + 1 },

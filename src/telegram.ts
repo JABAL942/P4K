@@ -60,6 +60,10 @@ export class Telegram {
     return this.call("sendMessage", this.payload(chatId, text, keyboard));
   }
 
+  photo(chatId: number, photo: string, caption: string, keyboard?: Keyboard) {
+    return this.call("sendPhoto", { chat_id: chatId, photo, caption, parse_mode: "HTML", ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}) });
+  }
+
   async edit(chatId: number, messageId: number, text: string, keyboard?: Keyboard): Promise<ApiResult> {
     const r = await this.call("editMessageText", { ...this.payload(chatId, text, keyboard), message_id: messageId });
     if (r.ok || r.kind !== "fatal") return r;

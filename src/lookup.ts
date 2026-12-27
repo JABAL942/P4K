@@ -4,7 +4,7 @@ import type { Telegram } from "./telegram";
 import type { Env, Lang, OutMessage } from "./types";
 import { cleanText, escapeHtml, parseTarget, redactPersonal } from "./validate";
 
-const API = "https://api.scrapecreators.com/v1/tiktok/";
+const API = "https://api.scrapecreators.com/";
 const DAY = 86_400_000;
 
 /** Public profile facts only. Emails and phone numbers are never requested. */
@@ -13,6 +13,8 @@ export interface Profile {
   followers: number; following: number; likes: number; videos: number; friends: number;
   created: number; handleChanged: number; nameChanged: number;
   language: string; region: string; verified: boolean; private: boolean;
+  /** Address of the public profile picture on TikTok's servers. */
+  avatar?: string;
 }
 type Failure = "missing" | "credits" | "busy" | "disabled";
 type Result = { ok: true; profile: Profile; credits?: number } | { ok: false; error: Failure; credits?: number };
@@ -29,9 +31,11 @@ export function parseHandle(input: string): string | null {
   return null;
 }
 
-async function call(path: string, handle: string, key: string): Promise<{ status: number; data: any }> {
+export const creditsLeft = (data: any): number | undefined => (typeof data?.credits_remaining === "number" ? data.credits_remaining : undefined);
+
+export async function call(path: string, handle: string, key: string, extra = ""): Promise<{ status: number; data: any }> {
   try {
-    const r = await fetch(`${API}${path}?handle=${encodeURIComponent(handle)}`, {
+    const r = await fetch(`${API}${path}?handle=${encodeURIComponent(handle)}${extra}`, {
       headers: { "x-api-key": key }, signal: AbortSignal.timeout(20_000),
     });
     return { status: r.status, data: await r.json().catch(() => null) };
@@ -46,15 +50,16 @@ const num = (...v: unknown[]): number => {
 };
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
-/** One credit for the profile and one for the region. */
-export async function fetchProfile(key: string, handle: string): Promise<Result> {
-  const { status, data } = await call("profile", handle, key);
+/** One credit for the profile and, when wanted, one for the region. */
+export async function fetchProfile(key: string, handle: string, withRegion = true): Promise<Result> {
+  const { status, data } = await call("v1/tiktok/profile", handle, key);
   const left = typeof data?.credits_remaining === "number" ? { credits: data.credits_remaining as number } : {};
   if (status === 402) return { ok: false, error: "credits", ...left };
   if (status === 404 || (status === 200 && data?.account_deactivated)) return { ok: false, error: "missing", ...left };
   const u = data?.user;
   if (status !== 200 || !u?.id) return { ok: false, error: "busy", ...left };
-  const region = await call("profile/region", handle, key);
+  const region = withRegion ? await call("v1/tiktok/profile/region", handle, key) : { data: null };
+  const avatar = str(u.avatarMedium);
   const s = data.stats ?? {};
   const v = data.statsV2 ?? {};
   const code = str(region.data?.region).toUpperCase();
@@ -68,20 +73,25 @@ export async function fetchProfile(key: string, handle: string): Promise<Result>
       created: num(u.createTime), handleChanged: num(u.uniqueIdModifyTime), nameChanged: num(u.nickNameModifyTime),
       language: str(u.language), region: /^[A-Z]{2}$/.test(code) ? code : "",
       verified: !!u.verified, private: !!(u.privateAccount || u.secret),
+      ...(/^https:\/\/[a-z0-9.-]+\.(tiktokcdn|tiktokcdn-us|tiktokcdn-eu)\.com\//.test(avatar) ? { avatar } : {}),
     },
   };
 }
 
 const TXT = {
   ar: {
-    stats: "الإحصائيات", followers: "المتابعون", following: "يتابع", likes: "الإعجابات", videos: "الفيديوهات", friends: "الأصدقاء",
-    dates: "التواريخ", created: "إنشاء الحساب", handle: "آخر تعديل لليوزر", name: "آخر تعديل للاسم", none: "لا يظهر تعديل", unknown: "غير متوفر",
-    country: "الدولة", language: "اللغة", verified: "موثّق", priv: "خاص", yes: "نعم ✅", no: "لا", bio: "البايو", id: "المعرّف",
-    fresh: (d: number) => `🟠 حساب جديد، عمره ${d} يوماً فقط`,
-    old: (y: number) => `🟢 حساب قديم، عمره أكثر من ${y} ${y === 1 ? "سنة" : y === 2 ? "سنتين" : y <= 10 ? "سنوات" : "سنة"}`,
-    mid: "🟡 عمر الحساب أقل من سنة",
-    note: "الدولة تقديرية وقد لا تكون دقيقة. هذه بيانات عامة ولا تكفي للحكم على أحد.",
-    hidden: "[محذوف]", open: "فتح الحساب", copy: "نسخ المعرّف", report: "🛡️ تجهيز بلاغ عن حساب", home: "🏠 القائمة",
+    followers: "متابع", following: "يتابع", likes: "إعجاب", videos: "فيديو", friends: "الأصدقاء",
+    details: "تفاصيل أكثر", created: "إنشاء الحساب", handle: "آخر تعديل لليوزر", name: "آخر تعديل للاسم", none: "لا يظهر تعديل", unknown: "غير متوفر",
+    country: "الدولة", id: "المعرّف", age: "عمر الحساب",
+    fresh: "🟠 <b>حساب جديد</b>، عمره أقل من 3 أشهر",
+    span: (y: number, m: number): string =>
+      [
+        y === 0 ? "" : y === 1 ? "سنة" : y === 2 ? "سنتان" : y <= 10 ? `${y} سنوات` : `${y} سنة`,
+        m === 0 ? "" : m === 1 ? "شهر" : m === 2 ? "شهران" : m <= 10 ? `${m} أشهر` : `${m} شهراً`,
+      ].filter(Boolean).join(" و"),
+    note: "بيانات عامة، والدولة تقديرية.",
+    analyze: "📊 حلّل فيديوهاته", compare: "⚔️ قارنه بحساب ثانٍ",
+    hidden: "[محذوف]", open: "فتح الحساب", copy: "نسخ المعرّف", report: "🛡️ البلاغات", home: "🏠 القائمة",
     left: (n: number) => `المتبقي لك: ${n}`,
     invalid: "أرسل يوزر تيك توك واحداً مثل <code>username</code> أو رابط الحساب.",
     errors: {
@@ -92,14 +102,14 @@ const TXT = {
     } as Record<Failure, string>,
   },
   en: {
-    stats: "Stats", followers: "Followers", following: "Following", likes: "Likes", videos: "Videos", friends: "Friends",
-    dates: "Dates", created: "Account created", handle: "Username last changed", name: "Name last changed", none: "No change shown", unknown: "Not available",
-    country: "Country", language: "Language", verified: "Verified", priv: "Private", yes: "Yes ✅", no: "No", bio: "Bio", id: "ID",
-    fresh: (d: number) => `🟠 New account, only ${d} days old`,
-    old: (y: number) => `🟢 Established account, over ${y} year${y === 1 ? "" : "s"} old`,
-    mid: "🟡 Account is less than a year old",
-    note: "The country is an estimate and may be wrong. This is public data and is not enough to judge anyone.",
-    hidden: "[removed]", open: "Open account", copy: "Copy ID", report: "🛡️ Prepare an account report", home: "🏠 Menu",
+    followers: "followers", following: "Following", likes: "likes", videos: "videos", friends: "Friends",
+    details: "More details", created: "Account created", handle: "Username last changed", name: "Name last changed", none: "No change shown", unknown: "Not available",
+    country: "Country", id: "ID", age: "Account age",
+    fresh: "🟠 <b>New account</b>, less than 3 months old",
+    span: (y: number, m: number): string => [y ? `${y} year${y > 1 ? "s" : ""}` : "", m ? `${m} month${m > 1 ? "s" : ""}` : ""].filter(Boolean).join(" "),
+    note: "Public data. The country is an estimate.",
+    analyze: "📊 Analyse videos", compare: "⚔️ Compare with another",
+    hidden: "[removed]", open: "Open account", copy: "Copy ID", report: "🛡️ Reports", home: "🏠 Menu",
     left: (n: number) => `Lookups left: ${n}`,
     invalid: "Send one TikTok username such as <code>username</code>, or a profile link.",
     errors: {
@@ -121,42 +131,43 @@ function display(kind: "region" | "language", code: string, lang: Lang): string 
 const flag = (code: string) => String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 const date = (sec: number) => new Date(sec * 1000).toISOString().slice(0, 10);
 
+/** Fits a photo caption: Telegram allows 1024 visible characters. */
 export function renderProfile(p: Profile, lang: Lang, now: number, left: number | null): OutMessage {
   const t = TXT[lang];
   const n = (x: number) => `<b>${x.toLocaleString("en-US")}</b>`;
   const row = (k: string, v: string) => `${k}: ${v}`;
-  const days = Math.floor((now - p.created * 1000) / DAY);
-  const age = !p.created ? "" : days < 90 ? t.fresh(Math.max(days, 0)) : days < 365 ? t.mid : t.old(Math.floor(days / 365.25) || 1);
-  const bio = [...redactPersonal(cleanText(p.bio), t.hidden)].slice(0, 300).join("");
+  const cut = (v: string, max: number) => [...v].slice(0, max).join("");
+  const months = Math.floor((now - p.created * 1000) / DAY / 30.44);
+  const age = !p.created ? "" : months < 3 ? t.fresh : `🎂 ${t.age}: <b>${t.span(Math.floor(months / 12), months % 12)}</b>`;
+  const bio = cut(redactPersonal(cleanText(p.bio), t.hidden), 160);
   const url = `https://www.tiktok.com/@${p.handle}`;
   return {
+    ...(p.avatar ? { photo: p.avatar } : {}),
     text: [
-      `👤 <b>${escapeHtml(cleanText(p.name) || p.handle)}</b>`,
+      `<b>${escapeHtml(cut(cleanText(p.name), 60) || p.handle)}</b>${p.verified ? " ✔️" : ""}${p.private ? " 🔒" : ""}`,
       `<code>@${escapeHtml(p.handle)}</code>`,
-      ...(age ? ["", age] : []),
       "",
-      row(`🌍 ${t.country}`, p.region ? `<b>${escapeHtml(display("region", p.region, lang))}</b> ${flag(p.region)}` : t.unknown),
-      row(`🗣️ ${t.language}`, p.language ? escapeHtml(display("language", p.language, lang)) : t.unknown),
+      `🌍 ${p.region ? `<b>${escapeHtml(display("region", p.region, lang))}</b> ${flag(p.region)}` : `${t.country}: ${t.unknown}`}`,
+      ...(age ? [age] : []),
+      ...(p.language ? [`🗣️ ${escapeHtml(display("language", p.language, lang))}`] : []),
       "",
-      `📊 <b>${t.stats}</b>`,
-      row(t.followers, n(p.followers)), row(t.following, n(p.following)), row(t.likes, n(p.likes)), row(t.videos, n(p.videos)), row(t.friends, n(p.friends)),
-      "",
-      `📅 <b>${t.dates}</b>`,
+      `👥 ${n(p.followers)} ${t.followers}`,
+      `❤️ ${n(p.likes)} ${t.likes}`,
+      `🎬 ${n(p.videos)} ${t.videos}`,
+      ...(bio ? ["", `<blockquote>${escapeHtml(bio)}</blockquote>`] : []),
+      `<blockquote expandable>📅 <b>${t.details}</b>`,
       row(t.created, p.created ? date(p.created) : t.unknown),
       row(t.handle, p.handleChanged ? date(p.handleChanged) : t.none),
       row(t.name, p.nameChanged ? date(p.nameChanged) : t.none),
-      "",
-      `${row(t.verified, p.verified ? t.yes : t.no)} · ${row(t.priv, p.private ? t.yes : t.no)}`,
-      row(t.id, `<code>${escapeHtml(p.id)}</code>`),
-      ...(bio ? ["", `📝 <b>${t.bio}</b>`, `<blockquote>${escapeHtml(bio)}</blockquote>`] : []),
-      "",
-      `<i>${t.note}</i>`,
-      ...(left === null ? [] : [`<i>${t.left(left)}</i>`]),
+      `${row(t.following, n(p.following))} · ${row(t.friends, n(p.friends))}`,
+      `${row(t.id, `<code>${escapeHtml(p.id)}</code>`)}</blockquote>`,
+      `<i>${t.note}${left === null ? "" : ` ${t.left(left)}`}</i>`,
     ].join("\n"),
     keyboard: [
+      [{ text: t.analyze, callback_data: `x:an:${p.handle}`, style: "primary" }],
+      [{ text: t.compare, callback_data: `x:cmp:${p.handle}` }],
       [{ text: t.open, url }, { text: t.copy, copy_text: { text: p.id } }],
-      [{ text: t.report, callback_data: "m:account" }],
-      [{ text: t.home, callback_data: "m:home" }],
+      [{ text: t.report, callback_data: "m:reports" }, { text: t.home, callback_data: "m:home" }],
     ],
   };
 }
