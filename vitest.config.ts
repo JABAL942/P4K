@@ -6,7 +6,7 @@ export default defineConfig({
     cloudflareTest({
       wrangler: { configPath: "./wrangler.jsonc" },
       // Fictional values. No test reaches the real Telegram or TikTok.
-      miniflare: { bindings: { BOT_TOKEN: "111:TEST-TOKEN", WEBHOOK_SECRET: "test-secret-0123456789", OWNER_ID: "9000" } },
+      miniflare: { bindings: { BOT_TOKEN: "1112223334:TEST-TOKEN_aaaaaaaaaaaaaaaaaaaaaaaa", WEBHOOK_SECRET: "test-secret-0123456789", OWNER_ID: "9000" } },
     }),
   ],
   test: { include: ["test/**/*.test.ts"] },

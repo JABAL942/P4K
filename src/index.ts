@@ -1,7 +1,7 @@
 import { adminAction, runAdmin } from "./admin";
 import { Vault, secureEqual } from "./crypto";
 import { reduce, type Input, type Outcome } from "./flow";
-import { WEBHOOK_PATH, configIssue, fingerprint, readSetup, syncWebhook, validOwner, type SetupIssue, type WebhookInfo } from "./health";
+import { WEBHOOK_PATH, cleanEnv, configIssue, fingerprint, readSetup, syncWebhook, validOwner, type SetupIssue, type WebhookInfo } from "./health";
 import { T } from "./i18n";
 import { RATE, Store, type StatKey } from "./storage";
 import { Telegram, type ApiResult } from "./telegram";
@@ -170,7 +170,7 @@ async function health(url: URL, env: Env): Promise<Health> {
     service: "VITO SHIELD",
     status: "setup_incomplete",
     checks: {
-      bot_token: !!env.BOT_TOKEN, webhook_secret: !!env.WEBHOOK_SECRET && issue !== "secret_weak", owner_id: validOwner(env.OWNER_ID),
+      bot_token: !!env.BOT_TOKEN && issue !== "token_malformed", webhook_secret: !!env.WEBHOOK_SECRET && issue !== "secret_weak", owner_id: validOwner(env.OWNER_ID),
       database: false, bot_username: false, webhook: false,
     },
   };
@@ -209,6 +209,7 @@ const ISSUE_AR: Record<SetupIssue, string> = {
   secrets_missing: "أضف BOT_TOKEN وWEBHOOK_SECRET من إعدادات الـWorker في Cloudflare، ثم حدّث هذه الصفحة.",
   secret_weak: "WEBHOOK_SECRET غير صالح: استخدم 20 حرفاً على الأقل من A-Z a-z 0-9 _ - فقط.",
   origin_unknown: "افتح هذه الصفحة من رابط workers.dev الخاص بالـWorker.",
+  token_malformed: "القيمة المحفوظة في BOT_TOKEN ليست توكناً. شكل التوكن: أرقام ثم نقطتان ثم حروف طويلة. انسخه مجدداً من BotFather.",
   token_rejected: "رفض تيليجرام BOT_TOKEN. انسخه مجدداً من BotFather إلى إعدادات Cloudflare.",
   username_mismatch: "التوكن يخص بوتاً آخر غير المتوقع. استخدم توكن @VitoShieldSupportBot.",
   webhook_failed: "تعذر ربط Webhook. انتظر دقيقة ثم حدّث الصفحة.",
@@ -262,7 +263,8 @@ async function scheduled(env: Env, now: number) {
 }
 
 export default {
-  async fetch(req, env, ctx) {
+  async fetch(req, rawEnv, ctx) {
+    const env = cleanEnv(rawEnv);
     const url = new URL(req.url);
     if (url.pathname === WEBHOOK_PATH) return webhook(req, env, ctx);
     if (req.method !== "GET" || (url.pathname !== "/" && url.pathname !== "/health")) return new Response(null, { status: 404 });
@@ -271,7 +273,8 @@ export default {
       ? new Response(healthPage(h), { headers: { ...SECURITY_HEADERS, "content-type": "text/html; charset=utf-8" } })
       : Response.json(h, { headers: SECURITY_HEADERS });
   },
-  async scheduled(event, env) {
+  async scheduled(event, rawEnv) {
+    const env = cleanEnv(rawEnv);
     try {
       await scheduled(env, event.scheduledTime);
     } catch {

@@ -390,6 +390,12 @@ describe("setup and health", () => {
     expect(page).not.toContain(env.BOT_TOKEN);
     expect(page).not.toContain(env.WEBHOOK_SECRET);
   });
+  it("finds the token inside a pasted message, and rejects a non-token", async () => {
+    const h: any = await (await get("/health", {}, { ...env, BOT_TOKEN: `Use this token:\n ${env.BOT_TOKEN} \nKeep it safe` })).json();
+    expect(h.status).toBe("ready");
+    const bad: any = await (await get("/health", {}, { ...env, BOT_TOKEN: "@VitoShieldSupportBot" })).json();
+    expect(bad.issue).toBe("token_malformed");
+  });
   it("re-registers from cron after the webhook is lost, and alerts the owner once", async () => {
     await get("/health");
     const quarter = Math.ceil(Date.now() / 900_000) * 900_000;

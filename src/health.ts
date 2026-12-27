@@ -9,7 +9,7 @@ export const ALLOWED_UPDATES = ["message", "callback_query", "my_chat_member"];
 export interface WebhookInfo { url: string; pending_update_count: number; last_error_date?: number; last_error_message?: string }
 
 export type SetupIssue =
-  | "secrets_missing" | "secret_weak" | "origin_unknown" | "token_rejected" | "username_mismatch"
+  | "secrets_missing" | "secret_weak" | "origin_unknown" | "token_malformed" | "token_rejected" | "username_mismatch"
   | "webhook_failed" | "telegram_unreachable" | "database_error";
 
 export interface Setup { ready: boolean; username: boolean; webhook: boolean; issue?: SetupIssue; fp?: string; at: number }
@@ -18,8 +18,18 @@ export interface Setup { ready: boolean; username: boolean; webhook: boolean; is
 export const validSecret = (s: string | undefined): boolean => !!s && /^[A-Za-z0-9_-]{20,256}$/.test(s);
 export const validOwner = (s: string | undefined): boolean => !!s && /^[1-9]\d{3,19}$/.test(s.trim());
 
+/**
+ * Pasting on a phone often brings spaces or BotFather's whole message along,
+ * so the token is picked out of the saved value.
+ */
+export function cleanEnv(env: Env): Env {
+  const token = env.BOT_TOKEN?.match(/(?<!\d)\d{5,15}:[A-Za-z0-9_-]{30,64}/)?.[0];
+  return { ...env, BOT_TOKEN: token ?? env.BOT_TOKEN?.trim(), WEBHOOK_SECRET: env.WEBHOOK_SECRET?.trim() };
+}
+
 export function configIssue(env: Env): SetupIssue | null {
   if (!env.BOT_TOKEN || !env.WEBHOOK_SECRET) return "secrets_missing";
+  if (!/^\d{5,15}:[A-Za-z0-9_-]{30,64}$/.test(env.BOT_TOKEN)) return "token_malformed";
   return validSecret(env.WEBHOOK_SECRET) ? null : "secret_weak";
 }
 
