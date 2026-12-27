@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { summarize } from "../src/insight";
 import { parseHandle } from "../src/lookup";
 import { FakeTelegram, OWNER, Person, cron, env, nextId, post, tapUpdate, textUpdate, wipeDb } from "./helpers";
 
@@ -242,7 +243,7 @@ describe("profile card, analysis and comparison", () => {
     const p = new Person(tg, 1);
     await say(1, "demo1");
     await tap(1, p.button("حلّل").callback_data!);
-    for (const x of ["4,000", "2,000", "1.7%", "9,000", "4.5 أضعاف", "النشر متباعد"]) expect(p.screen.text).toContain(x);
+    for (const x of ["4,000", "2,000", "1.7%", "9,000", "4.5 ضعف", "النشر متباعد"]) expect(p.screen.text).toContain(x);
     expect(p.button("شاهد").url).toBe("https://www.tiktok.com/@demo1/video/7300000000000000002");
     await tap(1, "x:an:demo2");
     expect(p.screen.text).toContain("استخدمت التحليل المجاني");
@@ -272,4 +273,10 @@ describe("profile card, analysis and comparison", () => {
     await tap(1, "x:an:demo1");
     expect(tg.last.text).toContain("لا توجد فيديوهات");
   });
+});
+
+it("is not misled by one old video when measuring posting pace", () => {
+  const day = 86_400;
+  const at = [300, 299, 290, 280, 1].map((d) => d * day);
+  expect(summarize(at.map((t, i) => ({ id: String(i), at: t, views: 1, actions: 0 }))).gap).toBe(9.5);
 });

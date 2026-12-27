@@ -19,18 +19,24 @@ export function parsePair(text: string): [string, string] | null {
 
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
+const middle = (sorted: number[]): number => {
+  const m = sorted.length >> 1;
+  return !sorted.length ? 0 : sorted.length % 2 ? sorted[m]! : (sorted[m - 1]! + sorted[m]!) / 2;
+};
+
 export function summarize(videos: Video[]): Summary {
   const v = [...videos].sort((a, b) => b.at - a.at);
   const views = v.map((x) => x.views).sort((a, b) => a - b);
   const total = views.reduce((a, b) => a + b, 0);
-  const mid = views.length >> 1;
+  // Medians, so that one old or viral video does not distort the picture.
+  const gaps = v.slice(1).map((x, i) => (v[i]!.at - x.at) / 86_400).sort((a, b) => a - b);
   return {
     count: v.length,
     average: v.length ? Math.round(total / v.length) : 0,
-    median: v.length ? Math.round(views.length % 2 ? views[mid]! : (views[mid - 1]! + views[mid]!) / 2) : 0,
+    median: Math.round(middle(views)),
     engagement: total ? (v.reduce((a, x) => a + x.actions, 0) / total) * 100 : 0,
     best: v.reduce<Video | null>((m, x) => (!m || x.views > m.views ? x : m), null),
-    gap: v.length > 1 ? (v[0]!.at - v.at(-1)!.at) / 86_400 / (v.length - 1) : 0,
+    gap: middle(gaps),
     last: v[0]?.at ?? 0,
   };
 }
@@ -40,7 +46,7 @@ const TXT = {
     title: "تحليل", videos: (n: number) => `آخر ${n} فيديو`, average: "معدل المشاهدات", median: "المشاهدات المعتادة", engagement: "التفاعل",
     reach: (p: string) => `${p}% من عدد المتابعين`, best: "أقوى فيديو", watch: "🔥 شاهد أقوى فيديو", gap: "وتيرة النشر",
     every: (d: number) => (d < 1 ? "أكثر من فيديو باليوم" : `فيديو كل ${d.toFixed(d < 10 ? 1 : 0)} يوم`),
-    tips: "نصائح", tipBest: (x: string) => `أقوى فيديو جاب ${x} أضعاف المعتاد. جزء ثانٍ من نفس الفكرة يستحق التجربة.`,
+    tips: "نصائح", tipBest: (x: string) => `أقوى فيديو جاب ${x} ضعف المعتاد. جزء ثانٍ من نفس الفكرة يستحق التجربة.`,
     tipGap: "النشر متباعد. جرّب موعداً ثابتاً كل بضعة أيام وقارن النتيجة.",
     tipLow: "التفاعل منخفض. اسأل سؤالاً واضحاً في الفيديو ليرد الناس عليه.",
     tipOk: "الأداء متقارب بين الفيديوهات. جرّب فكرة أو بداية مختلفة لترى ما يكسر المعدل.",
