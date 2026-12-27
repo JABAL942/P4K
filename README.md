@@ -9,26 +9,25 @@
 
 > لا تلصق التوكن أو أي سر في محادثة أو في GitHub أو في رابط. المستودع عام. الأسرار مكانها إعدادات Cloudflare فقط.
 
-### 1. النشر بزر واحد
+### 1. النشر
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/JABAL942/P4K)
+مستودع `P4K` مربوط بـCloudflare Workers Builds: كل تحديث على `main` يُنشر تلقائياً بالأمر `npx wrangler deploy`. تُنشأ قاعدة D1 في أول نشر ناجح.
 
-1. اضغط الزر من Safari، وسجّل الدخول إلى Cloudflare ثم GitHub. الخطة المجانية تكفي دون بطاقة.
-2. اترك اسم المشروع `vito-shield` واسم قاعدة البيانات كما هما. ينشئ الزر نسخة من المستودع في حسابك، فاجعلها خاصة (Private).
-3. املأ السرّين في الصفحة نفسها، ثم اضغط **Create and deploy**:
+**إذا فشل النشر برسالة صلاحيات D1:** افتح **My Profile ← API Tokens**، وعدّل `p4k build token` بإضافة **Account ← D1 ← Edit**، ثم أعد البناء من **Deployments**.
+
+### 2. الأسرار
+
+من صفحة الـWorker: **Settings ← Variables and Secrets ← Add**، ونوع كل قيمة **Secret**، ثم **Deploy**:
 
 | الاسم | القيمة |
 |---|---|
 | `BOT_TOKEN` | من BotFather: `/mybots` ← البوت ← API Token |
-| `WEBHOOK_SECRET` | كلمة عشوائية من 20 حرفاً على الأقل (`A-Z a-z 0-9 _ -` فقط). كلمات المرور التي يقترحها iPhone مناسبة |
-
-### 2. تعديل الأسرار لاحقاً
-
-من صفحة الـWorker: **Settings ← Variables and Secrets**، والنوع **Secret** دائماً، ثم **Deploy**. ومن هنا تضيف `OWNER_ID` في الخطوة 4.
+| `WEBHOOK_SECRET` | كلمة عشوائية من 20 حرفاً على الأقل (`A-Z a-z 0-9 _ -` فقط) |
+| `OWNER_ID` | رقمك في تيليجرام، ويضاف في الخطوة 4 |
 
 ### 3. الربط
 
-افتح رابط الـWorker، وشكله `https://vito-shield.<اسم-حسابك>.workers.dev`.
+افتح رابط الـWorker، وشكله `https://p4k.<اسم-حسابك>.workers.dev`.
 تتحقق الصفحة من التوكن واسم البوت عبر `getMe`، ثم تربط Webhook عبر `setWebhook` وتؤكده عبر `getWebhookInfo`. يتم ذلك كله داخل الـWorker، فلا يظهر التوكن في المتصفح. إذا نقص شيء فستخبرك الصفحة بما يجب إصلاحه.
 
 ### 4. المالك والتجربة
@@ -89,5 +88,5 @@
 npm ci
 npm run check
 npm test        # داخل workerd مع D1 محلية وتيليجرام وهمي
-npm run deploy  # بعد وضع database_id الحقيقي في wrangler.jsonc
+npm run deploy  # يحتاج CLOUDFLARE_API_TOKEN بصلاحيات Workers Scripts وD1
 ```
