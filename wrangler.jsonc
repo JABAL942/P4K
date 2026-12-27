@@ -7,9 +7,11 @@
   "workers_dev": true,
   "preview_urls": false,
   "triggers": { "crons": ["* * * * *"] },
-  // No database_id on purpose: wrangler creates the D1 database on the first
-  // deploy and keeps it linked afterwards. Tables are created by the Worker.
-  "d1_databases": [{ "binding": "DB", "database_name": "vito-shield-db" }],
+  // Placeholder ID: the "Deploy to Cloudflare" button creates the database and
+  // writes the real ID into the copy it makes. Tables are created by the Worker.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "vito-shield-db", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
   "vars": {
     // Public values only. BOT_TOKEN, WEBHOOK_SECRET and OWNER_ID are Secrets.
     "EXPECTED_BOT_USERNAME": "VitoShieldSupportBot"

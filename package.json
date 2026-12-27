@@ -18,5 +18,19 @@
     "typescript": "^7.1.2",
     "vitest": "^4.1.12",
     "wrangler": "^4.177.0"
+  },
+  "description": "VITO SHIELD: Telegram assistant for writing accurate TikTok reports",
+  "cloudflare": {
+    "bindings": {
+      "BOT_TOKEN": {
+        "description": "توكن البوت من BotFather. The bot token from @BotFather."
+      },
+      "WEBHOOK_SECRET": {
+        "description": "كلمة عشوائية من 20 حرفاً على الأقل: A-Z a-z 0-9 _ - فقط. Random, 20+ characters."
+      },
+      "DB": {
+        "description": "جلسات مشفّرة تُحذف بعد 15 دقيقة. Encrypted sessions, deleted after 15 minutes."
+      }
+    }
   }
 }

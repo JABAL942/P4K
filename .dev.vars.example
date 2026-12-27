@@ -1,4 +1,4 @@
-# Local development only. Never put real values in this file.
+# Names only. The deploy page asks for the values; never put real ones here.
+# OWNER_ID (your numeric Telegram ID) is added later as a third secret.
 BOT_TOKEN=""
 WEBHOOK_SECRET=""
-OWNER_ID=""

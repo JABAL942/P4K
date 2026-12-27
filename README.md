@@ -9,30 +9,22 @@
 
 > لا تلصق التوكن أو أي سر في محادثة أو في GitHub أو في رابط. المستودع عام. الأسرار مكانها إعدادات Cloudflare فقط.
 
-### 1. النشر على Cloudflare
+### 1. النشر بزر واحد
 
-1. سجّل الدخول إلى <https://dash.cloudflare.com> من Safari. الخطة المجانية تكفي، ولا حاجة إلى بطاقة أو نطاق.
-2. افتح **Workers & Pages** ← **Create application** ← استيراد مستودع Git (**Import a repository**) ← **GitHub** ← اختر `P4K`.
-3. الإعدادات:
-   - اسم المشروع: `vito-shield` (يجب أن يطابق `wrangler.jsonc`).
-   - الفرع (Branch): الفرع الذي يحتوي هذا الكود.
-   - أمر البناء (Build command): اتركه فارغاً.
-   - أمر النشر (Deploy command): `npx wrangler deploy`
-4. اضغط **Deploy**. تُنشأ قاعدة D1 تلقائياً في أول نشر، وينشئ البوت جداوله بنفسه.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/JABAL942/P4K)
 
-**إذا فشل النشر برسالة صلاحيات D1:** التوكن الافتراضي للبناء قد لا يشمل D1. افتح **My Profile ← API Tokens**، وعدّل توكن البناء بإضافة **Account ← D1 ← Edit**، ثم أعد المحاولة من صفحة البناء.
-
-### 2. الأسرار
-
-من صفحة الـWorker: **Settings ← Variables and Secrets ← Add**، ونوع كل قيمة **Secret**:
+1. اضغط الزر من Safari، وسجّل الدخول إلى Cloudflare ثم GitHub. الخطة المجانية تكفي دون بطاقة.
+2. اترك اسم المشروع `vito-shield` واسم قاعدة البيانات كما هما. ينشئ الزر نسخة من المستودع في حسابك، فاجعلها خاصة (Private).
+3. املأ السرّين في الصفحة نفسها، ثم اضغط **Create and deploy**:
 
 | الاسم | القيمة |
 |---|---|
 | `BOT_TOKEN` | من BotFather: `/mybots` ← البوت ← API Token |
 | `WEBHOOK_SECRET` | كلمة عشوائية من 20 حرفاً على الأقل (`A-Z a-z 0-9 _ -` فقط). كلمات المرور التي يقترحها iPhone مناسبة |
-| `OWNER_ID` | رقمك في تيليجرام، ويمكن إضافته لاحقاً (الخطوة 4) |
 
-ثم اضغط **Deploy** لتطبيقها.
+### 2. تعديل الأسرار لاحقاً
+
+من صفحة الـWorker: **Settings ← Variables and Secrets**، والنوع **Secret** دائماً، ثم **Deploy**. ومن هنا تضيف `OWNER_ID` في الخطوة 4.
 
 ### 3. الربط
 
@@ -97,5 +89,5 @@
 npm ci
 npm run check
 npm test        # داخل workerd مع D1 محلية وتيليجرام وهمي
-npm run deploy  # يحتاج CLOUDFLARE_API_TOKEN بصلاحيات Workers Scripts وD1
+npm run deploy  # بعد وضع database_id الحقيقي في wrangler.jsonc
 ```
