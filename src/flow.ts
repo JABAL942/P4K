@@ -38,10 +38,7 @@ export function menuKeyboard(lang: Lang, session: Session | null): Keyboard {
   return [
     ...(session ? [[{ text: t.mResume, callback_data: `s:${session.sid}:resume`, style: "success" } as Button]] : []),
     [{ text: t.mInfo, callback_data: "m:info", style: "primary" }],
-    b(t.mSub, "sub"),
-    b(t.mNew, "new"),
-    b(t.mLive, "live"), b(t.mVideo, "video"), b(t.mAccount, "account"), b(t.mCm, "cm"), b(t.mGuide, "guide"),
-    b(t.mSettings, "settings"), b(t.mHelp, "help"),
+    b(t.mSub, "sub"), b(t.mNew, "new"), b(t.mSettings, "settings"),
   ];
 }
 
@@ -55,6 +52,7 @@ function settingsView(lang: Lang, head = ""): OutMessage {
     text: head + t.settings,
     keyboard: [
       [{ text: "🇸🇦 العربية", callback_data: "l:ar" }, { text: "🇬🇧 English", callback_data: "l:en" }],
+      [{ text: t.mHelp, callback_data: "m:help" }, { text: t.mGuide, callback_data: "m:guide" }],
       [{ text: t.privacyBtn, callback_data: "m:privacy" }],
       [{ text: t.deleteBtn, callback_data: "m:delete", style: "danger" }],
       homeRow(lang),

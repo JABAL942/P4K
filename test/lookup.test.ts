@@ -96,7 +96,8 @@ describe("account lookup", () => {
   it("does not confuse a report's username with a lookup", async () => {
     const p = new Person(tg, 1);
     await p.say("/start");
-    await p.tap("الإبلاغ عن حساب");
+    await p.tap("إنشاء بلاغ");
+    await p.tap("حساب");
     await p.tap("تنمر");
     await p.say("@demo.user");
     expect(tg.lookups).toHaveLength(0);

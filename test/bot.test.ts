@@ -48,12 +48,12 @@ describe("webhook authentication", () => {
 });
 
 describe("menu and commands", () => {
-  it("/start greets by name, escaped, with all ten entries", async () => {
+  it("/start greets by name, escaped, with only four entries", async () => {
     const u = textUpdate(1, "/start");
     u.message.from.first_name = "<b>Ali</b>";
     await post(u);
     expect(tg.last.text).toContain("&lt;b&gt;Ali");
-    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["m:info", "m:sub", "m:new", "m:live", "m:video", "m:account", "m:cm", "m:guide", "m:settings", "m:help"]);
+    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["m:info", "m:sub", "m:new", "m:settings"]);
     expect(tg.last.link_preview_options.is_disabled).toBe(true);
   });
   it("every menu button and every nested button answers", async () => {
@@ -64,7 +64,7 @@ describe("menu and commands", () => {
       await p.say("/start");
       for (const label of path) await p.tap(label);
       const here = p.buttons.filter((b) => b.callback_data).map((b) => b.text);
-      if (path.length === 2) return;
+      if (path.length === 3) return;
       for (const label of here) {
         const key = [...path, label].join(">");
         if (seen.has(key)) continue;
