@@ -48,12 +48,12 @@ describe("webhook authentication", () => {
 });
 
 describe("menu and commands", () => {
-  it("/start greets by name, escaped, with all eight entries", async () => {
+  it("/start greets by name, escaped, with all nine entries", async () => {
     const u = textUpdate(1, "/start");
     u.message.from.first_name = "<b>Ali</b>";
     await post(u);
     expect(tg.last.text).toContain("&lt;b&gt;Ali");
-    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["m:new", "m:live", "m:video", "m:account", "m:cm", "m:guide", "m:settings", "m:help"]);
+    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["m:info", "m:new", "m:live", "m:video", "m:account", "m:cm", "m:guide", "m:settings", "m:help"]);
     expect(tg.last.link_preview_options.is_disabled).toBe(true);
   });
   it("every menu button and every nested button answers", async () => {

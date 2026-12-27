@@ -4,6 +4,7 @@ import type { Lang, Session } from "./types";
 export const SESSION_TTL = 15 * 60_000;
 export const RATE = { window: 60_000, max: 30 } as const;
 const PREF_TTL = 180 * 86_400_000;
+const CACHE_TTL = 6 * 3_600_000;
 const RECENT_MAX = 30;
 
 const SCHEMA = [
@@ -12,6 +13,8 @@ const SCHEMA = [
      recent TEXT NOT NULL, data TEXT, expires_at INTEGER NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS prefs (uid TEXT PRIMARY KEY, lang TEXT NOT NULL, set_at INTEGER NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS lookups (k TEXT PRIMARY KEY, day INTEGER NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS profiles (k TEXT PRIMARY KEY, data TEXT NOT NULL, expires_at INTEGER NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS stats (key TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID`,
 ];
 
@@ -29,7 +32,7 @@ export interface UserState {
   paused: boolean;
 }
 
-export type StatKey = "updates" | "reports_started" | "drafts" | "errors" | `err:${string}`;
+export type StatKey = "updates" | "reports_started" | "drafts" | "lookups" | "errors" | `err:${string}`;
 
 export class Store {
   constructor(private db: D1Database, private vault: Vault) {}
@@ -112,7 +115,49 @@ export class Store {
       this.db.batch([
         this.db.prepare("DELETE FROM users WHERE expires_at <= ?").bind(now),
         this.db.prepare("DELETE FROM prefs WHERE set_at <= ?").bind(now - PREF_TTL),
+        this.db.prepare("DELETE FROM lookups WHERE day < ?").bind(Math.floor(now / 86_400_000)),
+        this.db.prepare("DELETE FROM profiles WHERE expires_at <= ?").bind(now),
       ]),
+    );
+  }
+
+  // Daily allowance. The key differs per day, so days cannot be linked, and it
+  // survives /delete, which would otherwise reset the limit.
+  private quotaKey = (userId: number, day: number) => this.vault.tag(`quota:${day}:${userId}`);
+
+  /** Takes one lookup and returns the number used today, or null when none is left. */
+  async take(userId: number, day: number, max: number): Promise<number | null> {
+    if (max < 1) return null;
+    const k = await this.quotaKey(userId, day);
+    return this.run(() =>
+      this.db
+        .prepare("INSERT INTO lookups (k, day, n) VALUES (?1, ?2, 1) ON CONFLICT (k) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n")
+        .bind(k, day, max).first<number>("n"),
+    );
+  }
+
+  async refund(userId: number, day: number) {
+    await this.db.prepare("UPDATE lookups SET n = n - 1 WHERE k = ? AND n > 0").bind(await this.quotaKey(userId, day)).run();
+  }
+
+  async used(userId: number, day: number): Promise<number> {
+    const k = await this.quotaKey(userId, day);
+    return (await this.run(() => this.db.prepare("SELECT n FROM lookups WHERE k = ?").bind(k).first<number>("n"))) ?? 0;
+  }
+
+  /** Looked-up profiles, encrypted and not linked to whoever asked. */
+  async cached<P>(handle: string, now: number): Promise<P | null> {
+    const k = await this.vault.tag(`profile:${handle}`);
+    const data = await this.run(() => this.db.prepare("SELECT data FROM profiles WHERE k = ? AND expires_at > ?").bind(k, now).first<string>("data"));
+    return data ? this.vault.open<P>(data, k) : null;
+  }
+
+  async cache(handle: string, profile: unknown, now: number) {
+    const k = await this.vault.tag(`profile:${handle}`);
+    const data = await this.vault.seal(profile, k);
+    await this.run(() =>
+      this.db.prepare("INSERT INTO profiles (k, data, expires_at) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET data = excluded.data, expires_at = excluded.expires_at")
+        .bind(k, data, now + CACHE_TTL).run(),
     );
   }
 

@@ -6,6 +6,9 @@ export interface Env {
   WEBHOOK_SECRET?: string;
   OWNER_ID?: string;
   EXPECTED_BOT_USERNAME?: string;
+  /** TikTok data provider. Without it lookups answer "not enabled". */
+  SCRAPECREATORS_KEY?: string;
+  FREE_LOOKUPS_PER_DAY?: string;
   /** Optional override, e.g. https://vito-shield.example.workers.dev */
   PUBLIC_ORIGIN?: string;
 }

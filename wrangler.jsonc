@@ -11,8 +11,9 @@
   // deploy, and later deploys keep the linked one without needing D1 permissions.
   "d1_databases": [{ "binding": "DB" }],
   "vars": {
-    // Public values only. BOT_TOKEN, WEBHOOK_SECRET and OWNER_ID are Secrets.
-    "EXPECTED_BOT_USERNAME": "VitoShieldSupportBot"
+    // Public values only. BOT_TOKEN, WEBHOOK_SECRET, OWNER_ID and SCRAPECREATORS_KEY are Secrets.
+    "EXPECTED_BOT_USERNAME": "VitoShieldSupportBot",
+    "FREE_LOOKUPS_PER_DAY": "3"
   },
   // Invocation logs would record request metadata, so they stay off.
   "observability": {

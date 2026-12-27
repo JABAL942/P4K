@@ -16,10 +16,18 @@ export class FakeTelegram {
   username = "VitoShieldSupportBot";
   webhook: any = { url: "", pending_update_count: 0 };
   responder: Responder = () => undefined;
+  /** Requests to the TikTok data provider. */
+  lookups: string[] = [];
+  provider: (path: string, handle: string) => Response = () => Response.json({ success: false }, { status: 500 });
 
   constructor() {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input: any, init: any) => {
       const url = new URL(String(input));
+      if (url.host === "api.scrapecreators.com") {
+        const handle = url.searchParams.get("handle")!;
+        this.lookups.push(`${url.pathname.split("/tiktok/")[1]}:${handle}`);
+        return this.provider(url.pathname.split("/tiktok/")[1]!, handle);
+      }
       if (url.host !== "api.telegram.org") throw new Error(`unexpected request to ${url.host}`);
       const method = url.pathname.split("/").pop()!;
       const body = JSON.parse(init.body);
@@ -84,5 +92,5 @@ export class Person {
 }
 
 export async function wipeDb() {
-  for (const t of ["users", "prefs", "config", "stats"]) await env.DB.prepare(`DROP TABLE IF EXISTS ${t}`).run();
+  for (const t of ["users", "prefs", "config", "stats", "lookups", "profiles"]) await env.DB.prepare(`DROP TABLE IF EXISTS ${t}`).run();
 }

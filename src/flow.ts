@@ -2,6 +2,7 @@ import { CATEGORIES, CATEGORY_KEYS, LINKS, LINK_LABELS, SECTION_LABEL, TYPES, TY
 import { randomId } from "./crypto";
 import { buildDraft, buildSummary, isComplete, type Complete } from "./draft";
 import { T } from "./i18n";
+import { parseHandle } from "./lookup";
 import type { StatKey } from "./storage";
 import type { Button, Category, ContentType, Keyboard, Lang, OutMessage, Role, Session, Step } from "./types";
 import { LIMITS, cleanText, escapeHtml, hasPersonal, len, parseTarget, redactPersonal } from "./validate";
@@ -20,6 +21,8 @@ export interface Outcome {
   setLang?: Lang;
   /** Also delete the stored language preference. */
   forget?: boolean;
+  /** Account to look up; done by the caller because it needs I/O. */
+  lookup?: string;
 }
 
 const chunk = <X>(items: X[], n: number): X[][] =>
@@ -32,7 +35,8 @@ export function menuKeyboard(lang: Lang, session: Session | null): Keyboard {
   const b = (text: string, data: string): Button[] => [{ text, callback_data: `m:${data}` }];
   return [
     ...(session ? [[{ text: t.mResume, callback_data: `s:${session.sid}:resume`, style: "success" } as Button]] : []),
-    [{ text: t.mNew, callback_data: "m:new", style: "primary" }],
+    [{ text: t.mInfo, callback_data: "m:info", style: "primary" }],
+    b(t.mNew, "new"),
     b(t.mLive, "live"), b(t.mVideo, "video"), b(t.mAccount, "account"), b(t.mCm, "cm"), b(t.mGuide, "guide"),
     b(t.mSettings, "settings"), b(t.mHelp, "help"),
   ];
@@ -265,6 +269,10 @@ export function reduce(ctx: Context, input: Input): Outcome {
         const name = escapeHtml([...cleanText(ctx.firstName).replace(/\n/g, " ")].slice(0, 40).join("")) || (lang === "ar" ? "بك" : "there");
         return reply(session, menu(t.welcome(name)));
       }
+      case "info": {
+        const arg = text.replace(/^\S+\s*/, "");
+        return arg ? { ...reply(session), lookup: arg } : reply(session, { text: session ? t.askInfoBusy : t.askInfo, keyboard: [homeRow(lang)] });
+      }
       case "help": return reply(session, { text: t.help, keyboard: menuKeyboard(lang, session) });
       case "newreport": return start({}, false);
       case "cancel": return reply(null, menu(session ? t.cancelled : t.nothing, null));
@@ -275,7 +283,7 @@ export function reduce(ctx: Context, input: Input): Outcome {
       case "myid": return reply(session, { text: t.myId(ctx.userId) });
       default: return reply(session, { text: t.unknownCmd });
     }
-    if (!session) return reply(null, menu(t.noSession, null));
+    if (!session) return parseHandle(text) ? { ...reply(null), lookup: text } : reply(null, menu(t.noSession, null));
     switch (session.step) {
       case "target": {
         const r = parseTarget(text, session.type!);
@@ -308,6 +316,7 @@ export function reduce(ctx: Context, input: Input): Outcome {
   if (scope === "m") {
     switch (a) {
       case "home": return reply(session, { ...menu(t.menu), edit: true });
+      case "info": return reply(session, { text: session ? t.askInfoBusy : t.askInfo, keyboard: [homeRow(lang)], edit: true });
       case "new": return start({}, false);
       case "live": case "video": case "account": return start({ type: a }, true);
       case "cm": return start({ sub: true }, true);

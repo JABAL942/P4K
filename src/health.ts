@@ -3,7 +3,7 @@ import type { Telegram } from "./telegram";
 import type { Env } from "./types";
 
 export const WEBHOOK_PATH = "/webhook";
-const HOOK_VERSION = "1"; // Raise to re-apply webhook, commands and texts on the next check.
+const HOOK_VERSION = "2"; // Raise to re-apply webhook, commands and texts on the next check.
 export const ALLOWED_UPDATES = ["message", "callback_query", "my_chat_member"];
 
 export interface WebhookInfo { url: string; pending_update_count: number; last_error_date?: number; last_error_message?: string }
@@ -82,11 +82,11 @@ export async function readSetup(store: Store): Promise<Setup | null> {
 /** Command list and profile texts. Cosmetic, so failures are ignored. */
 async function describeBot(env: Env, tg: Telegram) {
   const ar = [
-    ["start", "القائمة الرئيسية"], ["newreport", "إنشاء بلاغ جديد"], ["cancel", "إلغاء البلاغ الحالي"], ["language", "تغيير اللغة"],
+    ["start", "القائمة الرئيسية"], ["info", "معلومات حساب تيك توك"], ["newreport", "إنشاء بلاغ جديد"], ["cancel", "إلغاء البلاغ الحالي"], ["language", "تغيير اللغة"],
     ["help", "المساعدة"], ["privacy", "سياسة الخصوصية"], ["delete", "حذف جلستي وبياناتي"],
   ];
   const en = [
-    ["start", "Main menu"], ["newreport", "Create a new report"], ["cancel", "Cancel the current report"], ["language", "Change language"],
+    ["start", "Main menu"], ["info", "TikTok account info"], ["newreport", "Create a new report"], ["cancel", "Cancel the current report"], ["language", "Change language"],
     ["help", "Help"], ["privacy", "Privacy policy"], ["delete", "Delete my session and data"],
   ];
   const admin = [["admin", "حالة الخدمة"], ["pause", "إيقاف مؤقت"], ["resume", "استئناف الاستقبال"]];
@@ -99,13 +99,13 @@ async function describeBot(env: Env, tg: Telegram) {
       ? [tg.call("setMyCommands", { commands: list([...ar, ...admin]), scope: { type: "chat", chat_id: Number(env.OWNER_ID) } })]
       : []),
     tg.call("setMyDescription", {
-      description: "🛡️ VITO SHIELD يساعدك على كتابة بلاغ واضح وصادق عن محتوى مخالف في تيك توك، ويرشدك لتقديمه بنفسك.\n\nلا يرسل بلاغات نيابة عنك ولا يضمن الحظر. أداة مستقلة غير تابعة لتيك توك.",
+      description: "🔎 أرسل يوزر تيك توك لتعرف دولته وعمره وإحصائياته العامة.\n\n🛡️ ويساعدك VITO SHIELD على كتابة بلاغ واضح وصادق عن محتوى مخالف في تيك توك، ويرشدك لتقديمه بنفسك.\n\nلا يرسل بلاغات نيابة عنك ولا يضمن الحظر. أداة مستقلة غير تابعة لتيك توك.",
     }),
     tg.call("setMyDescription", {
       language_code: "en",
-      description: "🛡️ VITO SHIELD helps you write a clear, honest report about violating TikTok content and shows you how to submit it yourself.\n\nIt never submits reports for you and guarantees no ban. Independent, not affiliated with TikTok.",
+      description: "🔎 Send a TikTok username to see its country, age and public stats.\n\n🛡️ VITO SHIELD also helps you write a clear, honest report about violating TikTok content and shows you how to submit it yourself.\n\nIt never submits reports for you and guarantees no ban. Independent, not affiliated with TikTok.",
     }),
-    tg.call("setMyShortDescription", { short_description: "مساعد مستقل لصياغة بلاغات تيك توك الصحيحة وتقديمها بنفسك 🛡️" }),
-    tg.call("setMyShortDescription", { language_code: "en", short_description: "Independent helper for writing accurate TikTok reports 🛡️" }),
+    tg.call("setMyShortDescription", { short_description: "معلومات حسابات تيك توك العامة، ومساعد لصياغة البلاغات. أداة مستقلة 🔎" }),
+    tg.call("setMyShortDescription", { language_code: "en", short_description: "Public TikTok account info and report writing help. Independent 🔎" }),
   ]);
 }

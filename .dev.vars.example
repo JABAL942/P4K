@@ -1,4 +1,5 @@
 # Names only. The deploy page asks for the values; never put real ones here.
 # OWNER_ID (your numeric Telegram ID) is added later as a third secret.
+# SCRAPECREATORS_KEY (TikTok account lookups) is optional.
 BOT_TOKEN=""
 WEBHOOK_SECRET=""

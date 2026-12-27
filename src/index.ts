@@ -3,6 +3,7 @@ import { Vault, secureEqual } from "./crypto";
 import { reduce, type Input, type Outcome } from "./flow";
 import { WEBHOOK_PATH, cleanEnv, configIssue, fingerprint, readSetup, syncWebhook, validOwner, type SetupIssue, type WebhookInfo } from "./health";
 import { T } from "./i18n";
+import { runLookup } from "./lookup";
 import { RATE, Store, type StatKey } from "./storage";
 import { Telegram, type ApiResult } from "./telegram";
 import type { Env, Lang, OutMessage } from "./types";
@@ -93,11 +94,18 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
 
       const out = admin && count <= RATE.max ? [await runAdmin(admin, store, tg, !!cb)] : result.out;
       stats.push("updates", ...result.stats);
+      if (result.lookup) {
+        ctx.waitUntil(tg.call("sendChatAction", { chat_id: chat.id, action: "typing" }));
+        const r = await runLookup(result.lookup, from.id, isOwner, env, store, lang, now);
+        stats.push("lookups");
+        if (r.code) fail(r.code);
+        out.push(r.out);
+      }
       for (const [i, m] of out.entries()) {
         const r = await deliver(m);
         if (r.ok) continue;
         if (r.code !== 403) fail(`telegram_${r.kind}_${r.code}`); // 403: the user blocked the bot.
-        if (i === 0 && r.kind === "retry") {
+        if (i === 0 && r.kind === "retry" && !result.lookup) {
           // Nothing reached the user, so undo and let Telegram deliver again.
           const undone = await store.commit(
             { ...state, rev: state.rev + 1 },
