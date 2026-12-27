@@ -1,158 +1,244 @@
-import { validOwner } from "./health";
-import type { Store } from "./storage";
+import { sellable, type Ctx } from "./context";
+import { PLAN_IDS, PRODUCTS, type Config, type PlanId, type Product } from "./config";
+import { day, homeRow, plain } from "./render";
+import type { Payment, Person, Store } from "./storage";
 import type { Telegram } from "./telegram";
-import type { Env, Lang, OutMessage } from "./types";
+import { tr, type Key } from "./text";
+import type { Button, Keyboard, OutMessage, UiLang } from "./types";
 import { escapeHtml } from "./validate";
 
 /** Telegram only supports 30-day subscriptions. */
 const PERIOD = 2_592_000;
-export const PAYLOAD = "sub-v1";
+const DAY = 86_400_000;
+/** The 200-Star subscription sold before VITO INTEL. Its renewals keep PRO features. */
+export const LEGACY = "sub-v1";
 
-export interface Payment {
+export interface TgPayment {
   currency: string; total_amount: number; invoice_payload: string;
-  telegram_payment_charge_id: string; subscription_expiration_date?: number;
+  telegram_payment_charge_id: string; subscription_expiration_date?: number; is_recurring?: boolean;
 }
-export interface Subscription { charge: string; expires: number; canceled?: boolean }
+export interface Subscription { charge: string; expires: number; canceled?: boolean; plan?: PlanId }
 
-const whole = (v: string | undefined, fallback: number): number => {
-  const n = Number(v);
-  return v !== undefined && v !== "" && Number.isInteger(n) && n >= 0 ? n : fallback;
-};
-export const plan = (env: Env) => ({
-  free: whole(env.FREE_LOOKUPS, 10),
-  analyses: whole(env.FREE_ANALYSES, 1),
-  monthly: whole(env.SUB_LOOKUPS, 300),
-  stars: whole(env.SUB_STARS, 200),
-  usd: env.SUB_USD ?? "3.99",
-});
-const support = (env: Env) => env.SUPPORT_USERNAME?.trim().match(/^@?([A-Za-z0-9_]{5,32})$/)?.[1];
+export const planName = (p: PlanId) => p.toUpperCase();
+const rank = (p: PlanId) => PLAN_IDS.indexOf(p);
 
-/** Nothing is sold until somebody can be contacted and can issue refunds. */
-export const canSell = (env: Env): boolean => !!support(env) && validOwner(env.OWNER_ID) && !!env.SCRAPECREATORS_KEY && plan(env).stars > 0;
+export interface Entitlement { plan: PlanId; expires: number; sub: Subscription | null }
 
-const TXT = {
-  ar: {
-    title: "اشتراك VITO الشهري",
-    desc: (n: number) => `${n} استخدام كل 30 يوماً: بحث عن الحسابات وتحليل الفيديوهات ومقارنة الحسابات. يتجدد تلقائياً ويمكن إلغاؤه في أي وقت.`,
-    offer: (n: number, stars: number, usd: string) =>
-      `⭐ <b>الاشتراك الشهري</b>\n\n🔎 معلومات أي حساب ودولته\n📊 تحليل الفيديوهات مع نصائح\n⚔️ مقارنة حسابين\n\n• ${n} استخدام كل 30 يوماً (المقارنة باستخدامين)\n• السعر: <b>${stars} نجمة</b> (حوالي $${usd}، ويختلف قليلاً حسب جهازك وبلدك)\n• يتجدد تلقائياً كل 30 يوماً، وتلغيه متى شئت من /subscription\n\nكتابة البلاغات تبقى مجانية دائماً. المشاكل والاسترداد: /paysupport`,
-    ended: (n: number) => `انتهت عمليات البحث المجانية (${n}).`,
-    monthEnded: (d: string) => `استخدمت كل رصيد اشتراكك لهذا الشهر. تتجدد مع اشتراكك في ${d}.`,
-    soon: "الاشتراك غير متاح بعد. سيتوفر قريباً.",
-    failed: "تعذر فتح صفحة الدفع الآن. حاول بعد قليل.",
-    pay: (s: number) => `⭐ اشترك بـ ${s} نجمة`,
-    active: (d: string, left: number) => `✅ <b>اشتراكك فعّال</b>\n\nالمتبقي: ${left} استخدام\nيتجدد في: ${d}`,
-    canceled: (d: string, left: number) => `ℹ️ <b>أُلغي التجديد</b>\n\nيبقى اشتراكك فعّالاً حتى ${d}، ولن يُخصم منك شيء بعدها.\nالمتبقي: ${left} استخدام`,
-    cancel: "إلغاء التجديد", resume: "إعادة التجديد", cancelFailed: "تعذر تغيير الاشتراك الآن. حاول مجدداً، أو من تيليجرام: الإعدادات ← نجومي.",
-    thanks: "🎉 <b>شكراً لك! اشتراكك فعّال الآن.</b>\n\nأرسل أي يوزر تيك توك. إدارة الاشتراك: /subscription",
-    refunded: "تم استرداد المبلغ وانتهى الاشتراك.",
-    support: (u: string) => `💬 <b>الدفع والاسترداد</b>\n\nراسل @${u} واشرح المشكلة. لا ترسل كلمات مرور أو رموز تحقق.`,
-    ref: "أرفق هذا الرمز مع رسالتك", bad: "تعذر إتمام الدفع. افتح /subscribe وحاول من جديد.", home: "🏠 القائمة",
-  },
-  en: {
-    title: "VITO monthly subscription",
-    desc: (n: number) => `${n} uses every 30 days: account lookups, video analysis and comparisons. Renews automatically, cancel any time.`,
-    offer: (n: number, stars: number, usd: string) =>
-      `⭐ <b>Monthly subscription</b>\n\n🔎 Any account's info and country\n📊 Video analysis with tips\n⚔️ Compare two accounts\n\n• ${n} uses every 30 days (a comparison counts as two)\n• Price: <b>${stars} Stars</b> (about $${usd}, varies a little by device and country)\n• Renews automatically every 30 days. Cancel any time in /subscription\n\nWriting reports is always free. Problems and refunds: /paysupport`,
-    ended: (n: number) => `You have used your ${n} free lookups.`,
-    monthEnded: (d: string) => `You have used your whole allowance for this month. They renew with your subscription on ${d}.`,
-    soon: "The subscription is not available yet. It is coming soon.",
-    failed: "I could not open the payment page right now. Please try again shortly.",
-    pay: (s: number) => `⭐ Subscribe for ${s} Stars`,
-    active: (d: string, left: number) => `✅ <b>Your subscription is active</b>\n\nUses left: ${left}\nRenews on: ${d}`,
-    canceled: (d: string, left: number) => `ℹ️ <b>Renewal cancelled</b>\n\nYour subscription stays active until ${d}, and nothing is charged after that.\nUses left: ${left}`,
-    cancel: "Cancel renewal", resume: "Resume renewal", cancelFailed: "I could not change the subscription right now. Try again, or use Telegram: Settings → My Stars.",
-    thanks: "🎉 <b>Thank you! Your subscription is active.</b>\n\nSend any TikTok username. Manage it with /subscription",
-    refunded: "Your payment was refunded and the subscription has ended.",
-    support: (u: string) => `💬 <b>Payments and refunds</b>\n\nMessage @${u} and explain the problem. Never send passwords or verification codes.`,
-    ref: "Include this code in your message", bad: "The payment could not be completed. Open /subscribe and try again.", home: "🏠 Menu",
-  },
-} satisfies Record<Lang, unknown>;
-
-const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-export const FOREVER = 9_999_999;
-
-/** Where this person's lookups are counted: the paid period, or the lifetime free ones. */
-export function allowance(sub: Subscription | null, env: Env): { scope: string; day: number; max: number } {
-  const p = plan(env);
-  return sub
-    ? { scope: `sub:${sub.expires}`, day: Math.floor(sub.expires / 86_400_000), max: p.monthly }
-    : { scope: "free", day: FOREVER, max: p.free };
+/** The better of the paid plan and a complimentary one. */
+export function entitlement(sub: Subscription | null, person: Person | null, now: number): Entitlement {
+  const paid: PlanId = sub ? (sub.plan ?? "pro") : "free";
+  const gift: PlanId = person?.plan && person.plan_until > now ? person.plan : "free";
+  return rank(gift) > rank(paid) ? { plan: gift, expires: person!.plan_until, sub } : { plan: paid, expires: sub?.expires ?? 0, sub };
 }
 
-export async function offer(head: string, env: Env, tg: Telegram, lang: Lang): Promise<OutMessage> {
-  const t = TXT[lang];
-  const p = plan(env);
-  const home = [{ text: t.home, callback_data: "m:home" }];
-  const say = (text: string): OutMessage => ({ text: [head, text].filter(Boolean).join("\n\n"), keyboard: [home] });
-  if (!canSell(env)) return say(t.soon);
-  const link = await tg.call<string>("createInvoiceLink", {
-    title: t.title, description: t.desc(p.monthly), payload: PAYLOAD, provider_token: "", currency: "XTR",
-    prices: [{ label: t.title, amount: p.stars }], subscription_period: PERIOD,
-  });
-  if (!link.ok || typeof link.result !== "string") return say(t.failed);
-  return { ...say(t.offer(p.monthly, p.stars, p.usd)), keyboard: [[{ text: t.pay(p.stars), url: link.result, style: "primary" }], home] };
-}
+// ------------------------------------------------------------- payloads
 
-export function limitReached(sub: Subscription | null, env: Env, tg: Telegram, lang: Lang): Promise<OutMessage> | OutMessage {
-  const t = TXT[lang];
-  if (sub) return { text: t.monthEnded(date(sub.expires)), keyboard: [[{ text: t.home, callback_data: "m:home" }]] };
-  return offer(t.ended(plan(env).free), env, tg, lang);
-}
+export type Order =
+  | { kind: "plan"; plan: PlanId; user: number }
+  | { kind: "legacy" }
+  | { kind: "one"; product: Product; user: number; handles: string[] };
 
-export type BillingAction = "view" | "cancel" | "resume" | "support";
+export const planPayload = (plan: PlanId, user: number) => `s1:${plan}:${user}`;
+export const productPayload = (product: Product, user: number, handles: string[]) => `o1:${[product, user, ...handles].join(":")}`;
 
-export async function runBilling(action: BillingAction, userId: number, env: Env, store: Store, tg: Telegram, lang: Lang, now: number): Promise<OutMessage> {
-  const t = TXT[lang];
-  const home = [{ text: t.home, callback_data: "m:home" }];
-  let sub = await store.subscription(userId, now);
-  if (action === "support") {
-    const u = support(env);
-    const ref = sub ? `\n\n${t.ref}:\n<code>${userId} ${escapeHtml(sub.charge)}</code>` : "";
-    return { text: u ? t.support(u) + ref : t.soon, keyboard: [home] };
+export function parsePayload(raw: string): Order | null {
+  if (raw === LEGACY) return { kind: "legacy" };
+  const [type, what, user, ...handles] = raw.split(":");
+  if (!/^\d{1,20}$/.test(user ?? "")) return null;
+  if (type === "s1" && !handles.length && what !== "free" && PLAN_IDS.includes(what as PlanId)) return { kind: "plan", plan: what as PlanId, user: Number(user) };
+  const count = what === "compare" ? 2 : 1;
+  if (type === "o1" && PRODUCTS.includes(what as Product) && handles.length === count && handles.every((h) => /^[a-z0-9_.]{2,24}$/.test(h))) {
+    return { kind: "one", product: what as Product, user: Number(user), handles };
   }
-  if (!sub) return offer("", env, tg, lang);
-  let head = "";
-  if (action !== "view") {
-    const canceled = action === "cancel";
-    const r = await tg.call("editUserStarSubscription", { user_id: userId, telegram_payment_charge_id: sub.charge, is_canceled: canceled });
-    if (r.ok) {
-      sub = { ...sub, canceled };
-      await store.saveSubscription(userId, sub);
-    } else head = `⚠️ ${t.cancelFailed}\n\n`;
+  return null;
+}
+
+const openFor = (cfg: Config, owner: boolean) => cfg.payments === "live" || (cfg.payments === "test" && owner);
+
+/** A second subscription is refused, except right before the end of the current one. */
+const duplicate = (sub: Subscription | null, plan: PlanId, now: number) =>
+  !!sub && sub.expires - now > 2 * DAY && rank(plan) <= rank(sub.plan ?? "pro");
+
+/** Last check before Telegram takes the Stars: person, currency, price and availability. */
+export async function answerCheckout(
+  q: { id: string; from: { id: number }; currency: string; total_amount: number; invoice_payload: string },
+  cfg: Config, owner: boolean, store: Store, tg: Telegram, ui: UiLang, now: number,
+): Promise<boolean> {
+  const o = parsePayload(q.invoice_payload);
+  let error: Key | null = "badCheckout";
+  if (o && q.currency === "XTR") {
+    if (o.kind === "legacy") {
+      // The old offer is closed. Only somebody who already has it may continue.
+      if (await store.subscription(q.from.id, now)) error = null;
+    } else if (o.user === q.from.id && openFor(cfg, owner)) {
+      if (o.kind === "plan") {
+        if (q.total_amount === cfg.plans[o.plan].stars) error = duplicate(await store.subscription(q.from.id, now), o.plan, now) ? "already" : null;
+      } else if (cfg.flags.products && q.total_amount === cfg.products[o.product]) error = null;
+    }
   }
-  const a = allowance(sub, env);
-  const left = Math.max(0, a.max - (await store.used(userId, a.scope)));
-  return {
-    text: head + (sub.canceled ? t.canceled : t.active)(date(sub.expires), left),
-    keyboard: [[{ text: sub.canceled ? t.resume : t.cancel, callback_data: sub.canceled ? "p:resume" : "p:cancel" }], home],
-  };
+  await tg.call("answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: !error, ...(error ? { error_message: tr(ui, error) } : {}) });
+  return !error;
 }
 
-export async function answerCheckout(q: { id: string; currency: string; invoice_payload: string }, tg: Telegram, lang: Lang) {
-  const ok = q.currency === "XTR" && q.invoice_payload === PAYLOAD;
-  return tg.call("answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok, ...(ok ? {} : { error_message: TXT[lang].bad }) });
-}
+export type Recorded =
+  | { kind: "duplicate" }
+  | { kind: "unknown" }
+  | { kind: "plan"; plan: PlanId; expires: number; renewal: boolean }
+  | { kind: "one"; product: Product };
 
-/** First payments and renewals. Safe to repeat when Telegram delivers it again. */
-export async function recordPayment(p: Payment, userId: number, store: Store, lang: Lang, now: number): Promise<OutMessage | null> {
-  if (p.currency !== "XTR" || p.invoice_payload !== PAYLOAD) return null;
+/** Runs only for Telegram's successful_payment message. Safe when delivered twice. */
+export async function recordPayment(p: TgPayment, userId: number, store: Store, tg: Telegram, now: number): Promise<Recorded> {
+  const o = parsePayload(p.invoice_payload);
+  const data = { user: userId, charge: p.telegram_payment_charge_id, payload: p.invoice_payload };
+  const base = { stars: p.total_amount, data };
+  if (!o || p.currency !== "XTR" || (o.kind !== "legacy" && o.user !== userId)) {
+    // Kept for a refund, but it unlocks nothing.
+    return (await store.recordPayment({ ...base, product: "unknown", status: "paid" }, now)) ? { kind: "unknown" } : { kind: "duplicate" };
+  }
+  if (o.kind === "one") {
+    return (await store.recordPayment({ ...base, product: o.product, status: "paid" }, now)) ? { kind: "one", product: o.product } : { kind: "duplicate" };
+  }
+  const plan: PlanId = o.kind === "legacy" ? "pro" : o.plan;
   const old = await store.subscription(userId, now);
   const expires = (p.subscription_expiration_date ?? Math.floor(now / 1000) + PERIOD) * 1000;
-  if (old && old.expires >= expires) return null;
-  await store.saveSubscription(userId, { charge: p.telegram_payment_charge_id, expires });
-  return old ? null : { text: TXT[lang].thanks };
+  const oldPlan = old?.plan ?? "pro";
+  // A late message about an earlier period, or a lower plan, must not shorten what is active.
+  const keep = !!old && (rank(oldPlan) > rank(plan) || (oldPlan === plan && old.expires >= expires));
+  const fresh = await store.recordPayment({ ...base, product: plan, status: "delivered" }, now, keep ? undefined : { charge: data.charge, expires, plan });
+  if (!fresh) return { kind: "duplicate" };
+  // A new purchase replaces the old one, which must not keep renewing alongside it.
+  if (old && !keep && !p.is_recurring && old.charge !== data.charge && !old.canceled) {
+    await tg.call("editUserStarSubscription", { user_id: userId, telegram_payment_charge_id: old.charge, is_canceled: true });
+  }
+  return { kind: "plan", plan, expires, renewal: !!p.is_recurring || (!!old && oldPlan === plan) };
 }
 
-/** Owner only: /refund <user id> <charge id>, both taken from the user's /paysupport code. */
-export async function refund(text: string, store: Store, tg: Telegram): Promise<OutMessage> {
+// ---------------------------------------------------------------- views
+
+export async function invoice(c: Ctx, title: string, description: string, payload: string, stars: number, monthly: boolean): Promise<string | null> {
+  const r = await c.tg.call<string>("createInvoiceLink", {
+    title: title.slice(0, 32), description: description.slice(0, 255), payload, provider_token: "", currency: "XTR",
+    prices: [{ label: title.slice(0, 32), amount: stars }], ...(monthly ? { subscription_period: PERIOD } : {}),
+  });
+  return r.ok && typeof r.result === "string" ? r.result : null;
+}
+
+export const canPay = (c: Ctx) => sellable(c.env) && openFor(c.cfg, c.owner);
+
+const planText = (ui: UiLang, cfg: Config, id: PlanId) => {
+  const p = cfg.plans[id];
+  return tr(ui, "planLine", int(p.scans), p.reports, p.watch, p.history);
+};
+const int = (n: number) => n.toLocaleString("en-US");
+
+export function plansView(c: Ctx, head = ""): OutMessage {
+  const paid = PLAN_IDS.filter((p) => p !== "free");
+  const current = c.ent.plan;
+  const body = [
+    ...(head ? [head, ""] : []),
+    `${tr(c.ui, "plans")}\n${tr(c.ui, "current", planName(current))}`,
+    "",
+    `<b>FREE</b>\n${tr(c.ui, "freeLine", c.cfg.plans.free.scans, c.cfg.trial)}`,
+    ...paid.map((p) => `\n<b>${planName(p)}</b> · ${int(c.cfg.plans[p].stars)} ⭐\n${planText(c.ui, c.cfg, p)}`),
+    "",
+    `<i>${tr(c.ui, "plansFoot")}</i>`,
+    ...(canPay(c) ? [] : ["", tr(c.ui, "closed")]),
+  ].join("\n");
+  const buttons: Keyboard = canPay(c)
+    ? paid.filter((p) => !duplicate(c.ent.sub, p, c.now)).map((p) => [{ text: tr(c.ui, "subscribeBtn", planName(p), int(c.cfg.plans[p].stars)), callback_data: `b:plan:${p}` }])
+    : [];
+  return { text: body, keyboard: [...buttons, homeRow(c.ui)] };
+}
+
+export async function planCheckout(c: Ctx, plan: PlanId): Promise<OutMessage> {
+  if (!canPay(c)) return plansView(c);
+  if (duplicate(c.ent.sub, plan, c.now)) return plain(c.ui, tr(c.ui, "already"));
+  const stars = c.cfg.plans[plan].stars;
+  const text = planText(c.ui, c.cfg, plan);
+  const url = await invoice(c, `VITO INTEL ${planName(plan)}`, text.replace(/• /g, "").replace(/\n/g, ", "), planPayload(plan, c.userId), stars, true);
+  if (!url) return plain(c.ui, tr(c.ui, "payFailed"));
+  return plain(c.ui, `💎 <b>${planName(plan)}</b> · ${int(stars)} ⭐\n\n${text}\n\n<i>${tr(c.ui, "plansFoot")}</i>\n\n/terms · /paysupport`, [[{ text: tr(c.ui, "payBtn", int(stars)), url, style: "primary" }]]);
+}
+
+/** Shown when a service is not included. Buying once appears only while it can be bought. */
+export function locked(c: Ctx, svc: Product, handles: string[], head: string): OutMessage {
+  const buy: Button[][] = canPay(c) && c.cfg.flags.products
+    ? [[{ text: tr(c.ui, "buyOne", c.cfg.products[svc]), callback_data: `b:${svc}:${handles.join(":")}`, style: "primary" }]]
+    : [];
+  return plain(c.ui, head, [...buy, [{ text: tr(c.ui, "seePlans"), callback_data: "v:plans" }]]);
+}
+
+export async function accountView(c: Ctx, head = ""): Promise<OutMessage> {
+  const { ent, ui } = c;
+  const today = Math.floor(c.now / DAY);
+  const p = c.cfg.plans[ent.plan];
+  const [scans, reports, trial, waiting] = await Promise.all([
+    c.store.used(c.userId, `scan:${today}`), p.reports ? c.store.used(c.userId, `rep:${ent.expires}`) : 0,
+    c.store.used(c.userId, "analysis"), c.store.payments(c.uid, 10, "paid"),
+  ]);
+  const undelivered = waiting.filter((x) => x.product !== "unknown").length;
+  const left = p.reports ? p.reports - reports : Math.max(0, c.cfg.trial - trial);
+  const sub = ent.sub;
+  const paid = sub && ent.expires === sub.expires;
+  const buttons: Keyboard = [
+    ...(undelivered ? [[{ text: tr(ui, "retry"), callback_data: "p:retry", style: "primary" } as Button]] : []),
+    [{ text: tr(ui, "seePlans"), callback_data: "v:plans" }],
+    ...(sub?.charge ? [[{ text: tr(ui, sub.canceled ? "resumeBtn" : "cancelBtn"), callback_data: sub.canceled ? "p:resume" : "p:cancel" }]] : []),
+    [{ text: tr(ui, "historyBtn"), callback_data: "p:history" }],
+  ];
+  return plain(ui, [
+    ...(head ? [head, ""] : []),
+    `<b>${tr(ui, "account")}</b>`, "",
+    tr(ui, "current", planName(ent.plan)),
+    ...(ent.plan === "free" ? [] : [tr(ui, paid && !sub.canceled ? "renews" : "ends", day(ent.expires))]),
+    "",
+    tr(ui, "scansToday", Math.max(0, p.scans - scans)),
+    tr(ui, "leftReports", Math.max(0, left) + (c.person?.reports ?? 0)),
+    ...(c.person?.scans ? [tr(ui, "extra", c.person.scans)] : []),
+    ...(undelivered ? [tr(ui, "passes", undelivered)] : []),
+  ].join("\n"), buttons);
+}
+
+export async function setRenewal(c: Ctx, on: boolean): Promise<OutMessage> {
+  const sub = c.ent.sub;
+  if (!sub) return accountView(c);
+  const r = await c.tg.call("editUserStarSubscription", { user_id: c.userId, telegram_payment_charge_id: sub.charge, is_canceled: !on });
+  if (!r.ok) return accountView(c, tr(c.ui, "cancelFailed"));
+  const next = { ...sub, canceled: !on };
+  await c.store.saveSubscription(c.userId, next);
+  c.ent.sub = next;
+  if (!on) c.cancelled = true;
+  return accountView(c);
+}
+
+const label = (ui: UiLang, product: string) => (PRODUCTS.includes(product as Product) ? tr(ui, product as Key) : product === "unknown" ? "?" : `💎 ${product.toUpperCase()}`);
+const receipt = (ui: UiLang, p: Payment) =>
+  `${day(p.at)} · ${label(ui, p.product)} · <b>${p.stars} ⭐</b>${p.status === "refunded" ? ` (${tr(ui, "refundedTag")})` : ""}\n<code>${p.data.user} ${escapeHtml(p.data.charge)}</code>`;
+
+export async function historyView(c: Ctx): Promise<OutMessage> {
+  const list = await c.store.payments(c.uid, 10);
+  return plain(c.ui, `<b>${tr(c.ui, "historyBtn")}</b>\n\n${list.length ? list.map((p) => receipt(c.ui, p)).join("\n\n") : tr(c.ui, "noPayments")}`);
+}
+
+export async function supportView(c: Ctx): Promise<OutMessage> {
+  const list = await c.store.payments(c.uid, 3);
+  // Subscriptions sold before payments were recorded separately.
+  const old = c.ent.sub && !list.some((p) => p.data.charge === c.ent.sub!.charge) ? [`<code>${c.userId} ${escapeHtml(c.ent.sub.charge)}</code>`] : [];
+  const refs = [...list.map((p) => receipt(c.ui, p)), ...old];
+  return plain(c.ui, `${tr(c.ui, "supportText", c.support)}${refs.length ? `\n\n${tr(c.ui, "supportRef")}\n\n${refs.join("\n\n")}` : ""}`);
+}
+
+/** Owner only: /refund <user id> <charge id>, as shown to the user in /paysupport. */
+export async function refund(text: string, store: Store, tg: Telegram, now: number): Promise<OutMessage> {
   const m = text.trim().match(/^\/refund(?:@\w+)?\s+(\d{1,20})\s+(\S{5,200})$/i);
-  if (!m) return { text: "الاستخدام: <code>/refund رمز_المشترك</code>\n\nانسخ الرمز كاملاً كما يظهر للمشترك في /paysupport." };
+  if (!m) return { text: "الاستخدام: <code>/refund رمز_العملية</code>\n\nانسخ الرمز كاملاً كما يظهر للمستخدم في /paysupport." };
   const user_id = Number(m[1]);
   const r = await tg.call("refundStarPayment", { user_id, telegram_payment_charge_id: m[2] });
   if (!r.ok) return { text: "❌ رفض تيليجرام الاسترداد. تأكد من الرمز، فقد يكون المبلغ مسترداً من قبل." };
-  await tg.call("editUserStarSubscription", { user_id, telegram_payment_charge_id: m[2], is_canceled: true });
-  await store.dropSubscription(user_id);
-  return { text: "✅ تم رد النجوم وإيقاف الاشتراك." };
+  if ((await store.subscription(user_id, now))?.charge === m[2]) {
+    await tg.call("editUserStarSubscription", { user_id, telegram_payment_charge_id: m[2], is_canceled: true });
+  }
+  await store.undoPayment(user_id, m[2]!, now);
+  await store.audit("refund", now);
+  return { text: "✅ تم رد النجوم وإيقاف ما اشتراه بها." };
 }
-export const refundedText = (lang: Lang): OutMessage => ({ text: TXT[lang].refunded });

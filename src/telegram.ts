@@ -14,10 +14,12 @@ export type Sleep = (ms: number) => Promise<void>;
 export class Telegram {
   constructor(
     private token: string,
+    /** Telegram's separate test servers, where Stars are free. */
+    private test = false,
     private sleep: Sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   ) {}
 
-  async call<T = unknown>(method: string, body: object = {}): Promise<ApiResult<T>> {
+  async call<T = unknown>(method: string, body: object | FormData = {}): Promise<ApiResult<T>> {
     let last: ApiResult<T> = { ok: false, kind: "retry", code: 0 };
     for (let attempt = 0; attempt < 3; attempt++) {
       const { res, wait } = await this.once<T>(method, body);
@@ -30,12 +32,11 @@ export class Telegram {
 
   // Exceptions are reduced to a code: their messages can contain the request
   // URL, and the URL contains the bot token.
-  private async once<T>(method: string, body: object): Promise<{ res: ApiResult<T>; wait: number }> {
+  private async once<T>(method: string, body: object | FormData): Promise<{ res: ApiResult<T>; wait: number }> {
     try {
-      const r = await fetch(`https://api.telegram.org/bot${this.token}/${method}`, {
+      const r = await fetch(`https://api.telegram.org/bot${this.token}/${this.test ? "test/" : ""}${method}`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
+        ...(body instanceof FormData ? { body } : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
         signal: AbortSignal.timeout(8000),
       });
       const data = (await r.json().catch(() => null)) as
@@ -62,6 +63,13 @@ export class Telegram {
 
   photo(chatId: number, photo: string, caption: string, keyboard?: Keyboard) {
     return this.call("sendPhoto", { chat_id: chatId, photo, caption, parse_mode: "HTML", ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}) });
+  }
+
+  document(chatId: number, name: string, content: string, type: string) {
+    const form = new FormData();
+    form.set("chat_id", String(chatId));
+    form.set("document", new File([content], name, { type }));
+    return this.call("sendDocument", form);
   }
 
   async edit(chatId: number, messageId: number, text: string, keyboard?: Keyboard): Promise<ApiResult> {

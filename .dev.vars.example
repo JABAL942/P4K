@@ -3,3 +3,4 @@
 # SCRAPECREATORS_KEY (TikTok account lookups) is optional.
 BOT_TOKEN=""
 WEBHOOK_SECRET=""
+# TELEGRAM_TEST=1 uses the Telegram test servers (see docs/OPERATIONS.md).

@@ -48,12 +48,12 @@ describe("webhook authentication", () => {
 });
 
 describe("menu and commands", () => {
-  it("/start greets by name, escaped, with only four entries", async () => {
+  it("/start greets by name, escaped, with every service in the menu", async () => {
     const u = textUpdate(1, "/start");
     u.message.from.first_name = "<b>Ali</b>";
     await post(u);
     expect(tg.last.text).toContain("&lt;b&gt;Ali");
-    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["m:info", "m:sub", "m:reports", "m:settings"]);
+    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["scan", "region", "advanced", "score", "compare", "growth", "watch", "value", "identity", "plans", "invite", "account", "settings", "support"].map((x) => `v:${x}`));
     expect(tg.last.link_preview_options.is_disabled).toBe(true);
   });
   it("every menu button and every nested button answers", async () => {
@@ -77,7 +77,7 @@ describe("menu and commands", () => {
     await visit([]);
     expect(seen.size).toBeGreaterThan(50);
     expect(tg.calls.filter((c) => c.method === "answerCallbackQuery").length).toBeGreaterThan(50);
-  });
+  }, 60_000);
   it("supports every command", async () => {
     const p = new Person(tg, 1);
     const expected: Record<string, string> = {
@@ -403,6 +403,8 @@ describe("setup and health", () => {
     await cron(quarter);
     expect(tg.webhook.url).toContain("/webhook");
     await cron(quarter + 900_000);
-    expect(tg.messages.filter((c) => c.body.chat_id === OWNER)).toHaveLength(1);
+    expect(tg.messages.filter((c) => c.body.chat_id === OWNER && c.body.text.includes("🩺"))).toHaveLength(1);
+    // The daily summary is sent once a day at most, whenever 06:00 UTC has passed.
+    expect(tg.messages.filter((c) => c.body.text.includes("ملخص")).length).toBeLessThanOrEqual(2);
   });
 });

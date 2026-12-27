@@ -3,7 +3,7 @@ import type { Telegram } from "./telegram";
 import type { Env } from "./types";
 
 export const WEBHOOK_PATH = "/webhook";
-const HOOK_VERSION = "5"; // Raise to re-apply webhook, commands and texts on the next check.
+const HOOK_VERSION = "6"; // Raise to re-apply webhook, commands and texts on the next check.
 export const ALLOWED_UPDATES = ["message", "callback_query", "pre_checkout_query", "my_chat_member"];
 
 export interface WebhookInfo { url: string; pending_update_count: number; last_error_date?: number; last_error_message?: string }
@@ -79,33 +79,48 @@ export async function readSetup(store: Store): Promise<Setup | null> {
   return raw ? (JSON.parse(raw) as Setup) : null;
 }
 
-/** Command list and profile texts. Cosmetic, so failures are ignored. */
+const COMMANDS: [string, string, string, string][] = [
+  ["start", "القائمة الرئيسية", "Main menu", "Menu principal"],
+  ["scan", "فحص حساب تيك توك", "Scan a TikTok account", "Scanner un compte TikTok"],
+  ["analyze", "تحليل متقدم", "Advanced analytics", "Analyse avancée"],
+  ["compare", "مقارنة حسابين", "Compare two accounts", "Comparer deux comptes"],
+  ["score", "نقاط VITO", "VITO Score", "Score VITO"],
+  ["watch", "قائمة المتابعة", "Watchlist", "Liste de suivi"],
+  ["plans", "الباقات", "Premium plans", "Abonnements"],
+  ["account", "حسابي", "My account", "Mon compte"],
+  ["invite", "ادعُ أصدقاءك", "Invite friends", "Inviter des amis"],
+  ["newreport", "تجهيز بلاغ", "Prepare a report", "Préparer un signalement"],
+  ["language", "تغيير اللغة", "Change language", "Changer de langue"],
+  ["help", "المساعدة", "Help", "Aide"],
+  ["paysupport", "الدفع والاسترداد", "Payments and refunds", "Paiements et remboursements"],
+  ["terms", "الشروط", "Terms", "Conditions"],
+  ["privacy", "الخصوصية", "Privacy", "Confidentialité"],
+  ["delete", "حذف بياناتي", "Delete my data", "Supprimer mes données"],
+];
+const ADMIN = [["admin", "لوحة المالك"], ["money", "الأرباح"], ["config", "الأسعار والميزات"], ["pause", "إيقاف مؤقت"], ["resume", "استئناف الاستقبال"], ["refund", "رد نجوم"]];
+const ABOUT = {
+  ar: ["💎 VITO INTEL: تحليلات تيك توك لصنّاع المحتوى.\n\n🔍 دولة أي حساب وإحصائياته العامة\n📊 تحليل الفيديوهات ونقاط VITO\n⚔️ مقارنة الحسابات ومتابعتها\n\nبيانات عامة فقط. أداة مستقلة غير تابعة لتيك توك.", "تحليلات حسابات تيك توك العامة. أداة مستقلة 💎"],
+  en: ["💎 VITO INTEL: TikTok analytics for creators.\n\n🔍 Any account's region and public stats\n📊 Video analysis and VITO Score\n⚔️ Compare and monitor accounts\n\nPublic data only. Independent, not affiliated with TikTok.", "Public TikTok account analytics. Independent 💎"],
+  fr: ["💎 VITO INTEL : analyses TikTok pour créateurs.\n\n🔍 Région et statistiques publiques d'un compte\n📊 Analyse des vidéos et Score VITO\n⚔️ Comparer et suivre des comptes\n\nDonnées publiques uniquement. Indépendant, non affilié à TikTok.", "Analyses publiques TikTok. Outil indépendant 💎"],
+} as const;
+
+/** Name, command list and profile texts. Cosmetic, so failures are ignored. */
 async function describeBot(env: Env, tg: Telegram) {
-  const ar = [
-    ["start", "القائمة الرئيسية"], ["info", "معلومات حساب تيك توك"], ["compare", "مقارنة حسابين"], ["subscription", "الاشتراك الشهري"], ["paysupport", "مشاكل الدفع والاسترداد"], ["newreport", "إنشاء بلاغ جديد"], ["cancel", "إلغاء البلاغ الحالي"], ["language", "تغيير اللغة"],
-    ["help", "المساعدة"], ["privacy", "سياسة الخصوصية"], ["delete", "حذف جلستي وبياناتي"],
-  ];
-  const en = [
-    ["start", "Main menu"], ["info", "TikTok account info"], ["compare", "Compare two accounts"], ["subscription", "Monthly subscription"], ["paysupport", "Payment help and refunds"], ["newreport", "Create a new report"], ["cancel", "Cancel the current report"], ["language", "Change language"],
-    ["help", "Help"], ["privacy", "Privacy policy"], ["delete", "Delete my session and data"],
-  ];
-  const admin = [["admin", "حالة الخدمة"], ["pause", "إيقاف مؤقت"], ["resume", "استئناف الاستقبال"], ["refund", "رد نجوم مشترك"]];
-  const list = (x: string[][]) => x.map(([command, description]) => ({ command, description }));
+  const list = (i: 1 | 2 | 3) => COMMANDS.map((c) => ({ command: c[0], description: c[i] }));
   const scope = { type: "all_private_chats" };
   await Promise.all([
-    tg.call("setMyCommands", { commands: list(ar), scope }),
-    tg.call("setMyCommands", { commands: list(en), scope, language_code: "en" }),
+    tg.call("setMyName", { name: "VITO INTEL" }),
+    ...(["ar", "en", "fr"] as const).flatMap((code, i) => {
+      // Arabic is what everybody else sees.
+      const lang = code === "ar" ? {} : { language_code: code };
+      return [
+        tg.call("setMyCommands", { commands: list((i + 1) as 1 | 2 | 3), scope, ...lang }),
+        tg.call("setMyDescription", { description: ABOUT[code][0], ...lang }),
+        tg.call("setMyShortDescription", { short_description: ABOUT[code][1], ...lang }),
+      ];
+    }),
     ...(validOwner(env.OWNER_ID)
-      ? [tg.call("setMyCommands", { commands: list([...ar, ...admin]), scope: { type: "chat", chat_id: Number(env.OWNER_ID) } })]
+      ? [tg.call("setMyCommands", { commands: [...ADMIN.map(([command, description]) => ({ command, description })), ...list(1)], scope: { type: "chat", chat_id: Number(env.OWNER_ID) } })]
       : []),
-    tg.call("setMyDescription", {
-      description: "🔎 أرسل يوزر تيك توك لتعرف دولته وعمره وإحصائياته العامة.\n\n🛡️ ويساعدك VITO STUDIO على كتابة بلاغ واضح وصادق عن محتوى مخالف في تيك توك، ويرشدك لتقديمه بنفسك.\n\nلا يرسل بلاغات نيابة عنك ولا يضمن الحظر. أداة مستقلة غير تابعة لتيك توك.",
-    }),
-    tg.call("setMyDescription", {
-      language_code: "en",
-      description: "🔎 Send a TikTok username to see its country, age and public stats.\n\n🛡️ VITO STUDIO also helps you write a clear, honest report about violating TikTok content and shows you how to submit it yourself.\n\nIt never submits reports for you and guarantees no ban. Independent, not affiliated with TikTok.",
-    }),
-    tg.call("setMyShortDescription", { short_description: "معلومات حسابات تيك توك العامة، ومساعد لصياغة البلاغات. أداة مستقلة 🔎" }),
-    tg.call("setMyShortDescription", { language_code: "en", short_description: "Public TikTok account info and report writing help. Independent 🔎" }),
   ]);
 }

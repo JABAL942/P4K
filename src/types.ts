@@ -1,4 +1,7 @@
+/** Languages of the report helper and its drafts. */
 export type Lang = "ar" | "en";
+/** Languages of everything else. */
+export type UiLang = Lang | "fr";
 
 export interface Env {
   DB: D1Database;
@@ -8,14 +11,8 @@ export interface Env {
   EXPECTED_BOT_USERNAME?: string;
   /** TikTok data provider. Without it lookups answer "not enabled". */
   SCRAPECREATORS_KEY?: string;
-  /** Free lookups per person, in total. */
-  FREE_LOOKUPS?: string;
-  /** Free video analyses per person, in total. */
-  FREE_ANALYSES?: string;
-  /** Lookups per paid 30 days, price in Stars, and the approximate dollar price shown. */
-  SUB_LOOKUPS?: string;
-  SUB_STARS?: string;
-  SUB_USD?: string;
+  /** "1" talks to Telegram's separate test servers, for payment testing with a test bot. */
+  TELEGRAM_TEST?: string;
   /** Public Telegram username for payment problems. Sales stay off without it. */
   SUPPORT_USERNAME?: string;
   /** Optional override, e.g. https://vito-shield.example.workers.dev */
@@ -31,9 +28,13 @@ export type Step =
   | "type" | "sub" | "cat" | "urgent" | "role"
   | "target" | "desc" | "when" | "review" | "edit" | "done";
 
+export type Service = "scan" | "region" | "advanced" | "engagement" | "score" | "compare" | "value" | "bundle" | "growth" | "watch";
+
 /** Lives encrypted in D1 for at most 15 minutes after the last interaction. */
 export interface Session {
   sid: string;
+  /** Service waiting for a username, with the first one of a comparison. */
+  ask?: { svc: Service; first?: string };
   step: Step;
   type?: ContentType;
   /** True when the user came through the combined "comment or message" entry. */

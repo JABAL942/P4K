@@ -30,7 +30,7 @@ export class FakeTelegram {
       }
       if (url.host !== "api.telegram.org") throw new Error(`unexpected request to ${url.host}`);
       const method = url.pathname.split("/").pop()!;
-      const body = JSON.parse(init.body);
+      const body: any = init.body instanceof FormData ? { document: await init.body.get("document").text() } : JSON.parse(init.body);
       if (method === "sendPhoto") body.text = body.caption;
       this.calls.push({ method, body });
       const custom = this.responder(method, body, this.calls.filter((c) => c.method === method).length);
@@ -92,6 +92,11 @@ export class Person {
   tap(label: string) { return this.tapData(this.button(label).callback_data!); }
 }
 
+/** Changes the owner's settings the way /set does. */
+export const configure = async (changes: Record<string, string>) => {
+  for (const [k, v] of Object.entries(changes)) await post(textUpdate(OWNER, `/set ${k} ${v}`));
+};
+
 export async function wipeDb() {
-  for (const t of ["users", "prefs", "config", "stats", "lookups", "profiles", "subs"]) await env.DB.prepare(`DROP TABLE IF EXISTS ${t}`).run();
+  for (const t of ["users", "prefs", "config", "stats", "lookups", "profiles", "subs", "people", "payments", "watches", "snaps", "daily", "audit"]) await env.DB.prepare(`DROP TABLE IF EXISTS ${t}`).run();
 }

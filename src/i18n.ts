@@ -3,18 +3,8 @@ import type { TargetError } from "./validate";
 import { LIMITS } from "./validate";
 
 const ar = {
-  welcome: (name: string) =>
-    `🛡️ <b>أهلاً ${name}، أنا VITO STUDIO</b>\n\n🔎 <b>أرسل أي يوزر تيك توك</b> وأعطيك دولته وعمره وإحصائياته.\n🛡️ أو أساعدك على كتابة بلاغ عن محتوى مخالف لتقدّمه بنفسك.\n\n• أعرض المعلومات العامة فقط، بلا بريد أو أرقام هواتف.\n• أجهّز <b>مسودة</b> فقط ولا أرسل أي بلاغ نيابة عنك.\n• القرار لتيك توك وحده، ولا أضمن حذف محتوى أو حظر حساب.\n• تنتهي جلستك وتُحذف بعد 15 دقيقة من التوقف.\n\nأداة مستقلة غير تابعة لتيك توك. من أين نبدأ؟`,
   menu: "🏠 <b>القائمة الرئيسية</b>\n\nاختر ما تحتاجه:",
-  mInfo: "🔎 معلومات حساب تيك توك",
-  askInfo: "🔎 أرسل يوزر الحساب مثل <code>username</code> أو رابطه.",
-  askInfoBusy: "🔎 لديك بلاغ قيد الإنشاء، فاكتب الأمر مع اليوزر:\n<code>/info username</code>",
-  mSub: "⭐ الاشتراك",
-  mNew: "🛡️ البلاغات",
   mGuide: "📖 دليل البلاغات",
-  mSettings: "⚙️ الإعدادات والمساعدة",
-  mHelp: "❓ المساعدة",
-  mResume: "▶️ متابعة البلاغ الحالي",
   back: "↩️ رجوع",
   cancel: "✖️ إلغاء",
   restart: "🔄 بدء جديد",
@@ -90,16 +80,8 @@ const ar = {
   officialSteps: "🌐 الخطوات الرسمية",
   wipe: "🗑️ حذف الجلسة الآن",
   another: "🛡️ بلاغ جديد",
-  other: "🇬🇧 English version",
   guide: "📖 <b>دليل البلاغات</b>\n\nاختر فئة لمعرفة ما يفيد في بلاغها وروابطها الرسمية:",
-  settings: "⚙️ <b>الإعدادات</b>\n\nاللغة الحالية: العربية",
-  privacyBtn: "🔒 الخصوصية",
-  langSet: "✅ تم اختيار العربية.",
-  help: "❓ <b>المساعدة</b>\n\n<b>معلومات حساب:</b> أرسل اليوزر مباشرة، أو <code>/info username</code>\n\n<b>كتابة بلاغ:</b>\n1. اختر نوع المحتوى والمخالفة.\n2. أرسل الرابط أو <code>username</code>.\n3. صف ما شاهدته ووقته.\n4. راجع، ثم انسخ المسودة وقدّمها بنفسك في تيك توك.\n\n<b>الأوامر</b>\n/start القائمة الرئيسية\n/newreport بلاغ جديد\n/compare مقارنة حسابين\n/subscription الاشتراك\n/paysupport الدفع والاسترداد\n/cancel إلغاء البلاغ\n/language اللغة\n/privacy الخصوصية\n/delete حذف بياناتك\n\n<b>لا أستطيع</b> إرسال البلاغات أو معرفة نتيجتها أو ضمان الحظر. ولن أطلب منك أبداً كلمة مرور أو رمز تحقق.",
-  privacy:
-    "🔒 <b>الخصوصية باختصار</b>\n\n• <b>ما أحفظه مؤقتاً:</b> إجابات البلاغ الحالي، مشفّرة، وتُحذف بعد 15 دقيقة من آخر تفاعل، مع عدّاد مؤقت مجهول لمنع التكرار والإزعاج.\n• <b>ما يبقى:</b> لغتك المختارة فقط (حتى 180 يوماً)، مرتبطة برمز مشفّر وليس بمعرّفك، إضافة إلى عدّادات عامة بلا هويات.\n• <b>البحث عن حساب:</b> يُرسل اليوزر المطلوب إلى مزود بيانات خارجي (ScrapeCreators) دون أي معلومة عنك. تُحفظ النتيجة مشفّرة حتى 6 ساعات دون ربطها بك، ويبقى عدّاد مجهول لعمليات البحث المجانية لا يشمله الحذف الفوري.\n• <b>الاشتراك:</b> رمز الدفع وتاريخ الانتهاء فقط، مشفّران حتى ينتهي الاشتراك. الدفع يتم عبر تيليجرام ولا أرى بطاقتك.\n• <b>ما لا أحفظه:</b> اسمك ورقمك وصورك وملفاتك. ولا تُكتب المحادثات أو الروابط في السجلات.\n• <b>النسخ الاحتياطية:</b> قد يحتفظ مزود الاستضافة (Cloudflare) بنسخة مشفّرة غير مقروءة حتى 7 أيام.\n• لا تتوفر للإدارة أي أداة لقراءة محادثتك.\n\nرسائلك تبقى في محادثة تيليجرام نفسها حتى تحذفها أنت، وتخضع لسياسة تيليجرام.\n\nللحذف الفوري: /delete",
-  deleteBtn: "🗑️ حذف بياناتي",
-  deleted: "🗑️ تم حذف جلستك وإعداد لغتك.\n\nالرسائل الظاهرة هنا محفوظة لدى تيليجرام. لإزالتها احذف المحادثة من التطبيق.",
+  deleted: "🗑️ تم حذف جلستك ولغتك وقائمة المتابعة ومكافآتك.\n\nيبقى فقط سجل المدفوعات والاشتراك الفعّال وعدّادات الاستخدام المجهولة.\n\nالرسائل الظاهرة هنا محفوظة لدى تيليجرام. لإزالتها احذف المحادثة من التطبيق.",
   cancelled: "✖️ أُلغي البلاغ وحُذفت معلوماته.",
   nothing: "لا يوجد بلاغ قيد الإنشاء.",
   noSession: "لا يوجد بلاغ قيد الإنشاء، أو انتهت جلستك بعد 15 دقيقة. أرسل يوزر تيك توك، أو ابدأ من هنا:",
@@ -117,18 +99,8 @@ const ar = {
 type Texts = typeof ar;
 
 const en: Texts = {
-  welcome: (name) =>
-    `🛡️ <b>Hi ${name}, I'm VITO STUDIO</b>\n\n🔎 <b>Send any TikTok username</b> to see its country, age and stats.\n🛡️ Or I can help you write a report about violating content to submit yourself.\n\n• I show public information only, never emails or phone numbers.\n• I only prepare a <b>draft</b>. I never submit reports for you.\n• TikTok alone decides. I cannot guarantee a removal or a ban.\n• Your session is deleted after 15 minutes of inactivity.\n\nIndependent tool, not affiliated with TikTok. Where shall we start?`,
   menu: "🏠 <b>Main menu</b>\n\nChoose what you need:",
-  mInfo: "🔎 TikTok account info",
-  askInfo: "🔎 Send the account's <code>username</code> or link.",
-  askInfoBusy: "🔎 You have a report in progress, so send the command with the username:\n<code>/info username</code>",
-  mSub: "⭐ Subscription",
-  mNew: "🛡️ Reports",
   mGuide: "📖 Reporting guide",
-  mSettings: "⚙️ Settings & help",
-  mHelp: "❓ Help",
-  mResume: "▶️ Continue current report",
   back: "↩️ Back",
   cancel: "✖️ Cancel",
   restart: "🔄 Start over",
@@ -204,16 +176,8 @@ const en: Texts = {
   officialSteps: "🌐 Official steps",
   wipe: "🗑️ Delete session now",
   another: "🛡️ New report",
-  other: "🇸🇦 النسخة العربية",
   guide: "📖 <b>Reporting guide</b>\n\nPick a category for tips and official links:",
-  settings: "⚙️ <b>Settings</b>\n\nCurrent language: English",
-  privacyBtn: "🔒 Privacy",
-  langSet: "✅ Language set to English.",
-  help: "❓ <b>Help</b>\n\n<b>Account info:</b> just send the username, or <code>/info username</code>\n\n<b>Writing a report:</b>\n1. Choose the content type and violation.\n2. Send the link or <code>username</code>.\n3. Describe what you saw and when.\n4. Review, copy the draft, and submit it yourself in TikTok.\n\n<b>Commands</b>\n/start Main menu\n/newreport New report\n/compare Compare two accounts\n/subscription Subscription\n/paysupport Payments and refunds\n/cancel Cancel the report\n/language Language\n/privacy Privacy\n/delete Delete your data\n\n<b>I cannot</b> submit reports, know their outcome or guarantee a ban. I will never ask for a password or a verification code.",
-  privacy:
-    "🔒 <b>Privacy in short</b>\n\n• <b>Kept temporarily:</b> your current report answers, encrypted, deleted 15 minutes after your last action, plus a temporary anonymous counter against spam and duplicates.\n• <b>Kept longer:</b> only your chosen language (up to 180 days), tied to a keyed code and not your ID, plus overall counters with no identities.\n• <b>Account lookups:</b> the username you ask about goes to an outside data provider (ScrapeCreators) with nothing about you. The result is kept encrypted for up to 6 hours, not linked to you. An anonymous count of your free lookups stays and is not covered by instant deletion.\n• <b>Subscription:</b> only the payment code and end date, encrypted until it ends. Telegram handles payment and I never see your card.\n• <b>Never stored:</b> your name, number, photos or files. Chats and links are never written to logs.\n• <b>Backups:</b> the hosting provider (Cloudflare) may keep an encrypted, unreadable copy for up to 7 days.\n• The operator has no tool to read your chat.\n\nYour messages stay in this Telegram chat until you delete them, under Telegram's own policy.\n\nDelete now: /delete",
-  deleteBtn: "🗑️ Delete my data",
-  deleted: "🗑️ Your session and language setting are deleted.\n\nThe messages you see here are kept by Telegram. To remove them, delete the chat in the app.",
+  deleted: "🗑️ Your session, language, watchlist and rewards are deleted.\n\nOnly payment records, an active subscription and anonymous usage counters remain.\n\nThe messages you see here are kept by Telegram. To remove them, delete the chat in the app.",
   cancelled: "✖️ Report cancelled and its details deleted.",
   nothing: "There is no report in progress.",
   noSession: "There is no report in progress, or your session ended after 15 minutes. Send a TikTok username, or start here:",

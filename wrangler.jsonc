@@ -13,12 +13,8 @@
   "vars": {
     // Public values only. BOT_TOKEN, WEBHOOK_SECRET, OWNER_ID and SCRAPECREATORS_KEY are Secrets.
     "EXPECTED_BOT_USERNAME": "VitoShieldSupportBot",
-    "FREE_LOOKUPS": "10",
-    "FREE_ANALYSES": "1",
-    "SUB_LOOKUPS": "300",
-    "SUB_STARS": "200",
-    "SUB_USD": "3.99",
-    // Subscriptions are sold only once this and the OWNER_ID secret are set.
+    // Prices and limits live in the database: the owner changes them with /set.
+    // Nothing is sold unless this and the OWNER_ID secret are set.
     "SUPPORT_USERNAME": "jabal_911"
   },
   // Invocation logs would record request metadata, so they stay off.

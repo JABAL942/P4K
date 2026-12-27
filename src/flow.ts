@@ -1,12 +1,11 @@
-import type { BillingAction } from "./billing";
 import { CATEGORIES, CATEGORY_KEYS, LINKS, LINK_LABELS, SECTION_LABEL, TYPES, TYPE_KEYS, sectionUrl, type LinkKey } from "./catalog";
 import { randomId } from "./crypto";
 import { buildDraft, buildSummary, isComplete, type Complete } from "./draft";
 import { T } from "./i18n";
-import { askPair, parsePair, type Insight } from "./insight";
-import { parseHandle } from "./lookup";
+import { parseHandle } from "./provider";
+import { menuKeyboard as menuFor } from "./render";
 import type { StatKey } from "./storage";
-import type { Button, Category, ContentType, Keyboard, Lang, OutMessage, Role, Session, Step } from "./types";
+import type { Button, Category, ContentType, Keyboard, Lang, OutMessage, Role, Session, Step, UiLang } from "./types";
 import { LIMITS, cleanText, escapeHtml, hasPersonal, len, parseTarget, redactPersonal } from "./validate";
 
 export type Input =
@@ -14,19 +13,16 @@ export type Input =
   | { kind: "callback"; data: string }
   | { kind: "media" };
 
-export interface Context { session: Session | null; lang: Lang; firstName: string; userId: number; now: number }
+export interface Context { session: Session | null; lang: Lang; ui: UiLang; userId: number; now: number }
 
 export interface Outcome {
   session: Session | null;
   out: OutMessage[];
   stats: StatKey[];
-  setLang?: Lang;
   /** Also delete the stored language preference. */
   forget?: boolean;
   /** Account to look up; done by the caller because it needs I/O. */
   lookup?: string;
-  billing?: BillingAction;
-  insight?: Insight;
 }
 
 const chunk = <X>(items: X[], n: number): X[][] =>
@@ -34,33 +30,9 @@ const chunk = <X>(items: X[], n: number): X[][] =>
 
 // ---------------------------------------------------------------- static views
 
-export function menuKeyboard(lang: Lang, session: Session | null): Keyboard {
-  const t = T[lang];
-  const b = (text: string, data: string): Button[] => [{ text, callback_data: `m:${data}` }];
-  return [
-    ...(session?.type || session?.sub ? [[{ text: t.mResume, callback_data: `s:${session.sid}:resume`, style: "success" } as Button]] : []),
-    [{ text: t.mInfo, callback_data: "m:info", style: "primary" }],
-    b(t.mSub, "sub"), b(t.mNew, "reports"), b(t.mSettings, "settings"),
-  ];
-}
-
 const homeRow = (lang: Lang): Button[] => [{ text: T[lang].home, callback_data: "m:home" }];
 const linkRows = (keys: LinkKey[], lang: Lang): Keyboard => keys.map((k) => [{ text: LINK_LABELS[k][lang], url: LINKS[k] }]);
 const ruleRow = (cat: Category, lang: Lang): Button[] => [{ text: SECTION_LABEL[lang], url: sectionUrl(CATEGORIES[cat].section, lang) }];
-
-function settingsView(lang: Lang, head = ""): OutMessage {
-  const t = T[lang];
-  return {
-    text: head + t.settings,
-    keyboard: [
-      [{ text: "🇸🇦 العربية", callback_data: "l:ar" }, { text: "🇬🇧 English", callback_data: "l:en" }],
-      [{ text: t.mHelp, callback_data: "m:help" }],
-      [{ text: t.privacyBtn, callback_data: "m:privacy" }],
-      [{ text: t.deleteBtn, callback_data: "m:delete", style: "danger" }],
-      homeRow(lang),
-    ],
-  };
-}
 
 function guideView(lang: Lang): OutMessage {
   const buttons = CATEGORY_KEYS.map((k) => [{ text: `${CATEGORIES[k].icon} ${CATEGORIES[k].name[lang]}`, callback_data: `g:${k}` }]);
@@ -248,8 +220,9 @@ function renderDraft(s: Complete, draftLang: Lang, lang: Lang): OutMessage[] {
 export function reduce(ctx: Context, input: Input): Outcome {
   const { session, lang, now } = ctx;
   const t = T[lang];
+  const menuKeyboard = (s: Session | null) => menuFor(ctx.ui, s?.type || s?.sub ? s.sid : undefined);
   const reply = (s: Session | null, ...out: OutMessage[]): Outcome => ({ session: s, out, stats: [] });
-  const menu = (head: string, s: Session | null = session): OutMessage => ({ text: head, keyboard: menuKeyboard(lang, s) });
+  const menu = (head: string, s: Session | null = session): OutMessage => ({ text: head, keyboard: menuKeyboard(s) });
   const show = (s: Session, edit: boolean, head = ""): Outcome => reply(s, { ...renderStep(s, lang, head), edit });
   const start = (preset: Partial<Session>, edit: boolean): Outcome => ({
     ...show(advance({ sid: randomId(), step: "type", ...preset }), edit),
@@ -260,7 +233,7 @@ export function reduce(ctx: Context, input: Input): Outcome {
     forget: true,
   });
 
-  if (input.kind === "media") return reply(session, { text: t.noMedia, ...(session ? {} : { keyboard: menuKeyboard(lang, null) }) });
+  if (input.kind === "media") return reply(session, { text: t.noMedia, ...(session ? {} : { keyboard: menuKeyboard(null) }) });
 
   // ---- text and commands
   if (input.kind === "text") {
@@ -269,27 +242,8 @@ export function reduce(ctx: Context, input: Input): Outcome {
     const cmd = text.match(/^\/([a-z]+)(?:@\w+)?(?:\s|$)/i)?.[1]?.toLowerCase();
     switch (cmd) {
       case undefined: break;
-      case "start": {
-        const name = escapeHtml([...cleanText(ctx.firstName).replace(/\n/g, " ")].slice(0, 40).join("")) || (lang === "ar" ? "بك" : "there");
-        return reply(session, menu(t.welcome(name)));
-      }
-      case "subscribe":
-      case "subscription": return { ...reply(session), billing: "view" };
-      case "compare": {
-        const handles = parsePair(text.replace(/^\S+\s*/, ""));
-        return handles ? { ...reply(session), insight: { kind: "compare", handles } } : reply(session, askPair(lang));
-      }
-      case "paysupport": return { ...reply(session), billing: "support" };
-      case "info": {
-        const arg = text.replace(/^\S+\s*/, "");
-        return arg ? { ...reply(session), lookup: arg } : reply(session, { text: session ? t.askInfoBusy : t.askInfo, keyboard: [homeRow(lang)] });
-      }
-      case "help": return reply(session, { text: t.help, keyboard: menuKeyboard(lang, session) });
       case "newreport": return start({}, false);
       case "cancel": return reply(null, menu(session ? t.cancelled : t.nothing, null));
-      case "language":
-      case "settings": return reply(session, settingsView(lang));
-      case "privacy": return reply(session, { text: t.privacy, keyboard: [[{ text: t.deleteBtn, callback_data: "m:delete", style: "danger" }], homeRow(lang)] });
       case "delete": return forget(false);
       case "myid": return reply(session, { text: t.myId(ctx.userId) });
       default: return reply(session, { text: t.unknownCmd });
@@ -320,30 +274,16 @@ export function reduce(ctx: Context, input: Input): Outcome {
 
   // ---- buttons
   const [scope, a = "", b = ""] = input.data.split(":");
-  if (scope === "l" && (a === "ar" || a === "en")) {
-    return { ...reply(session, { ...settingsView(a, `${T[a].langSet}\n\n`), edit: true }), setLang: a };
-  }
   if (scope === "g" && CATEGORY_KEYS.includes(a as Category)) {
     return reply(session, { ...guideDetail(lang, a as Category), edit: true });
   }
-  const handle = scope === "x" ? parseHandle(b) : null;
-  if (handle) {
-    return a === "an" ? { ...reply(session), insight: { kind: "analyze", handle } } : reply(session, askPair(lang, handle));
-  }
-  if (scope === "p" && (a === "cancel" || a === "resume")) return { ...reply(session), billing: a };
   if (scope === "m") {
     switch (a) {
-      case "sub": return { ...reply(session), billing: "view" };
-      case "home": return reply(session, { ...menu(t.menu), edit: true });
-      case "info": return reply(session, { text: session ? t.askInfoBusy : t.askInfo, keyboard: [homeRow(lang)], edit: true });
       case "reports": return start({}, true);
       case "new": return start({}, false);
       case "live": case "video": case "account": return start({ type: a }, true);
       case "cm": return start({ sub: true }, true);
       case "guide": return reply(session, { ...guideView(lang), edit: true });
-      case "settings": return reply(session, { ...settingsView(lang), edit: true });
-      case "help": return reply(session, { text: t.help, keyboard: [[{ text: t.privacyBtn, callback_data: "m:privacy" }], homeRow(lang)], edit: true });
-      case "privacy": return reply(session, { text: t.privacy, keyboard: [[{ text: t.deleteBtn, callback_data: "m:delete", style: "danger" }], homeRow(lang)], edit: true });
       case "delete": return forget(true);
     }
   }
