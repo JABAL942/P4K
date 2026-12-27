@@ -19,7 +19,7 @@
     "vitest": "^4.1.12",
     "wrangler": "^4.177.0"
   },
-  "description": "VITO SHIELD: Telegram assistant for writing accurate TikTok reports",
+  "description": "VITO STUDIO: Telegram assistant for writing accurate TikTok reports",
   "cloudflare": {
     "bindings": {
       "BOT_TOKEN": {

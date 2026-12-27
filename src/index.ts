@@ -199,7 +199,7 @@ async function webhook(req: Request, env: Env, ctx: ExecutionContext): Promise<R
 // ---------------------------------------------------------------- health
 
 interface Health {
-  service: "VITO SHIELD";
+  service: "VITO STUDIO";
   status: "ready" | "setup_incomplete";
   checks: { bot_token: boolean; webhook_secret: boolean; owner_id: boolean; database: boolean; bot_username: boolean; webhook: boolean };
   issue?: SetupIssue;
@@ -208,7 +208,7 @@ interface Health {
 async function health(url: URL, env: Env): Promise<Health> {
   const issue = configIssue(env);
   const h: Health = {
-    service: "VITO SHIELD",
+    service: "VITO STUDIO",
     status: "setup_incomplete",
     checks: {
       bot_token: !!env.BOT_TOKEN && issue !== "token_malformed", webhook_secret: !!env.WEBHOOK_SECRET && issue !== "secret_weak", owner_id: validOwner(env.OWNER_ID),
@@ -265,9 +265,9 @@ function healthPage(h: Health): string {
   ];
   const rows = names.map(([k, n]) => `<li><span>${n}</span><b class="${h.checks[k] ? "ok" : "no"}">${h.checks[k] ? "سليم" : "ناقص"}</b></li>`).join("");
   const note = h.issue ? ISSUE_AR[h.issue] : "الربط مكتمل. أرسل /start إلى البوت للتأكد من الاستقبال.";
-  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>VITO SHIELD</title>
+  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>VITO STUDIO</title>
 <style>:root{color-scheme:light dark}body{font:17px/1.7 system-ui;margin:0 auto;max-width:28rem;padding:2rem 1.25rem}ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid #8884}.ok{color:#1a8a4a}.no{color:#d0453a}</style>
-<h1>VITO SHIELD</h1><p>${note}</p><ul>${rows}</ul></html>`;
+<h1>VITO STUDIO</h1><p>${note}</p><ul>${rows}</ul></html>`;
 }
 
 const SECURITY_HEADERS = {

@@ -4,7 +4,7 @@ import { LIMITS } from "./validate";
 
 const ar = {
   welcome: (name: string) =>
-    `🛡️ <b>أهلاً ${name}، أنا VITO SHIELD</b>\n\n🔎 <b>أرسل أي يوزر تيك توك</b> وأعطيك دولته وعمره وإحصائياته.\n🛡️ أو أساعدك على كتابة بلاغ عن محتوى مخالف لتقدّمه بنفسك.\n\n• أعرض المعلومات العامة فقط، بلا بريد أو أرقام هواتف.\n• أجهّز <b>مسودة</b> فقط ولا أرسل أي بلاغ نيابة عنك.\n• القرار لتيك توك وحده، ولا أضمن حذف محتوى أو حظر حساب.\n• تنتهي جلستك وتُحذف بعد 15 دقيقة من التوقف.\n\nأداة مستقلة غير تابعة لتيك توك. من أين نبدأ؟`,
+    `🛡️ <b>أهلاً ${name}، أنا VITO STUDIO</b>\n\n🔎 <b>أرسل أي يوزر تيك توك</b> وأعطيك دولته وعمره وإحصائياته.\n🛡️ أو أساعدك على كتابة بلاغ عن محتوى مخالف لتقدّمه بنفسك.\n\n• أعرض المعلومات العامة فقط، بلا بريد أو أرقام هواتف.\n• أجهّز <b>مسودة</b> فقط ولا أرسل أي بلاغ نيابة عنك.\n• القرار لتيك توك وحده، ولا أضمن حذف محتوى أو حظر حساب.\n• تنتهي جلستك وتُحذف بعد 15 دقيقة من التوقف.\n\nأداة مستقلة غير تابعة لتيك توك. من أين نبدأ؟`,
   menu: "🏠 <b>القائمة الرئيسية</b>\n\nاختر ما تحتاجه:",
   mInfo: "🔎 معلومات حساب تيك توك",
   askInfo: "🔎 أرسل يوزر الحساب مثل <code>@username</code> أو رابطه.",
@@ -122,7 +122,7 @@ type Texts = typeof ar;
 
 const en: Texts = {
   welcome: (name) =>
-    `🛡️ <b>Hi ${name}, I'm VITO SHIELD</b>\n\n🔎 <b>Send any TikTok username</b> to see its country, age and stats.\n🛡️ Or I can help you write a report about violating content to submit yourself.\n\n• I show public information only, never emails or phone numbers.\n• I only prepare a <b>draft</b>. I never submit reports for you.\n• TikTok alone decides. I cannot guarantee a removal or a ban.\n• Your session is deleted after 15 minutes of inactivity.\n\nIndependent tool, not affiliated with TikTok. Where shall we start?`,
+    `🛡️ <b>Hi ${name}, I'm VITO STUDIO</b>\n\n🔎 <b>Send any TikTok username</b> to see its country, age and stats.\n🛡️ Or I can help you write a report about violating content to submit yourself.\n\n• I show public information only, never emails or phone numbers.\n• I only prepare a <b>draft</b>. I never submit reports for you.\n• TikTok alone decides. I cannot guarantee a removal or a ban.\n• Your session is deleted after 15 minutes of inactivity.\n\nIndependent tool, not affiliated with TikTok. Where shall we start?`,
   menu: "🏠 <b>Main menu</b>\n\nChoose what you need:",
   mInfo: "🔎 TikTok account info",
   askInfo: "🔎 Send the account's <code>@username</code> or link.",
