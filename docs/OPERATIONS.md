@@ -26,18 +26,18 @@ From `npm run costs`. Assumptions: $0.013 per Star (not confirmed by a payout), 
 | --- | --- | --- | --- | --- | --- |
 | PRO | $5.19 | $0.54 | $4.65 (90%) | $3.61 | $1.58 (30%) |
 | VIP | $12.99 | $1.81 | $11.18 (86%) | $12.07 | $0.92 (7%) |
-| BUSINESS | $32.49 | $5.44 | $27.04 (83%) | $36.28 | -$3.80 (-12%) **LOSS** |
+| BUSINESS | $32.49 | $3.75 | $28.74 (88%) | $25.00 | $7.48 (23%) |
 
 | Active users | Credits | Data | Cloudflare | Total cost | Estimated rewards | Estimated profit |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1,000 | 25,507 | $47.95 | $0.00 | $47.95 | $188.17 | $140.22 |
-| 10,000 | 255,070 | $479.53 | $0.00 | $479.53 | $1881.75 | $1402.22 |
-| 50,000 | 1,275,350 | $2397.66 | $5.00 | $2402.66 | $9408.75 | $7006.09 |
-| 100,000 | 2,550,700 | $4795.32 | $5.15 | $4800.47 | $18817.50 | $14017.03 |
+| 1,000 | 24,607 | $46.26 | $0.00 | $46.26 | $188.17 | $141.91 |
+| 10,000 | 246,070 | $462.61 | $0.00 | $462.61 | $1881.75 | $1419.14 |
+| 50,000 | 1,230,350 | $2313.06 | $5.00 | $2318.06 | $9408.75 | $7090.69 |
+| 100,000 | 2,460,700 | $4626.12 | $5.15 | $4631.27 | $18817.50 | $14186.23 |
 
 One-time purchases cost at most $0.02 in data each.
 
-**BUSINESS loses money at full use.** With 200 scans a day instead of 300 its maximum cost is about $25, a 23% margin: `/set plans.business.scans 200`. VIP is close to break-even at full use.
+BUSINESS allows 200 scans a day, not the 300 first planned: at 300 its maximum cost ($36.28) would exceed its reward. VIP is close to break-even at full use.
 
 Unpaid use has a cost too: a free person using all 3 daily scans on new accounts costs up to about $0.34 a month.
 

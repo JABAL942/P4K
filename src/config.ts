@@ -33,7 +33,7 @@ export const DEFAULTS: Config = {
     free: { stars: 0, scans: 3, reports: 0, watch: 0, history: 0, ai: 0, pdf: 0 },
     pro: { stars: 399, scans: 30, reports: 15, watch: 3, history: 30, ai: 5, pdf: 2 },
     vip: { stars: 999, scans: 100, reports: 60, watch: 10, history: 90, ai: 20, pdf: 10 },
-    business: { stars: 2499, scans: 300, reports: 200, watch: 30, history: 180, ai: 60, pdf: 30 },
+    business: { stars: 2499, scans: 200, reports: 200, watch: 30, history: 180, ai: 60, pdf: 30 },
   },
   products: { advanced: 99, engagement: 79, score: 99, compare: 149, value: 149, monitor7: 199, bundle: 349 },
   // The last five have no verified data source or need a paid host: see docs/CAPABILITIES.md.
