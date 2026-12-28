@@ -8,6 +8,8 @@ const S = {
   menu: ["💎 <b>VITO INTEL</b>\n\nأرسل يوزر أو رابط فيديو، أو اختر خدمة:", "💎 <b>VITO INTEL</b>\n\nSend a username or video link, or choose a service:", "💎 <b>VITO INTEL</b>\n\nEnvoyez un nom d'utilisateur ou un lien de vidéo, ou choisissez un service :"],
   scan: ["🔍 فحص حساب", "🔍 Scan account", "🔍 Scanner un compte"],
   download: ["⬇️ تحميل فيديو", "⬇️ Download video", "⬇️ Télécharger une vidéo"],
+  analysis: ["📊 قسم التحليل", "📊 Analysis", "📊 Analyses"],
+  analysisText: ["📊 <b>قسم التحليل</b>\n\nاختر خدمة، ثم أرسل اليوزر:", "📊 <b>Analysis</b>\n\nChoose a service, then send the username:", "📊 <b>Analyses</b>\n\nChoisissez un service, puis envoyez le nom d'utilisateur :"],
   music: ["🎵 الموسيقى", "🎵 Music", "🎵 Musique"],
   search: ["🔎 بحث بالاسم", "🔎 Search by name", "🔎 Recherche par nom"],
   followersList: ["👥 قائمة المتابعين", "👥 Followers list", "👥 Liste des abonnés"],

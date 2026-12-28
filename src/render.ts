@@ -280,18 +280,27 @@ export function searchCard(query: string, found: Person[], ui: UiLang, foot: str
   ].join("\n"), found.map((p) => [{ text: `🔍 @${p.handle}`, callback_data: `r:scan:${p.handle}` }]));
 }
 
+export const viewButton = (ui: UiLang, k: Key): Button => ({ text: tr(ui, k), callback_data: `v:${k}` });
+
+/** Everything that studies an account, behind one button of the main menu. */
+export function analysisPage(ui: UiLang): OutMessage {
+  const v = (k: Key) => viewButton(ui, k);
+  return plain(ui, tr(ui, "analysisText"), [
+    [v("advanced"), v("score")],
+    [v("compare"), v("value")],
+    [v("growth"), v("watch")],
+    [v("region")],
+  ]);
+}
+
 export function menuKeyboard(ui: UiLang, resume?: string): Keyboard {
-  const v = (k: Key): Button => ({ text: tr(ui, k), callback_data: `v:${k}` });
+  const v = (k: Key) => viewButton(ui, k);
   return [
     ...(resume ? [[{ text: tr(ui, "resume"), callback_data: `s:${resume}:resume`, style: "success" } as Button]] : []),
     [{ ...v("scan"), style: "primary" }],
     [v("download"), v("search")],
-    [v("region"), v("advanced")],
-    [v("score"), v("compare")],
-    [v("growth"), v("watch")],
-    [v("value"), v("identity")],
-    [{ ...v("plans"), style: "success" }],
-    [v("invite"), v("account")],
-    [v("settings"), v("support")],
+    [v("analysis")],
+    [{ ...v("plans"), style: "success" }, v("account")],
+    [v("settings")],
   ];
 }

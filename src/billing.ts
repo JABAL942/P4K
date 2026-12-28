@@ -185,6 +185,7 @@ export async function accountView(c: Ctx, head = ""): Promise<OutMessage> {
     ...(undelivered ? [[{ text: tr(ui, "retry"), callback_data: "p:retry", style: "primary" } as Button]] : []),
     [{ text: tr(ui, "seePlans"), callback_data: "v:plans" }],
     ...(sub?.charge ? [[{ text: tr(ui, sub.canceled ? "resumeBtn" : "cancelBtn"), callback_data: sub.canceled ? "p:resume" : "p:cancel" }]] : []),
+    ...(c.cfg.flags.referrals ? [[{ text: tr(ui, "invite"), callback_data: "v:invite" }]] : []),
     [{ text: tr(ui, "historyBtn"), callback_data: "p:history" }],
   ];
   return plain(ui, [

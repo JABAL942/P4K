@@ -79,50 +79,43 @@ export async function readSetup(store: Store): Promise<Setup | null> {
   return raw ? (JSON.parse(raw) as Setup) : null;
 }
 
-const COMMANDS: [string, string, string, string][] = [
-  ["start", "القائمة الرئيسية", "Main menu", "Menu principal"],
-  ["scan", "فحص حساب تيك توك", "Scan a TikTok account", "Scanner un compte TikTok"],
-  ["download", "تحميل فيديو", "Download a video", "Télécharger une vidéo"],
-  ["search", "بحث بالاسم", "Search by name", "Recherche par nom"],
-  ["analyze", "تحليل متقدم", "Advanced analytics", "Analyse avancée"],
-  ["compare", "مقارنة حسابين", "Compare two accounts", "Comparer deux comptes"],
-  ["score", "نقاط VITO", "VITO Score", "Score VITO"],
-  ["watch", "قائمة المتابعة", "Watchlist", "Liste de suivi"],
-  ["plans", "الباقات", "Premium plans", "Abonnements"],
-  ["account", "حسابي", "My account", "Mon compte"],
-  ["invite", "ادعُ أصدقاءك", "Invite friends", "Inviter des amis"],
-  ["newreport", "تجهيز بلاغ", "Prepare a report", "Préparer un signalement"],
-  ["language", "تغيير اللغة", "Change language", "Changer de langue"],
-  ["help", "المساعدة", "Help", "Aide"],
-  ["paysupport", "الدفع والاسترداد", "Payments and refunds", "Paiements et remboursements"],
-  ["terms", "الشروط", "Terms", "Conditions"],
-  ["privacy", "الخصوصية", "Privacy", "Confidentialité"],
-  ["delete", "حذف بياناتي", "Delete my data", "Supprimer mes données"],
+const COMMANDS: [string, string][] = [
+  ["start", "القائمة الرئيسية"],
+  ["scan", "فحص حساب تيك توك"],
+  ["download", "تحميل فيديو"],
+  ["search", "بحث بالاسم"],
+  ["analyze", "تحليل متقدم"],
+  ["compare", "مقارنة حسابين"],
+  ["score", "نقاط VITO"],
+  ["watch", "قائمة المتابعة"],
+  ["plans", "الباقات"],
+  ["account", "حسابي"],
+  ["invite", "ادعُ أصدقاءك"],
+  ["newreport", "تجهيز بلاغ"],
+  ["language", "تغيير اللغة"],
+  ["help", "المساعدة"],
+  ["paysupport", "الدفع والاسترداد"],
+  ["terms", "الشروط"],
+  ["privacy", "الخصوصية"],
+  ["delete", "حذف بياناتي"],
 ];
 const ADMIN = [["admin", "لوحة المالك"], ["money", "الأرباح"], ["config", "الأسعار والميزات"], ["pause", "إيقاف مؤقت"], ["resume", "استئناف الاستقبال"], ["refund", "رد نجوم"]];
-const ABOUT = {
-  ar: ["💎 VITO INTEL: تحليلات تيك توك لصنّاع المحتوى.\n\n🔍 دولة أي حساب وإحصائياته العامة\n📊 تحليل الفيديوهات ونقاط VITO\n⚔️ مقارنة الحسابات ومتابعتها\n\nبيانات عامة فقط. أداة مستقلة غير تابعة لتيك توك.", "تحليلات حسابات تيك توك العامة. أداة مستقلة 💎"],
-  en: ["💎 VITO INTEL: TikTok analytics for creators.\n\n🔍 Any account's region and public stats\n📊 Video analysis and VITO Score\n⚔️ Compare and monitor accounts\n\nPublic data only. Independent, not affiliated with TikTok.", "Public TikTok account analytics. Independent 💎"],
-  fr: ["💎 VITO INTEL : analyses TikTok pour créateurs.\n\n🔍 Région et statistiques publiques d'un compte\n📊 Analyse des vidéos et Score VITO\n⚔️ Comparer et suivre des comptes\n\nDonnées publiques uniquement. Indépendant, non affilié à TikTok.", "Analyses publiques TikTok. Outil indépendant 💎"],
-} as const;
+const ABOUT = ["💎 VITO INTEL: تحليلات تيك توك لصنّاع المحتوى.\n\n🔍 دولة أي حساب وإحصائياته العامة\n⬇️ تحميل الفيديوهات العامة وصور المنشورات\n📊 تحليل الفيديوهات ونقاط VITO\n⚔️ مقارنة الحسابات ومتابعتها\n\nبيانات عامة فقط. أداة مستقلة غير تابعة لتيك توك.", "تحليلات حسابات تيك توك العامة. أداة مستقلة 💎"] as const;
 
 /** Name, command list and profile texts. Cosmetic, so failures are ignored. */
 async function describeBot(env: Env, tg: Telegram) {
-  const list = (i: 1 | 2 | 3) => COMMANDS.map((c) => ({ command: c[0], description: c[i] }));
+  const describe = (list: string[][]) => list.map(([command, description]) => ({ command, description }));
   const scope = { type: "all_private_chats" };
   await Promise.all([
     tg.call("setMyName", { name: "VITO INTEL" }),
-    ...(["ar", "en", "fr"] as const).flatMap((code, i) => {
-      // Arabic is what everybody else sees.
-      const lang = code === "ar" ? {} : { language_code: code };
-      return [
-        tg.call("setMyCommands", { commands: list((i + 1) as 1 | 2 | 3), scope, ...lang }),
-        tg.call("setMyDescription", { description: ABOUT[code][0], ...lang }),
-        tg.call("setMyShortDescription", { short_description: ABOUT[code][1], ...lang }),
-      ];
-    }),
+    // The English and French versions of earlier releases are replaced as well.
+    ...[{}, { language_code: "en" }, { language_code: "fr" }].flatMap((lang) => [
+      tg.call("setMyCommands", { commands: describe(COMMANDS), scope, ...lang }),
+      tg.call("setMyDescription", { description: ABOUT[0], ...lang }),
+      tg.call("setMyShortDescription", { short_description: ABOUT[1], ...lang }),
+    ]),
     ...(validOwner(env.OWNER_ID)
-      ? [tg.call("setMyCommands", { commands: [...ADMIN.map(([command, description]) => ({ command, description })), ...list(1)], scope: { type: "chat", chat_id: Number(env.OWNER_ID) } })]
+      ? [tg.call("setMyCommands", { commands: describe([...ADMIN, ...COMMANDS]), scope: { type: "chat", chat_id: Number(env.OWNER_ID) } })]
       : []),
   ]);
 }

@@ -5,7 +5,7 @@ import { parseHandle, parsePost, postUrl } from "./provider";
 import type { Service, Session, UiLang } from "./types";
 import { LIMITS, cleanText } from "./validate";
 
-export type View = "home" | "welcome" | "help" | "terms" | "privacy" | "settings" | "support" | "plans" | "account" | "watch" | "invite" | "identity" | "history";
+export type View = "home" | "welcome" | "help" | "terms" | "privacy" | "settings" | "support" | "plans" | "account" | "watch" | "invite" | "identity" | "history" | "analysis";
 
 /** What to do next. Decided here without any I/O, carried out by perform(). */
 export type Action =
@@ -22,7 +22,7 @@ export interface Routed { session: Session | null; action: Action; setLang?: UiL
 
 const SERVICES: Service[] = ["scan", "region", "advanced", "engagement", "score", "compare", "value", "bundle", "growth", "watch", "download", "search", "followers", "following"];
 /** Menu buttons that lead to a page. All others first ask for a username. */
-const VIEWS: View[] = ["home", "help", "terms", "privacy", "settings", "support", "plans", "account", "watch", "invite", "identity", "history"];
+const VIEWS: View[] = ["home", "help", "terms", "privacy", "settings", "support", "plans", "account", "watch", "invite", "identity", "history", "analysis"];
 const COMMAND_VIEW: Record<string, View> = {
   help: "help", terms: "terms", privacy: "privacy", settings: "settings", language: "settings", support: "support", paysupport: "support",
   plans: "plans", subscribe: "plans", subscription: "plans", premium: "plans", account: "account", watch: "watch", watchlist: "watch", invite: "invite", history: "history",

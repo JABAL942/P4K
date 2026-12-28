@@ -31,9 +31,8 @@ function getStore(env: Env): Promise<Store> {
 
 const telegram = (env: Env) => new Telegram(env.BOT_TOKEN!, env.TELEGRAM_TEST === "1");
 
-/** The language chosen in the bot, else a guess from the Telegram app. */
-const uiLang = (saved: UiLang | null, code: string | undefined): UiLang =>
-  saved ?? (code?.startsWith("fr") ? "fr" : code?.startsWith("en") ? "en" : "ar");
+/** Arabic, whatever language the Telegram app uses, until the person picks another in the settings. */
+const uiLang = (saved: UiLang | null): UiLang => saved ?? "ar";
 
 const isOwner = (env: Env, id: number) => env.OWNER_ID?.trim() === String(id);
 const tellOwner = async (env: Env, tg: Telegram, text: string) => {
@@ -53,7 +52,7 @@ async function closeContext(c: Ctx) {
 
 // --------------------------------------------------------------- webhook
 
-interface TgUser { id: number; is_bot?: boolean; first_name?: string; language_code?: string }
+interface TgUser { id: number; is_bot?: boolean; first_name?: string }
 interface TgChat { id: number; type: string }
 interface TgMessage { message_id: number; from?: TgUser; chat: TgChat; text?: string; successful_payment?: TgPayment; refunded_payment?: TgPayment }
 interface Update {
@@ -70,7 +69,7 @@ async function handlePayment(paid: TgPayment | undefined, refunded: TgPayment | 
   const now = Date.now();
   try {
     const state = await store.load(from.id, now);
-    const ui = uiLang(state.lang, from.language_code);
+    const ui = uiLang(state.lang);
     const product = (name: string) => `<b>${name}</b>`;
     if (refunded) {
       await store.undoPayment(from.id, refunded.telegram_payment_charge_id, now);
@@ -124,13 +123,13 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
     const now = Date.now();
     try {
       const state = await store.load(q.from.id, now);
-      const ok = !state.blocked && (await answerCheckout(q, state.config, isOwner(env, q.from.id), store, tg, uiLang(state.lang, q.from.language_code), now));
+      const ok = !state.blocked && (await answerCheckout(q, state.config, isOwner(env, q.from.id), store, tg, uiLang(state.lang), now));
       if (state.blocked) await tg.call("answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: false, error_message: tr("ar", "badCheckout") });
       if (!ok) ctx.waitUntil(store.bump(["pay_failed"]).catch(() => log("stats_failed")));
     } catch {
       // Without storage a purchase could not be recorded, so it is refused.
       log("error", "checkout_storage");
-      await tg.call("answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: false, error_message: tr(uiLang(null, q.from.language_code), "badCheckout") });
+      await tg.call("answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: false, error_message: tr(uiLang(null), "badCheckout") });
     }
     return true;
   }
@@ -190,7 +189,7 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
       const count = fresh ? 1 : state.winCount + 1;
       if (count > RATE.max + 1) return true; // Notice already sent: drop without writing.
 
-      const ui = uiLang(state.lang, from.language_code);
+      const ui = uiLang(state.lang);
       const lang = ui === "fr" ? "en" : ui;
       const t = T[lang];
       const owner = isOwner(env, from.id);

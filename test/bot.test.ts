@@ -48,12 +48,19 @@ describe("webhook authentication", () => {
 });
 
 describe("menu and commands", () => {
-  it("/start greets by name, escaped, with every service in the menu", async () => {
+  it("/start greets by name, escaped, with a short menu that leads to every service", async () => {
     const u = textUpdate(1, "/start");
     u.message.from.first_name = "<b>Ali</b>";
     await post(u);
     expect(tg.last.text).toContain("&lt;b&gt;Ali");
-    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["scan", "download", "search", "region", "advanced", "score", "compare", "growth", "watch", "value", "identity", "plans", "invite", "account", "settings", "support"].map((x) => `v:${x}`));
+    expect(new Person(tg, 1).buttons.map((b) => b.callback_data)).toEqual(["scan", "download", "search", "analysis", "plans", "account", "settings"].map((x) => `v:${x}`));
+    const p = new Person(tg, 1);
+    const nested: Record<string, string[]> = { analysis: ["advanced", "score", "compare", "value", "growth", "watch", "region"], account: ["invite"], settings: ["support", "identity"] };
+    for (const [page, inside] of Object.entries(nested)) {
+      await p.tapData(`v:${page}`);
+      expect(p.buttons.map((b) => b.callback_data)).toEqual(expect.arrayContaining([...inside.map((x) => `v:${x}`), "m:home"]));
+    }
+    await post(u);
     expect(tg.last.link_preview_options.is_disabled).toBe(true);
   });
   it("every menu button and every nested button answers", async () => {

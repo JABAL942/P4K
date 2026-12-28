@@ -1,6 +1,6 @@
 import { accountView, historyView, planCheckout, plansView, setRenewal, supportView } from "./billing";
 import type { Ctx } from "./context";
-import { homeRow, menuKeyboard, plain } from "./render";
+import { analysisPage, homeRow, menuKeyboard, plain, viewButton } from "./render";
 import type { Action, View } from "./router";
 import { checkout, deliverAll, runService } from "./service";
 import { tr } from "./text";
@@ -19,6 +19,7 @@ async function view(c: Ctx, v: View, session: Session | null, firstName: string)
       const name = escapeHtml([...cleanText(firstName).replace(/\n/g, " ")].slice(0, 40).join("")) || FALLBACK_NAME[ui];
       return { text: tr(ui, "welcome", name), keyboard: menu };
     }
+    case "analysis": return analysisPage(ui);
     case "help": return plain(ui, tr(ui, "help"));
     case "terms": return plain(ui, tr(ui, "terms"));
     case "privacy": return plain(ui, tr(ui, "privacy"), [[{ text: tr(ui, "deleteBtn"), callback_data: "m:delete", style: "danger" }]]);
@@ -26,6 +27,7 @@ async function view(c: Ctx, v: View, session: Session | null, firstName: string)
       text: tr(ui, "settingsText"),
       keyboard: [
         [{ text: "العربية", callback_data: "l:ar" }, { text: "English", callback_data: "l:en" }, { text: "Français", callback_data: "l:fr" }],
+        [viewButton(ui, "support"), viewButton(ui, "identity")],
         [{ text: tr(ui, "helpBtn"), callback_data: "v:help" }],
         [{ text: tr(ui, "privacyBtn"), callback_data: "v:privacy" }, { text: tr(ui, "termsBtn"), callback_data: "v:terms" }],
         [{ text: tr(ui, "deleteBtn"), callback_data: "m:delete", style: "danger" }],

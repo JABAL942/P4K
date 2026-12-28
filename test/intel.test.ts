@@ -60,11 +60,11 @@ describe("scan", () => {
     for (const x of ["الأردن", "🇯🇴", "104,641", "2019-03-03", "2026-09-07", "لا يظهر تعديل", "&lt;b&gt;Demo", "المتبقي اليوم: 2", "ليست موقع الشخص", "آخر تحديث"]) expect(p.screen.text).toContain(x);
     expect(p.screen.text).not.toMatch(/example\.com|1970/);
   });
-  it("suggests the Telegram app's language and remembers a manual choice", async () => {
+  it("starts in Arabic whatever the Telegram app uses, and remembers a manual choice", async () => {
     const u: any = textUpdate(1, "/start");
     u.message.from.language_code = "fr-CA";
     await post(u);
-    expect(tg.last.text).toContain("Bonjour");
+    expect(tg.last.text).toContain("أهلاً");
     const p = person(1);
     await p.say("/language");
     await p.tap("Français");
@@ -162,6 +162,7 @@ describe("reports", () => {
   it("gives one free advanced analysis with its sample and correct numbers", async () => {
     const p = person(1);
     await p.say("/start");
+    await p.tap("قسم التحليل");
     await p.tap("تحليل متقدم");
     await p.say("not valid!");
     expect(p.screen.text).toContain("ليس يوزر صحيحاً");
