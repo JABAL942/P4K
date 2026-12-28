@@ -1,7 +1,7 @@
 import { PLAN_IDS, PRODUCTS, type PlanId, type Product } from "./config";
 import { randomId } from "./crypto";
 import type { Input } from "./flow";
-import { parseHandle } from "./provider";
+import { parseHandle, parsePost, postUrl } from "./provider";
 import type { Service, Session, UiLang } from "./types";
 import { LIMITS, cleanText } from "./validate";
 
@@ -20,7 +20,7 @@ export type Action =
 
 export interface Routed { session: Session | null; action: Action; setLang?: UiLang; ref?: string }
 
-const SERVICES: Service[] = ["scan", "region", "advanced", "engagement", "score", "compare", "value", "bundle", "growth", "watch"];
+const SERVICES: Service[] = ["scan", "region", "advanced", "engagement", "score", "compare", "value", "bundle", "growth", "watch", "download", "search", "followers", "following"];
 /** Menu buttons that lead to a page. All others first ask for a username. */
 const VIEWS: View[] = ["home", "help", "terms", "privacy", "settings", "support", "plans", "account", "watch", "invite", "identity", "history"];
 const COMMAND_VIEW: Record<string, View> = {
@@ -28,7 +28,7 @@ const COMMAND_VIEW: Record<string, View> = {
   plans: "plans", subscribe: "plans", subscription: "plans", premium: "plans", account: "account", watch: "watch", watchlist: "watch", invite: "invite", history: "history",
 };
 const COMMAND_SERVICE: Record<string, Service> = {
-  scan: "scan", info: "scan", region: "region", analyze: "advanced", engagement: "engagement", compare: "compare", score: "score", value: "value", growth: "growth", bundle: "bundle",
+  scan: "scan", info: "scan", region: "region", analyze: "advanced", engagement: "engagement", compare: "compare", score: "score", value: "value", growth: "growth", bundle: "bundle", download: "download", search: "search",
 };
 
 const isReport = (s: Session | null) => !!(s?.type || s?.sub);
@@ -45,8 +45,13 @@ export function routeInput(session: Session | null, input: Input): Routed | null
   });
   /** One username, or two for a comparison; asks for whatever is missing. */
   const service = (svc: Service, words: string[], first?: string): Routed => {
-    const found = words.map(parseHandle);
     if (!words.length) return question(svc, first);
+    if (svc === "download") {
+      const url = parsePost(words.join(" "));
+      return url ? go({ do: "run", svc, handles: [url] }) : question(svc, undefined, "invalid");
+    }
+    if (svc === "search") return go({ do: "run", svc, handles: [[...words.join(" ")].slice(0, 50).join("")] });
+    const found = words.map(parseHandle);
     if (found.some((h) => !h) || found.length > (svc === "compare" && !first ? 2 : 1)) return question(svc, first, "invalid");
     const handles = [...(first ? [first] : []), ...(found as string[])];
     if (svc !== "compare") return go({ do: "run", svc, handles });
@@ -72,6 +77,8 @@ export function routeInput(session: Session | null, input: Input): Routed | null
     if (ask) return service(ask.svc, words, ask.first);
     // While a report is being written, a username belongs to that report.
     if (isReport(session)) return null;
+    const post = parsePost(text);
+    if (post) return go({ do: "run", svc: "download", handles: [post] });
     return parseHandle(text) ? go({ do: "run", svc: "scan", handles: [parseHandle(text)!] }) : null;
   }
 
@@ -82,6 +89,7 @@ export function routeInput(session: Session | null, input: Input): Routed | null
     case "v":
       if (VIEWS.includes(a as View)) return go({ do: "view", view: a as View, edit: true });
       return SERVICES.includes(a as Service) ? question(a as Service, undefined, undefined, true) : null;
+    case "d": return a === "music" && h && /^\d{8,25}$/.test(c) ? go({ do: "run", svc: "music", handles: [postUrl(b, c)] }) : null;
     case "r": {
       if (!SERVICES.includes(a as Service) || !h) return null;
       if (a !== "compare") return go({ do: "run", svc: a as Service, handles: [h] });

@@ -2,12 +2,12 @@ import { MIN_SAMPLE, type Snapshot } from "./analytics";
 import { canPay, invoice, locked, plansView, productPayload, parsePayload } from "./billing";
 import { PLAN_IDS, type Flag, type Product } from "./config";
 import { FOREVER, type Ctx } from "./context";
-import type { Failure } from "./provider";
-import { day, plain, profileCard, regionCard, renderGrowth, renderReport, type Loaded, type ReportService } from "./render";
+import { postUrl, type Failure, type Profile } from "./provider";
+import { day, listCard, plain, postCard, profileCard, regionCard, renderGrowth, renderReport, searchCard, type Loaded, type ReportService } from "./render";
 import type { Payment } from "./storage";
 import { tr, type Key } from "./text";
 import type { OutMessage, Service } from "./types";
-import { escapeHtml } from "./validate";
+import { escapeHtml, hasPersonal } from "./validate";
 import { startWatch, watchProblem } from "./watch";
 
 const DAY = 86_400_000;
@@ -34,29 +34,92 @@ const markSeen = (c: Ctx, svc: string, handles: string[]) => c.store.take(c.user
 
 // ----------------------------------------------------------------- scan
 
-export async function scan(c: Ctx, handle: string, svc: "scan" | "region" = "scan"): Promise<OutMessage> {
+type Metered = { deny: OutMessage } | { left: number | null; undo: () => Promise<void>; done: (...also: string[]) => Promise<void> };
+
+/** Counts one lookup against today's allowance, then against earned extras. */
+async function meter(c: Ctx, svc: Service, key: string): Promise<Metered> {
+  const nothing = async () => {};
+  if (c.owner) return { left: null, undo: nothing, done: nothing };
   const today = Math.floor(c.now / DAY);
   const scope = `scan:${today}`;
   const max = c.cfg.plans[c.ent.plan].scans;
-  let left: number | null = null;
-  let bonus = false;
-  const again = !c.owner && (await seen(c, "scan", [handle]));
-  if (again) left = Math.max(0, max - (await c.store.used(c.userId, scope)));
-  else if (!c.owner) {
-    const used = await c.store.take(c.userId, scope, today, max);
-    if (used !== null) left = max - used;
-    else if (await c.store.spendBonus(c.uid, "scans", 1)) [left, bonus] = [0, true];
-    else return plain(c.ui, tr(c.ui, "scanLimit", max), [[{ text: tr(c.ui, "seePlans"), callback_data: "v:plans" }], [{ text: tr(c.ui, "invite"), callback_data: "v:invite" }]]);
+  if (await seen(c, svc, [key])) return { left: Math.max(0, max - (await c.store.used(c.userId, scope))), undo: nothing, done: nothing };
+  const done = async (...also: string[]) => { for (const k of new Set([key, ...also])) await markSeen(c, svc, [k]); };
+  const used = await c.store.take(c.userId, scope, today, max);
+  if (used !== null) return { left: max - used, undo: () => c.store.refund(c.userId, scope), done };
+  if (await c.store.spendBonus(c.uid, "scans", 1)) return { left: 0, undo: async () => { await c.store.addBonus(c.uid, "scans", 1); }, done };
+  return { deny: plain(c.ui, tr(c.ui, "scanLimit", max), [[{ text: tr(c.ui, "seePlans"), callback_data: "v:plans" }], [{ text: tr(c.ui, "invite"), callback_data: "v:invite" }]]) };
+}
+const leftLine = (c: Ctx, left: number | null) => (left === null ? "" : `<i>${tr(c.ui, "scansLeft", left)}</i>`);
+
+/** The lists of small or private accounts are not shown, as with monitoring. */
+const listable = (c: Ctx, p: Profile) => c.cfg.flags.lists && !watchProblem(p, c.cfg);
+
+async function download(c: Ctx, url: string, music: boolean): Promise<OutMessage> {
+  if (!c.cfg.flags.download) return plain(c.ui, tr(c.ui, "off"));
+  const m = await meter(c, "download", url);
+  if ("deny" in m) return m.deny;
+  const p = await c.provider.post(url);
+  if (typeof p === "string") {
+    if (p === "missing") return plain(c.ui, tr(c.ui, "missingPost"));
+    await m.undo();
+    return problem(c, p);
   }
+  c.stats.push("lookups");
+  // Under its full address too, so that the music of the same post is not counted again.
+  await m.done(postUrl(p.handle, p.id));
+  return postCard(p, c.ui, leftLine(c, m.left), music);
+}
+
+async function search(c: Ctx, query: string): Promise<OutMessage> {
+  if (!c.cfg.flags.search) return plain(c.ui, tr(c.ui, "off"));
+  // Finding the person behind a phone number or an email is not offered.
+  if (hasPersonal(query)) return plain(c.ui, tr(c.ui, "searchPersonal"));
+  const m = await meter(c, "search", query.toLowerCase());
+  if ("deny" in m) return m.deny;
+  const found = await c.provider.search(query);
+  if (typeof found === "string") {
+    await m.undo();
+    return problem(c, found);
+  }
+  c.stats.push("lookups");
+  await m.done();
+  return searchCard(query, found, c.ui, leftLine(c, m.left));
+}
+
+async function people(c: Ctx, kind: "followers" | "following", handle: string): Promise<OutMessage> {
+  if (!c.cfg.flags.lists) return plain(c.ui, tr(c.ui, "off"));
+  const m = await meter(c, kind, handle);
+  if ("deny" in m) return m.deny;
+  const p = await c.provider.profile(handle);
+  if (typeof p === "string") {
+    if (p === "failed") await m.undo();
+    return problem(c, p);
+  }
+  if (!listable(c, p)) return plain(c.ui, tr(c.ui, "listPrivate", c.cfg.watchMinFollowers));
+  const l = await c.provider.list(kind, handle);
+  if (typeof l === "string") {
+    await m.undo();
+    return problem(c, l);
+  }
+  c.stats.push("lookups");
+  await m.done();
+  return listCard(kind, handle, l, c.ui, leftLine(c, m.left));
+}
+
+export async function scan(c: Ctx, handle: string, svc: "scan" | "region" = "scan"): Promise<OutMessage> {
+  const m = await meter(c, "scan", handle);
+  if ("deny" in m) return m.deny;
+  const { left } = m;
   const p = await c.provider.profile(handle);
   if (typeof p === "string") {
     c.stats.push("scan_failed");
     // The data source charges for unknown accounts, so only its own failures are given back.
-    if (p === "failed" && !c.owner && !again) await (bonus ? c.store.addBonus(c.uid, "scans", 1) : c.store.refund(c.userId, scope));
+    if (p === "failed") await m.undo();
     return problem(c, p);
   }
   c.stats.push("lookups");
-  if (!c.owner && !again) await markSeen(c, "scan", [handle]);
+  await m.done();
   if (c.person?.ref_by && !c.person.qualified && c.cfg.flags.referrals) {
     if (await c.store.qualify(c.uid, c.person.ref_by, c.cfg.referralMonthlyCap, c.now)) c.stats.push("referrals");
   }
@@ -66,7 +129,7 @@ export async function scan(c: Ctx, handle: string, svc: "scan" | "region" = "sca
   ].join("\n");
   // Asked for last, so that unknown accounts cost one credit instead of two.
   const region = await c.provider.region(handle);
-  return svc === "region" ? regionCard(p, region, c.ui, foot) : profileCard(p, region, c.ui, c.now, foot);
+  return svc === "region" ? regionCard(p, region, c.ui, foot) : profileCard(p, region, c.ui, c.now, foot, listable(c, p));
 }
 
 // -------------------------------------------------------------- reports
@@ -163,6 +226,11 @@ export async function runService(c: Ctx, svc: Service, handles: string[]): Promi
     case "scan":
     case "region": return scan(c, h, svc);
     case "watch": return watch(c, h);
+    case "download":
+    case "music": return download(c, h, svc === "music");
+    case "search": return search(c, h);
+    case "followers":
+    case "following": return people(c, svc, h);
     case "growth": {
       const m = await monitored(c, h);
       return renderGrowth(h, m?.snaps ?? [], c.ui, m?.since ?? null);

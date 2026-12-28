@@ -161,6 +161,11 @@ async function handleUpdate(u: Update, env: Env, tg: Telegram, ctx: ExecutionCon
   if (cb) ctx.waitUntil(tg.call("answerCallbackQuery", { callback_query_id: cb.id }));
 
   const deliver = async (m: OutMessage): Promise<ApiResult> => {
+    if (m.media) {
+      const r = await tg.media(chat.id, m.media, m.text, m.keyboard);
+      if (r.ok || r.code === 403) return r;
+      return tg.send(chat.id, m.media.fallback.text, m.media.fallback.keyboard);
+    }
     if (m.photo) {
       const r = await tg.photo(chat.id, m.photo, m.text, m.keyboard);
       // Telegram could not load the picture: the text alone is still useful.

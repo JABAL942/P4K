@@ -1,6 +1,6 @@
 import { WEIGHTS, analyze, growth, score, sponsorship, type Analysis, type Part, type Snapshot, type Video } from "./analytics";
 import type { Config } from "./config";
-import type { Profile } from "./provider";
+import { postUrl, type PeopleList, type Person, type Post, type Profile } from "./provider";
 import { ltr, tr, type Key } from "./text";
 import type { Button, Keyboard, OutMessage, Service, UiLang } from "./types";
 import { cleanText, escapeHtml, redactPersonal } from "./validate";
@@ -46,7 +46,7 @@ function span(months: number, ui: UiLang): string {
 }
 
 /** Fits a photo caption: Telegram allows 1024 visible characters. */
-export function profileCard(p: Profile, region: string, ui: UiLang, now: number, foot: string): OutMessage {
+export function profileCard(p: Profile, region: string, ui: UiLang, now: number, foot: string, lists = false): OutMessage {
   const none = tr(ui, "unknown");
   const months = Math.floor((now - p.created * 1000) / DAY / 30.44);
   const bio = cut(redactPersonal(cleanText(p.bio), tr(ui, "hidden")), 140);
@@ -78,6 +78,7 @@ export function profileCard(p: Profile, region: string, ui: UiLang, now: number,
     keyboard: [
       [{ ...run(ui, "advanced", p.handle), style: "primary" }, run(ui, "score", p.handle)],
       [{ text: tr(ui, "compare"), callback_data: `x:cmp:${p.handle}` }, run(ui, "value", p.handle)],
+      ...(lists ? [(["followers", "following"] as const).map((k): Button => ({ text: tr(ui, `${k}List`), callback_data: `r:${k}:${p.handle}` }))] : []),
       [watchButton(ui, p.handle), { text: tr(ui, "openAccount"), url: `https://www.tiktok.com/@${p.handle}` }],
       [{ text: tr(ui, "copyId"), copy_text: { text: p.id } }, ...homeRow(ui)],
     ],
@@ -235,11 +236,56 @@ export function regionCard(p: Profile, region: string, ui: UiLang, foot: string)
   };
 }
 
+/** Telegram loads files of up to 20 MB from an address. */
+const REMOTE_MAX = 20_000_000;
+
+/** The post with its files, or only its music. */
+export function postCard(p: Post, ui: UiLang, foot: string, music = false): OutMessage {
+  const about = cut(redactPersonal(cleanText(p.text), tr(ui, "hidden")), 300);
+  const text = music
+    ? `🎵 <b>${escapeHtml(cut(cleanText(p.musicTitle), 100))}</b>\n\n<i>${tr(ui, "rights")}</i>\n${foot}`
+    : [
+        `<b>${ltr(at(p.handle))}</b> · ${day(p.at * 1000)}`,
+        ...(about ? [`<blockquote>${escapeHtml(about)}</blockquote>`] : []),
+        `👁 <b>${int(p.views)}</b> ${tr(ui, "views")}`,
+        `❤️ <b>${int(p.likes)}</b> · 💬 <b>${int(p.comments)}</b> · 🔁 <b>${int(p.shares)}</b> · 🔖 <b>${int(p.saves)}</b>`,
+        ...(p.photos.length ? [`🖼 ${p.photos.length}`] : p.seconds ? [`⏱ ${ltr(`${Math.floor(p.seconds / 60)}:${String(p.seconds % 60).padStart(2, "0")}`)}`] : []),
+        "", `<i>${tr(ui, "rights")}</i>`, foot,
+      ].join("\n");
+  const keyboard: Keyboard = [
+    [...(p.music && !music ? [{ text: tr(ui, "music"), callback_data: `d:music:${p.handle}:${p.id}` }] : []), run(ui, "scan", p.handle)],
+    [{ text: tr(ui, "openPost"), url: postUrl(p.handle, p.id) }, ...homeRow(ui)],
+  ];
+  const urls = music ? [p.music] : p.photos.length ? p.photos : [p.video];
+  const known = urls.filter(Boolean);
+  const link: Button[] = known.length ? [{ text: tr(ui, "openFile"), url: known[0]! }] : [];
+  const fallback = { text: `${text}\n\n${tr(ui, known.length ? "fileLink" : "noFile")}`, keyboard: link.length ? [link, ...keyboard] : keyboard };
+  if (!known.length || (!music && !p.photos.length && p.bytes > REMOTE_MAX)) return fallback;
+  return { text, keyboard, media: { kind: music ? "audio" : p.photos.length ? "photos" : "video", urls: known, fallback } };
+}
+
+const personLine = (p: Person) => `<a href="https://www.tiktok.com/@${p.handle}">${ltr(at(p.handle))}</a>${p.verified ? " ✔️" : ""} · 👥 ${int(p.followers)}`;
+
+export function listCard(kind: "followers" | "following", handle: string, l: PeopleList, ui: UiLang, foot: string): OutMessage {
+  const title = tr(ui, kind === "followers" ? "followersList" : "followingList");
+  return plain(ui, [
+    `${title} · <b>${ltr(at(handle))}</b>`, `<i>${tr(ui, "listNote", l.people.length, int(l.total))}</i>`, "",
+    ...(l.people.length ? l.people.map(personLine) : [tr(ui, "listEmpty")]), "", foot,
+  ].join("\n"), [[run(ui, "scan", handle)]]);
+}
+
+export function searchCard(query: string, found: Person[], ui: UiLang, foot: string): OutMessage {
+  return plain(ui, [
+    `${tr(ui, "search")} · <b>${escapeHtml(query)}</b>`, "", ...(found.length ? found.map(personLine) : [tr(ui, "searchNone")]), "", foot,
+  ].join("\n"), found.map((p) => [{ text: `🔍 @${p.handle}`, callback_data: `r:scan:${p.handle}` }]));
+}
+
 export function menuKeyboard(ui: UiLang, resume?: string): Keyboard {
   const v = (k: Key): Button => ({ text: tr(ui, k), callback_data: `v:${k}` });
   return [
     ...(resume ? [[{ text: tr(ui, "resume"), callback_data: `s:${resume}:resume`, style: "success" } as Button]] : []),
     [{ ...v("scan"), style: "primary" }],
+    [v("download"), v("search")],
     [v("region"), v("advanced")],
     [v("score"), v("compare")],
     [v("growth"), v("watch")],

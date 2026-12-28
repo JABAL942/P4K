@@ -3,7 +3,7 @@ import type { Telegram } from "./telegram";
 import type { Env } from "./types";
 
 export const WEBHOOK_PATH = "/webhook";
-const HOOK_VERSION = "6"; // Raise to re-apply webhook, commands and texts on the next check.
+const HOOK_VERSION = "7"; // Raise to re-apply webhook, commands and texts on the next check.
 export const ALLOWED_UPDATES = ["message", "callback_query", "pre_checkout_query", "my_chat_member"];
 
 export interface WebhookInfo { url: string; pending_update_count: number; last_error_date?: number; last_error_message?: string }
@@ -82,6 +82,8 @@ export async function readSetup(store: Store): Promise<Setup | null> {
 const COMMANDS: [string, string, string, string][] = [
   ["start", "القائمة الرئيسية", "Main menu", "Menu principal"],
   ["scan", "فحص حساب تيك توك", "Scan a TikTok account", "Scanner un compte TikTok"],
+  ["download", "تحميل فيديو", "Download a video", "Télécharger une vidéo"],
+  ["search", "بحث بالاسم", "Search by name", "Recherche par nom"],
   ["analyze", "تحليل متقدم", "Advanced analytics", "Analyse avancée"],
   ["compare", "مقارنة حسابين", "Compare two accounts", "Comparer deux comptes"],
   ["score", "نقاط VITO", "VITO Score", "Score VITO"],

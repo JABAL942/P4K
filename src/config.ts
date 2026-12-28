@@ -5,7 +5,7 @@ export interface Plan { stars: number; scans: number; reports: number; watch: nu
 
 export type Product = "advanced" | "engagement" | "score" | "compare" | "value" | "monitor7" | "bundle";
 export const PRODUCTS: Product[] = ["advanced", "engagement", "score", "compare", "value", "monitor7", "bundle"];
-export type Flag = "analytics" | "score" | "compare" | "value" | "watch" | "referrals" | "products" | "ai" | "pdf" | "live" | "audience" | "similar";
+export type Flag = "analytics" | "score" | "compare" | "value" | "watch" | "referrals" | "products" | "ai" | "pdf" | "live" | "audience" | "similar" | "download" | "search" | "lists";
 
 export interface Config {
   /** off: nothing is sold. test: only the owner can buy. live: open to everyone. */
@@ -39,6 +39,7 @@ export const DEFAULTS: Config = {
   // The last five have no verified data source or need a paid host: see docs/CAPABILITIES.md.
   flags: {
     analytics: true, score: true, compare: true, value: true, watch: true, referrals: true, products: true,
+    download: true, search: true, lists: true,
     ai: false, pdf: false, live: false, audience: false, similar: false,
   },
   trial: 1, usdPerStar: 0.013, usdPerCredit: 0.00188, usdHosting: 0, cpm: { low: 3, mid: 8, high: 15 },

@@ -28,7 +28,8 @@ export type Step =
   | "type" | "sub" | "cat" | "urgent" | "role"
   | "target" | "desc" | "when" | "review" | "edit" | "done";
 
-export type Service = "scan" | "region" | "advanced" | "engagement" | "score" | "compare" | "value" | "bundle" | "growth" | "watch";
+export type Service = "scan" | "region" | "advanced" | "engagement" | "score" | "compare" | "value" | "bundle" | "growth" | "watch"
+  | "download" | "music" | "search" | "followers" | "following";
 
 /** Lives encrypted in D1 for at most 15 minutes after the last interaction. */
 export interface Session {
@@ -61,7 +62,11 @@ export interface Button {
 }
 export type Keyboard = Button[][];
 
+/** Files Telegram loads by address. When it cannot, the fallback is sent instead. */
+export interface Media { kind: "video" | "audio" | "photos"; urls: string[]; fallback: { text: string; keyboard: Keyboard } }
+
 export interface OutMessage {
+  media?: Media;
   /** Sent as a photo with the text below it. */
   photo?: string;
   text: string;

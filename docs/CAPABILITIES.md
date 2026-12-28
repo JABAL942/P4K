@@ -12,6 +12,10 @@ Cost: 1 credit is about $0.0019 ($47 for 25,000). Results are reused for 6 hours
 | Comparison | Two profiles and video lists | ScrapeCreators | API key | 2-4 credits | Built, tested | Growth only for accounts the user monitors |
 | Marketing value | Median views, engagement | Own formula | None | 1-2 credits | Built, tested | Assumed CPM, not market data; no content category |
 | Watchlist, growth | Daily public profile | ScrapeCreators | API key | 1 credit a day | Built, tested | 1,000+ followers and public only; a rename shows as "gone", without the new name |
+| Video, photo and music download, post stats | One public post | ScrapeCreators | API key | 1 credit | Built, tested with fakes | Telegram loads files up to 20 MB; larger ones become a temporary link. Photo posts and short links not yet seen live |
+| Search by name | Public user search | ScrapeCreators | API key | 1 credit | Built, tested | 8 results; never by phone or email |
+| Followers and following lists | First public page | ScrapeCreators | API key | 1-2 credits | Built, tested | 15 entries; public accounts with 1,000+ followers only |
+| Stories, account level | - | None verified | - | - | Not built | Not sold |
 | Stars payments, plans, purchases, refunds | Telegram payments | Bot API | Bot token | None | Built, tested with a fake Telegram | **No real or test-server payment made yet.** Off by default |
 | Referrals, owner dashboard, alerts, CSV export | Own database | D1 | Owner ID | None | Built, tested | Lives inside Telegram, not on a website |
 | Identity protection | Two profiles | User's own review | None | As a scan | Guide, comparison and report helper | No automatic search for look-alikes; not sold |

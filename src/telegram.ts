@@ -1,4 +1,4 @@
-import type { Keyboard } from "./types";
+import type { Keyboard, Media } from "./types";
 
 /**
  * retry:   Telegram definitely did not process the call (429, 5xx, no connection).
@@ -19,10 +19,10 @@ export class Telegram {
     private sleep: Sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   ) {}
 
-  async call<T = unknown>(method: string, body: object | FormData = {}): Promise<ApiResult<T>> {
+  async call<T = unknown>(method: string, body: object | FormData = {}, timeout = 8000): Promise<ApiResult<T>> {
     let last: ApiResult<T> = { ok: false, kind: "retry", code: 0 };
     for (let attempt = 0; attempt < 3; attempt++) {
-      const { res, wait } = await this.once<T>(method, body);
+      const { res, wait } = await this.once<T>(method, body, timeout);
       last = res;
       if (res.ok || res.kind !== "retry" || wait > 3000) return res;
       if (attempt < 2) await this.sleep(wait || 300 * 3 ** attempt);
@@ -32,12 +32,12 @@ export class Telegram {
 
   // Exceptions are reduced to a code: their messages can contain the request
   // URL, and the URL contains the bot token.
-  private async once<T>(method: string, body: object | FormData): Promise<{ res: ApiResult<T>; wait: number }> {
+  private async once<T>(method: string, body: object | FormData, timeout: number): Promise<{ res: ApiResult<T>; wait: number }> {
     try {
       const r = await fetch(`https://api.telegram.org/bot${this.token}/${this.test ? "test/" : ""}${method}`, {
         method: "POST",
         ...(body instanceof FormData ? { body } : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(timeout),
       });
       const data = (await r.json().catch(() => null)) as
         | { ok: boolean; result: T; description?: string; parameters?: { retry_after?: number } }
@@ -63,6 +63,23 @@ export class Telegram {
 
   photo(chatId: number, photo: string, caption: string, keyboard?: Keyboard) {
     return this.call("sendPhoto", { chat_id: chatId, photo, caption, parse_mode: "HTML", ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}) });
+  }
+
+  /** Telegram downloads the files itself, which takes longer than a text. */
+  async media(chatId: number, m: Media, caption: string, keyboard: Keyboard = []): Promise<ApiResult> {
+    const slow = 30_000;
+    const rest = { caption, parse_mode: "HTML", reply_markup: { inline_keyboard: keyboard } };
+    if (m.kind === "video") return this.call("sendVideo", { chat_id: chatId, video: m.urls[0], supports_streaming: true, ...rest }, slow);
+    if (m.kind === "audio") return this.call("sendAudio", { chat_id: chatId, audio: m.urls[0], ...rest }, slow);
+    // Albums hold 2 to 10 pictures and no buttons, so the last picture is sent alone with the text.
+    for (let i = 0; i < m.urls.length - 1; i += 10) {
+      const part = m.urls.slice(i, Math.min(i + 10, m.urls.length - 1));
+      const r = part.length === 1
+        ? await this.call("sendPhoto", { chat_id: chatId, photo: part[0] }, slow)
+        : await this.call("sendMediaGroup", { chat_id: chatId, media: part.map((media) => ({ type: "photo", media })) }, slow);
+      if (!r.ok) return r;
+    }
+    return this.call("sendPhoto", { chat_id: chatId, photo: m.urls.at(-1), ...rest }, slow);
   }
 
   document(chatId: number, name: string, content: string, type: string) {

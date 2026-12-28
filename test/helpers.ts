@@ -24,14 +24,14 @@ export class FakeTelegram {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input: any, init: any) => {
       const url = new URL(String(input));
       if (url.host === "api.scrapecreators.com") {
-        const handle = url.searchParams.get("handle")!;
+        const handle = (url.searchParams.get("handle") ?? url.searchParams.get("url") ?? url.searchParams.get("query"))!;
         this.lookups.push(`${url.pathname.split("/tiktok/")[1]}:${handle}`);
         return this.provider(url.pathname.split("/tiktok/")[1]!, handle);
       }
       if (url.host !== "api.telegram.org") throw new Error(`unexpected request to ${url.host}`);
       const method = url.pathname.split("/").pop()!;
       const body: any = init.body instanceof FormData ? { document: await init.body.get("document").text() } : JSON.parse(init.body);
-      if (method === "sendPhoto") body.text = body.caption;
+      if (["sendPhoto", "sendVideo", "sendAudio"].includes(method)) body.text = body.caption;
       // Direction marks are checked separately; without them expectations stay readable.
       if (body.text) [body.raw, body.text] = [body.text, body.text.replace(/[\u2066\u2069\u200E]/g, "")];
       this.calls.push({ method, body });
@@ -44,7 +44,7 @@ export class FakeTelegram {
     });
   }
   get messages(): Call[] {
-    return this.calls.filter((c) => c.method === "sendPhoto" || c.method === "sendMessage" || c.method === "editMessageText");
+    return this.calls.filter((c) => ["sendPhoto", "sendVideo", "sendAudio"].includes(c.method) || c.method === "sendMessage" || c.method === "editMessageText");
   }
   get last(): any {
     return this.messages.at(-1)?.body;

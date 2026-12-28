@@ -55,8 +55,9 @@ export async function perform(c: Ctx, a: Action, session: Session | null, firstN
     case "view": return { ...(await view(c, a.view, session, firstName)), ...(a.edit ? { edit: true } : {}) };
     case "ask": {
       const title = `<b>${tr(ui, a.svc)}</b>`;
-      const text = a.first ? tr(ui, "askSecond", title, escapeHtml(a.first)) : tr(ui, "ask", title);
-      return { ...plain(ui, a.problem ? `${tr(ui, a.problem)}\n\n${text}` : text), ...(a.edit ? { edit: true } : {}) };
+      const link = a.svc === "download";
+      const text = link ? tr(ui, "askLink", title) : a.svc === "search" ? tr(ui, "askName", title) : a.first ? tr(ui, "askSecond", title, escapeHtml(a.first)) : tr(ui, "ask", title);
+      return { ...plain(ui, a.problem ? `${tr(ui, link ? "invalidLink" : a.problem)}\n\n${text}` : text), ...(a.edit ? { edit: true } : {}) };
     }
     case "run": return runService(c, a.svc, a.handles);
     case "buy": return checkout(c, a.product, a.handles);
