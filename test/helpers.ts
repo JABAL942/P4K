@@ -20,6 +20,10 @@ export class FakeTelegram {
   lookups: string[] = [];
   provider: (path: string, handle: string) => Response = () => Response.json({ success: false }, { status: 500 });
 
+  /** TikTok's own account page. Refuses by default, so that the paid source is used. */
+  page: (handle: string) => Response = () => new Response("", { status: 403 });
+  pages: string[] = [];
+
   constructor() {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input: any, init: any) => {
       const url = new URL(String(input));
@@ -27,6 +31,11 @@ export class FakeTelegram {
         const handle = (url.searchParams.get("handle") ?? url.searchParams.get("url") ?? url.searchParams.get("query"))!;
         this.lookups.push(`${url.pathname.split("/tiktok/")[1]}:${handle}`);
         return this.provider(url.pathname.split("/tiktok/")[1]!, handle);
+      }
+      if (url.host === "www.tiktok.com") {
+        const handle = url.pathname.slice(2);
+        this.pages.push(handle);
+        return this.page(handle);
       }
       if (url.host !== "api.telegram.org") throw new Error(`unexpected request to ${url.host}`);
       const method = url.pathname.split("/").pop()!;

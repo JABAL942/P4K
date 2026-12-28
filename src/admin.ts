@@ -132,6 +132,7 @@ async function statusPage(store: Store, tg: Telegram, now: number): Promise<{ te
       `دعوات ناجحة: ${n("referrals")}`,
       "",
       `🔍 فحوصات ناجحة: ${n("lookups")} · فاشلة: ${n("scan_failed")}`,
+      `🆓 حسابات جُلبت مجاناً: ${n("free_ok")} · تعذّرت: ${n("free_failed")}`,
       `📊 تقارير: ${n("insights")}`,
       `👁 حسابات متابَعة: ${a.watches} · تنبيهات أُرسلت: ${n("alerts")}`,
       `📝 بلاغات بدأت: ${n("reports_started")} · مسودات اكتملت: ${n("drafts")}`,

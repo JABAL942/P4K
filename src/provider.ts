@@ -1,5 +1,5 @@
 import type { Video } from "./analytics";
-import type { Store } from "./storage";
+import type { StatKey, Store } from "./storage";
 import { cleanText, parseTarget } from "./validate";
 
 const API = "https://api.scrapecreators.com/";
@@ -64,9 +64,52 @@ const num = (...v: unknown[]): number => {
 };
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
-/** The licensed data source (ScrapeCreators). One credit per call; repeats come from the cache. */
+/** The same fields come from TikTok's page and from ScrapeCreators. */
+function toProfile(handle: string, u: any, s: any, v: any): Profile {
+  const avatar = str(u.avatarMedium);
+  return {
+    id: String(u.id), handle: str(u.uniqueId) || handle, name: str(u.nickname), bio: str(u.signature),
+    followers: num(v?.followerCount, s?.followerCount), following: num(v?.followingCount, s?.followingCount),
+    likes: num(v?.heartCount, s?.heartCount), videos: num(v?.videoCount, s?.videoCount), friends: num(v?.friendCount, s?.friendCount),
+    created: num(u.createTime), handleChanged: num(u.uniqueIdModifyTime), nameChanged: num(u.nickNameModifyTime),
+    language: str(u.language), region: "", verified: !!u.verified, private: !!(u.privateAccount || u.secret),
+    ...(/^https:\/\/[a-z0-9.-]+\.(tiktokcdn|tiktokcdn-us|tiktokcdn-eu)\.com\//.test(avatar) ? { avatar } : {}),
+  };
+}
+
+/** The JSON object after `"key":`. Only that part is parsed, because the page around it is large and CPU time is limited. */
+function embedded(html: string, key: string): any {
+  const at = html.indexOf(`"${key}":{`);
+  if (at < 0) return null;
+  const start = at + key.length + 3;
+  let depth = 0;
+  let quoted = false;
+  for (let i = start; i < html.length; i++) {
+    const ch = html[i];
+    if (quoted) {
+      if (ch === "\\") i++;
+      else if (ch === '"') quoted = false;
+    } else if (ch === '"') quoted = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) {
+      try {
+        return JSON.parse(html.slice(start, i + 1));
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+/** TikTok's code for a username that does not exist. */
+const NO_SUCH_USER = 10221;
+
+/** Profiles come free from TikTok's public page. The rest, and profiles the page did not give, cost one ScrapeCreators credit per call. Repeats come from the cache. */
 export class Provider {
   calls = 0;
+  /** Profile pages read without paying, and those that gave nothing. */
+  free = 0;
+  freeFailed = 0;
   /** Reason of the last failure: a fixed word, safe to log. */
   problem = "";
   private credits: number | undefined;
@@ -92,26 +135,41 @@ export class Provider {
     return "failed";
   }
 
+  /** The account page anyone can open, read once and without signing in. Null when it gave no answer. */
+  private async publicProfile(handle: string): Promise<Profile | "missing" | null> {
+    let detail: any = null;
+    try {
+      const r = await fetch(`https://www.tiktok.com/@${handle}`, {
+        headers: { "user-agent": "Mozilla/5.0 (compatible; ProfileInfoBot/1.0)", accept: "text/html" }, redirect: "manual", signal: AbortSignal.timeout(8_000),
+      });
+      if (r.status === 200) detail = embedded(await r.text(), "webapp.user-detail");
+    } catch { /* The error could contain the username, so it is dropped. */ }
+    const info = detail?.userInfo;
+    const found = !!info?.user?.id && str(info.user.uniqueId).toLowerCase() === handle && !!(info.statsV2 ?? info.stats);
+    if (!found && detail?.statusCode !== NO_SUCH_USER) {
+      this.freeFailed++;
+      return null;
+    }
+    this.free++;
+    return found ? toProfile(handle, info.user, info.stats, info.statsV2) : "missing";
+  }
+
   async profile(handle: string): Promise<Profile | Failure> {
     const cached = await this.store.cached<Profile>(handle, this.now);
     if (cached) return cached;
+    const open = await this.publicProfile(handle);
+    if (open === "missing") return open;
+    if (open) {
+      await this.store.cache(handle, open, this.now);
+      return open;
+    }
     if (!this.key?.trim()) return this.fail("disabled");
     const { status, data } = await this.call("v1/tiktok/profile", { handle });
     if (status === 402) return this.fail("credits");
     if (status === 404 || (status === 200 && data?.account_deactivated)) return "missing";
     const u = data?.user;
     if (status !== 200 || !u?.id) return this.fail("profile");
-    const avatar = str(u.avatarMedium);
-    const s = data.stats ?? {};
-    const v = data.statsV2 ?? {};
-    const p: Profile = {
-      id: String(u.id), handle: str(u.uniqueId) || handle, name: str(u.nickname), bio: str(u.signature),
-      followers: num(v.followerCount, s.followerCount), following: num(v.followingCount, s.followingCount),
-      likes: num(v.heartCount, s.heartCount), videos: num(v.videoCount, s.videoCount), friends: num(v.friendCount, s.friendCount),
-      created: num(u.createTime), handleChanged: num(u.uniqueIdModifyTime), nameChanged: num(u.nickNameModifyTime),
-      language: str(u.language), region: "", verified: !!u.verified, private: !!(u.privateAccount || u.secret),
-      ...(/^https:\/\/[a-z0-9.-]+\.(tiktokcdn|tiktokcdn-us|tiktokcdn-eu)\.com\//.test(avatar) ? { avatar } : {}),
-    };
+    const p = toProfile(handle, u, data.stats, data.statsV2);
     await this.store.cache(handle, p, this.now);
     return p;
   }
@@ -191,6 +249,11 @@ export class Provider {
     const found = people(((data.user_list ?? []) as any[]).map((x) => x?.user_info)).slice(0, 8);
     await this.store.cache(key, found, this.now);
     return found;
+  }
+
+  /** What was used, for the counters. */
+  usage(): StatKey[] {
+    return [...Array<StatKey>(this.calls).fill("credits_used"), ...Array<StatKey>(this.free).fill("free_ok"), ...Array<StatKey>(this.freeFailed).fill("free_failed")];
   }
 
   /** Call once at the end. Keeps the balance for the owner's dashboard. */

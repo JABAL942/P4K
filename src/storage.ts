@@ -75,7 +75,7 @@ export interface WatchData {
 export interface Watch { id: string; uid: string; since: number; until: number | null; next: number; data: WatchData }
 
 export type StatKey = "updates" | "reports_started" | "drafts" | "lookups" | "scan_failed" | "insights" | "payments" | "pay_failed" | "new_users" | "referrals"
-  | "subs_new" | "subs_renewed" | "subs_cancelled" | "subs_ended" | "credits_used" | "alerts" | "errors" | `err:${string}`;
+  | "subs_new" | "subs_renewed" | "subs_cancelled" | "subs_ended" | "credits_used" | "free_ok" | "free_failed" | "alerts" | "errors" | `err:${string}`;
 
 export class Store {
   constructor(private db: D1Database, private vault: Vault) {}

@@ -138,6 +138,36 @@ describe("scan", () => {
     await post(textUpdate(2, "demo9"), undefined, { ...env, SCRAPECREATORS_KEY: undefined });
     expect(tg.last.text).toContain("تعذر جلب");
   });
+  it("reads the public page for free, and pays only when it gives nothing", async () => {
+    const html = (detail: unknown) => new Response(`<html><script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">{"__DEFAULT_SCOPE__":{"webapp.a":{"x":1},"webapp.user-detail":${JSON.stringify(detail)},"webapp.b":{}}}</script></html>`);
+    const found = (h: string) => ({
+      statusCode: 0, userInfo: {
+        user: { id: "42", uniqueId: h, nickname: 'a "}{\\', signature: "", createTime: 1551621362 },
+        stats: { followerCount: 1, heartCount: -5 }, statsV2: { followerCount: "222333", heartCount: "2707466391" },
+      },
+    });
+    const p = person(1);
+    tg.page = (h) => html(found(h));
+    await p.say("demo1");
+    for (const x of ["222,333", "2,707,466,391", 'a "}{\\', "2019-03-03"]) expect(p.screen.text.replace(/&quot;/g, '"')).toContain(x);
+    expect(tg.lookups).toEqual(["profile/region:demo1"]);
+    await post(textUpdate(2, "demo2"), undefined, { ...env, SCRAPECREATORS_KEY: undefined });
+    expect(tg.last.text).toContain("222,333");
+    tg.page = () => html({ statusCode: 10221 });
+    await p.say("ghost1");
+    expect(p.screen.text).toContain("لم أجد هذا الحساب");
+    expect(tg.lookups).toHaveLength(1);
+    // A blocked, changed, cut or mismatched page never shows wrong data.
+    const bad = [() => new Response("captcha"), () => html({ statusCode: 10222 }), () => new Response('"webapp.user-detail":{"a":"'), () => html(found("someone.else")), () => new Response(null, { status: 302, headers: { location: "/login" } })];
+    for (const [i, page] of bad.entries()) {
+      tg.page = page;
+      await person(OWNER).say(`other${i}`);
+      expect(tg.last.text).toContain("104,641");
+      expect(tg.lookups).toContain(`profile:other${i}`);
+    }
+    await person(OWNER).say("/admin");
+    expect(tg.last.text).toContain("جُلبت مجاناً: 3 · تعذّرت: 5");
+  });
   it("keeps a report's username and an open question apart from scans", async () => {
     const p = person(1);
     await p.say("/newreport");

@@ -46,7 +46,7 @@ async function context(env: Env, store: Store, tg: Telegram, from: TgUser, p: { 
   };
 }
 async function closeContext(c: Ctx) {
-  for (let i = 0; i < c.provider.calls; i++) c.stats.push("credits_used");
+  c.stats.push(...c.provider.usage());
   await c.provider.close();
 }
 
@@ -426,7 +426,7 @@ async function businessAlerts(env: Env, cfg: Config, store: Store, tg: Telegram,
   const stars = sales.reduce((a, r) => a + r.stars, 0);
   const provider = Object.entries(stats).reduce((a, [k, n]) => (k.startsWith("err:provider") ? a + n : a), 0);
   const cost = (stats.credits_used ?? 0) * cfg.usdPerCredit;
-  await once("credits", credits !== null && Number(credits) < cfg.lowCredits, () => `🪫 رصيد مزوّد البيانات منخفض: ${Number(credits)}. اشحنه حتى لا تتوقف الخدمة.`);
+  await once("credits", credits !== null && Number(credits) < cfg.lowCredits, () => `🪫 رصيد مزوّد البيانات منخفض: ${Number(credits)}. الفحص يستمر مجاناً، وتتوقف الدولة والتحليل والتحميل والبحث بالاسم والقوائم عند نفاده.`);
   await once("provider", provider >= 10, () => `⚠️ مزوّد البيانات فشل ${provider} مرة اليوم. التفاصيل: /admin`);
   await once("target", stars >= cfg.dailyTargetStars, () => `🎯 وصلت هدف اليوم: ${stars} ⭐`);
   await once("cost", cost > 5 && cost > stars * cfg.usdPerStar, () => `💸 مصاريف البيانات اليوم ($${cost.toFixed(2)}) أعلى من الإيراد التقديري.`);

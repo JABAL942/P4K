@@ -114,7 +114,7 @@ export async function scan(c: Ctx, handle: string, svc: "scan" | "region" = "sca
   const p = await c.provider.profile(handle);
   if (typeof p === "string") {
     c.stats.push("scan_failed");
-    // The data source charges for unknown accounts, so only its own failures are given back.
+    // Unknown accounts count, so that guessing usernames stays limited.
     if (p === "failed") await m.undo();
     return problem(c, p);
   }
@@ -127,7 +127,7 @@ export async function scan(c: Ctx, handle: string, svc: "scan" | "region" = "sca
     ...(c.ent.plan === "free" && !c.owner ? [tr(c.ui, "preview")] : []),
     `<i>${tr(c.ui, "refreshed", new Date(c.now).toISOString().slice(0, 16).replace("T", " "))}${left === null ? "" : ` · ${tr(c.ui, "scansLeft", left)}`}</i>`,
   ].join("\n");
-  // Asked for last, so that unknown accounts cost one credit instead of two.
+  // Asked for last, so that unknown accounts do not cost a credit for it.
   const region = await c.provider.region(handle);
   return svc === "region" ? regionCard(p, region, c.ui, foot) : profileCard(p, region, c.ui, c.now, foot, listable(c, p));
 }

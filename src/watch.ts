@@ -98,7 +98,7 @@ export async function runWatches(env: Env, cfg: Config, store: Store, tg: Telegr
     if (!(await store.claimWatch(w, now + 3_600_000))) continue;
     await checkWatch(w, env, cfg, store, tg, provider, now, stats);
   }
-  for (let i = 0; i < provider.calls; i++) stats.push("credits_used");
+  stats.push(...provider.usage());
   await provider.close();
   return stats;
 }
