@@ -3,7 +3,7 @@ import type { Telegram } from "./telegram";
 import type { Env } from "./types";
 
 export const WEBHOOK_PATH = "/webhook";
-const HOOK_VERSION = "7"; // Raise to re-apply webhook, commands and texts on the next check.
+const HOOK_VERSION = "8"; // Raise to re-apply webhook, commands and texts on the next check.
 export const ALLOWED_UPDATES = ["message", "callback_query", "pre_checkout_query", "my_chat_member"];
 
 export interface WebhookInfo { url: string; pending_update_count: number; last_error_date?: number; last_error_message?: string }
@@ -107,7 +107,7 @@ async function describeBot(env: Env, tg: Telegram) {
   const describe = (list: string[][]) => list.map(([command, description]) => ({ command, description }));
   const scope = { type: "all_private_chats" };
   await Promise.all([
-    tg.call("setMyName", { name: "VITO INTEL" }),
+    tg.call("setMyName", { name: "معلومات تيك توك | VITO" }),
     // The English and French versions of earlier releases are replaced as well.
     ...[{}, { language_code: "en" }, { language_code: "fr" }].flatMap((lang) => [
       tg.call("setMyCommands", { commands: describe(COMMANDS), scope, ...lang }),
