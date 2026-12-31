@@ -21,3 +21,5 @@ ACCESS_KEY='16 حرفاً على الأقل' python3 server.py   # http://127.0.
 لا تفتح اللايفات الخاصة أو المقيّدة. التعليقات والهدايا والتسجيل غير موجودة بعد.
 
 الاختبار: `python3 tests/test_live.py`
+
+على ويندوز، بعد تثبيت Python وFFmpeg: افتح `start-windows.cmd`.
