@@ -13,6 +13,7 @@ const TEXT = {
   not_allowed: 'غير مصرّح لك. افتح الصفحة من البوت.',
 }
 let user = '', key = '', hls = null, poll = 0, turn = 0
+let last = 0, feedTimer = 0, transcript = []
 
 const params = new URLSearchParams(location.hash.slice(1))
 const access = params.get('key') || sessionStorage.getItem('access') || ''
@@ -46,6 +47,7 @@ function closePlayer() {
   $('player').hidden = true
   if (key) api('stop', { key }).catch(() => {})
   key = ''
+  clearTimeout(feedTimer)
 }
 
 function reset() {
@@ -123,6 +125,7 @@ function drawRecent() {
 
 async function open(quality) {
   reset()
+  if (quality === undefined) clearChat() // a new quality keeps the comments
   const mine = turn
   $('go').disabled = true
   say('جارٍ فتح اللايف…')
@@ -132,7 +135,7 @@ async function open(quality) {
     user = room.user
     remember(user)
     showCard(room)
-    if (room.key) { say(''); play(room); watch(mine) }
+    if (room.key) { say(''); play(room); watch(mine); $('chat').hidden = false; readFeed(mine) }
     else { say(TEXT[room.state]); $('wait').hidden = false }
   } catch (e) {
     if (mine === turn) say(e.message)
@@ -151,6 +154,67 @@ function watch(mine) {
     } catch { /* the video goes on; ask again next time */ }
     if (mine === turn) watch(mine)
   }, 20000)
+}
+
+const FEED = {
+  connecting: 'جارٍ الاتصال بالتعليقات…',
+  limited: 'وصلنا الحد المجاني لاتصال التعليقات. سأحاول بعد قليل.',
+  failed: 'تعذّر الاتصال بالتعليقات. الفيديو يعمل بدونها.',
+  unavailable: 'التعليقات غير مثبّتة على هذا السيرفر.',
+}
+
+function clearChat() {
+  last = 0
+  transcript = []
+  $('messages').replaceChildren()
+  $('diamonds').textContent = ''
+  $('chat').hidden = true
+}
+
+function addMessage(item) {
+  const text = item.kind === 'gift' ? `🎁 ${item.text} ×${item.count}` : item.text
+  const li = document.createElement('li'), name = document.createElement('b'), body = document.createElement('span')
+  li.className = item.kind
+  name.textContent = item.name
+  body.textContent = text + (item.diamonds ? ` · ${number(item.diamonds)} 💎` : '')
+  name.dir = body.dir = 'auto'
+  li.append(name, body)
+  $('messages').append(li)
+  transcript.push(`${new Date(item.time * 1000).toLocaleTimeString('en-GB')}  ${item.name} (@${item.user}): ${body.textContent}`)
+  if (transcript.length > 20000) transcript.shift()
+}
+
+async function readFeed(mine) {
+  let wait = 2000
+  try {
+    const feed = await api(`feed?key=${key}&after=${last}`)
+    if (mine !== turn) return
+    if (feed.last < last) last = 0 // the server started this feed again
+    const box = $('messages'), pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 60
+    feed.items.filter(i => i.n > last).forEach(addMessage)
+    last = feed.last
+    while (box.children.length > 300) box.firstChild.remove()
+    if (pinned) box.scrollTop = box.scrollHeight
+    $('diamonds').textContent = feed.diamonds ? `${number(feed.diamonds)} 💎 منذ بدء المشاهدة` : ''
+    $('chatstate').textContent = FEED[feed.state] || (transcript.length ? '' : 'بانتظار أول تعليق…')
+    if (feed.state === 'failed' || feed.state === 'unavailable') return
+  } catch { wait = 6000 }
+  if (mine === turn && key) feedTimer = setTimeout(readFeed, wait, mine)
+}
+
+for (const b of document.querySelectorAll('#filters [data-show]')) b.onclick = () => {
+  for (const x of document.querySelectorAll('#filters [data-show]')) x.setAttribute('aria-pressed', x === b)
+  $('messages').classList.toggle('gifts', b.dataset.show === 'gift')
+  $('messages').scrollTop = $('messages').scrollHeight
+}
+
+$('export').onclick = () => {
+  if (!transcript.length) return
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([transcript.join('\n')], { type: 'text/plain;charset=utf-8' }))
+  a.download = `${user}-${new Date().toISOString().slice(0, 10)}.txt`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000)
 }
 
 function waitForLive(mine) {

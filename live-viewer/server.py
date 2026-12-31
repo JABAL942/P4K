@@ -18,6 +18,7 @@ from urllib.parse import parse_qsl
 
 from aiohttp import web
 
+from live_feed import Feed
 from tiktok_live import HEADERS, LiveError, TikTok, clean_username
 
 STATIC = Path(__file__).with_name("static")
@@ -30,8 +31,8 @@ log = logging.getLogger("jabal-live")
 class Player:
     """One ffmpeg process that repackages a LIVE as HLS, which iPhones can play."""
 
-    def __init__(self, owner, url):
-        self.key, self.owner, self.url = secrets.token_urlsafe(24), owner, url
+    def __init__(self, owner, user, url):
+        self.key, self.owner, self.user, self.url = secrets.token_urlsafe(24), owner, user, url
         self.dir = Path(tempfile.mkdtemp(prefix="jabal-live-"))
         self.proc = None
         self.born = self.seen = time.monotonic()
@@ -78,7 +79,7 @@ class Player:
 class Live:
     def __init__(self, allow, tiktok=None):
         self.allow, self.tiktok = allow, tiktok or TikTok()
-        self.players, self.owners = {}, {}
+        self.players, self.owners, self.feeds = {}, {}, {}
 
     async def viewer(self, request):
         """Who is asking. `allow` returns a stable id, or None to refuse."""
@@ -112,8 +113,10 @@ class Live:
             if len(self.players) >= MAX_PLAYERS:
                 raise LiveError("busy")
             stream = next((s for s in room["streams"] if s["id"] == body.get("quality")), room["streams"][0])
-            player = Player(owner, stream["url"])
+            player = Player(owner, room["user"], stream["url"])
             self.players[player.key] = player
+            if room["user"] not in self.feeds and room["room"].isdigit():
+                self.feeds[room["user"]] = Feed(room["user"], int(room["room"]))
             try:
                 await player.start()
             except BaseException:
@@ -127,6 +130,18 @@ class Live:
         if key in self.players and self.players[key].owner == owner:
             await self.drop(key)
         return web.json_response({})
+
+    async def feed(self, request):
+        """Comments and gifts newer than `after`, for a player this viewer opened."""
+        owner = await self.viewer(request)
+        player = self.players.get(request.query.get("key"))
+        if not player or player.owner != owner:
+            raise web.HTTPNotFound()
+        after = request.query.get("after", "0")
+        feed = self.feeds.get(player.user)
+        if not feed:
+            return web.json_response({"state": "unavailable", "last": 0, "diamonds": 0, "items": []})
+        return web.json_response(feed.after(int(after) if after.isdecimal() else 0))
 
     async def media(self, request):
         # The unguessable key is the permission: a <video> cannot send headers.
@@ -143,12 +158,17 @@ class Live:
                 await asyncio.sleep(5)
                 for key in [k for k, p in self.players.items() if p.proc and p.expired()]:
                     await self.drop(key)
+                watched = {p.user for p in self.players.values()}
+                for user in [u for u in self.feeds if u not in watched]:
+                    await self.feeds.pop(user).stop()
 
         task = asyncio.create_task(sweep())
         yield
         task.cancel()
         for key in list(self.players):
             await self.drop(key)
+        for feed in self.feeds.values():
+            await feed.stop()
         await self.tiktok.close()
 
 
@@ -194,6 +214,7 @@ def setup(app, allow, prefix="/live", tiktok=None):
     app.router.add_get(prefix + "/api/info", answer(live.info))
     app.router.add_post(prefix + "/api/start", answer(live.start))
     app.router.add_post(prefix + "/api/stop", answer(live.stop))
+    app.router.add_get(prefix + "/api/feed", answer(live.feed))
     app.router.add_get(prefix + "/hls/{key}/{name}", live.media)
     app.router.add_static(prefix + "/static", STATIC)
     app.cleanup_ctx.append(live.lifetime)
@@ -232,6 +253,7 @@ def allow_from_env(env):
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs every address
     application = web.Application()
     setup(application, allow_from_env(os.environ))
     web.run_app(application, host=os.environ.get("HOST", "127.0.0.1"),

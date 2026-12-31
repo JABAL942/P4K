@@ -75,6 +75,7 @@ def parse_room(body):
         state = "restricted"  # on air, but TikTok gives visitors no video
     return {
         "user": user["uniqueId"],
+        "room": str(user.get("roomId") or ""),
         "name": user.get("nickname") or user["uniqueId"],
         "avatar": user.get("avatarThumb") or "",
         "bio": user.get("signature") or "",

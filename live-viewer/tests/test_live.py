@@ -16,6 +16,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import live_feed
 import server
 import tiktok_live
 from tiktok_live import LiveError, TikTok, clean_username, parse_room
@@ -66,6 +67,24 @@ class Parsing(unittest.TestCase):
             server.allow_from_env({"BOT_TOKEN": "T"})
 
 
+class Messages(unittest.IsolatedAsyncioTestCase):
+    async def test_comments_and_gift_streaks(self):
+        from types import SimpleNamespace as N
+        with mock.patch.object(live_feed, "AVAILABLE", False):
+            feed = live_feed.Feed("me", 1)
+        who = N(nickname="سارة", display_id="sara")
+        feed.on_comment(N(user=who, content="مرحبا", common=N(msg_id=1)))
+        feed.on_comment(N(user=who, content="مرحبا", common=N(msg_id=1)))  # replayed
+        rose = N(name="Rose", diamond_count=1)
+        feed.on_gift(N(user=who, gift=rose, streaking=True, repeat_count=3, common=N(msg_id=2)))
+        for _ in range(2):
+            feed.on_gift(N(user=who, gift=rose, streaking=False, repeat_count=5, common=N(msg_id=3)))
+        got = feed.after(0)
+        self.assertEqual([(i["kind"], i["text"]) for i in got["items"]], [("comment", "مرحبا"), ("gift", "Rose")])
+        self.assertEqual((got["items"][1]["count"], got["diamonds"]), (5, 5))
+        self.assertEqual(len(feed.after(1)["items"]), 1)
+
+
 class Serving(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -102,6 +121,10 @@ class Serving(unittest.IsolatedAsyncioTestCase):
             segment = await self.client.get(path + [x for x in text.splitlines() if x.endswith(".ts")][0])
             self.assertEqual((await segment.read())[0], 0x47)
             self.assertEqual((await self.client.get(path + "..%2Fx")).status, 404)
+            feed = await self.client.get("/live/api/feed?key=" + first["key"])
+            self.assertEqual((await feed.json())["items"], [])
+            other = await self.client.get("/live/api/feed?key=" + first["key"], headers={"X-Who": "b"})
+            self.assertEqual(other.status, 404)
             second = await (await self.client.post("/live/api/start", json={"user": "me", "quality": "hd"})).json()
         self.assertEqual(list(self.live.players), [second["key"]])
         self.assertEqual((await self.client.get(path + "v.m3u8")).status, 404)

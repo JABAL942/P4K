@@ -26,6 +26,21 @@ video{display:block;width:100%;min-height:200px;max-height:min(68vh,760px);objec
 #tools{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 #qualities{display:flex;flex-wrap:wrap;gap:8px}
 #qualities [aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#chat{padding:14px 16px;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+#chathead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h2{font-size:17px;margin:0}
+#filters{display:flex;gap:8px;margin:10px 0}
+#filters button{font-size:14px;font-weight:400;color:var(--text);background:var(--bg);border:1px solid var(--line)}
+#filters [aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#export{margin-inline-start:auto}
+#chatstate{color:var(--dim);margin:0}#chatstate:empty{display:none}
+#messages{list-style:none;margin:0;padding:0;height:300px;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#messages li{padding:6px 0;text-align:right}
+#messages li>*{display:block;text-align:right}
+#messages b{display:block;font-size:13px;font-weight:500;color:var(--dim)}
+#messages .gift{padding:8px 12px;margin:4px 0;background:#a4e6d01a;border-radius:12px}
+#messages .gift span{color:var(--mint);font-weight:600}
+#messages.gifts li:not(.gift){display:none}
 #card{display:flex;gap:14px;padding:16px;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:18px}
 #card div{min-width:0;overflow-wrap:anywhere}
 #avatar{width:60px;height:60px;border-radius:50%;background:var(--line);flex:none}
