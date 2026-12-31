@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JABAL LIVE</title>
+<link rel="stylesheet" href="static/app.css">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="static/hls.light.min.js" defer></script>
+<script src="static/app.js" defer></script>
+</head>
+<body>
+<header><b>JABAL <i>LIVE</i></b><span>لايفات تيك توك العامة</span></header>
+<main>
+<form id="search">
+  <input id="user" dir="ltr" required placeholder="@username" aria-label="اسم الحساب" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  <button id="go">شاهد اللايف</button>
+</form>
+<div id="recent" aria-label="آخر الحسابات"></div>
+<p id="status" role="status"></p>
+<button id="wait" class="soft" hidden>افتحه تلقائياً عندما يبدأ</button>
+
+<section id="player" hidden>
+  <div id="stage">
+    <video id="video" playsinline controls autoplay muted></video>
+    <span id="live">مباشر</span>
+    <span id="viewers"></span>
+    <button id="sound">تشغيل الصوت</button>
+  </div>
+  <div id="tools"><div id="qualities" role="group" aria-label="الجودة"></div><button id="stop" class="soft">إغلاق</button></div>
+</section>
+
+<section id="card" hidden>
+  <img id="avatar" alt="" referrerpolicy="no-referrer">
+  <div><h1 id="name"></h1><a id="handle" dir="ltr" target="_blank" rel="noopener noreferrer"></a><p id="title"></p><p id="bio"></p><small id="facts"></small></div>
+</section>
+
+<details>
+  <summary>معلومات من رابط فيديو</summary>
+  <input id="link" dir="ltr" placeholder="https://www.tiktok.com/@user/video/…" aria-label="رابط الفيديو">
+  <p id="linkinfo"></p>
+</details>
+</main>
+</body>
+</html>
